@@ -120,6 +120,46 @@ def _f(v):
         return None
 
 
+SAME_M = 150   # gleicher Name naeher als das = derselbe Platz (seit 0.67.3)
+
+
+def _norm(name):
+    return " ".join(str(name or "").casefold().split())
+
+
+def _pos(el):
+    return (el["lat"], el["lon"]) if "lat" in el else (el["center"]["lat"], el["center"]["lon"])
+
+
+def same_place(a, b, m=SAME_M):
+    """Zwei Punkte {lat, lon} naeher als m Meter?"""
+    ky = 110574.0
+    kx = math.cos(math.radians((a[0] + b[0]) / 2)) * 111320.0
+    return math.hypot((a[0] - b[0]) * ky, (a[1] - b[1]) * kx) < m
+
+
+def merge_same(found):
+    """[(el, dist)] aus camps_near -> doppelt gemappte Plaetze (Knoten + Flaeche, zwei Knoten) zusammengelegt (#103).
+    Gleicher Name (Gross/Klein, Leerzeichen egal) unter SAME_M Metern = ein Platz. Behalten wird die Flaeche (way/
+    relation) vor dem Knoten, sonst der mit mehr Angaben; fehlende Tags kommen vom anderen, Abstand = der kleinere.
+    Unbenannte Plaetze bleiben wie sie sind."""
+    kept = []
+    for el, dist in found:
+        name = _norm(el["tags"].get("name"))
+        twin = next((k for k in kept if name and k[2] == name and same_place(_pos(k[0]), _pos(el))), None) if name else None
+        if twin is None:
+            kept.append([el, dist, name])
+            continue
+        a, b = twin[0], el
+
+        def rank(e):
+            return (e["type"] != "node", len(e["tags"]))
+        main, other = (a, b) if rank(a) >= rank(b) else (b, a)
+        main = {**main, "tags": {**other["tags"], **main["tags"]}}
+        twin[0], twin[1] = main, min(twin[1], dist)
+    return [(el, dist) for el, dist, _ in kept]
+
+
 def _usable(tg):
     """Plaetze, die fuer Wohnmobile nicht in Frage kommen: privat, nur Zelte, ausdruecklich keine Wohnmobile."""
     if tg.get("access") in ("private", "no"):
@@ -157,7 +197,7 @@ def suggest(stages, vehicle, limit_min, limit_km, db, limits=None, reach=None):
                 continue
             proj = _Proj(float(np.mean(ql)), float(np.mean(qo)))
             try:
-                found = db.camps_near(ql, qo, proj, RADIUS_M)
+                found = merge_same(db.camps_near(ql, qo, proj, RADIUS_M))
             except Exception as e:      # noqa: BLE001 – Vorschlaege sind Beiwerk – Planung nie daran scheitern lassen
                 log.warning("Platzsuche fehlgeschlagen: %s", e)
                 continue

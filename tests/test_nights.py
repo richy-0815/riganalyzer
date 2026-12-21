@@ -246,3 +246,37 @@ def test_planner_reach_matrix_then_route_confirms(monkeypatch):
     fn = planner._reach(VEH)
     assert fn((0.0, 0.0), [(1.0, 1.0), (2.0, 2.0)]) == [True, False]
     assert calls[0] == "sources_to_targets" and calls.count("route") >= 2
+
+
+def test_merge_same_joins_area_and_node_with_same_name():
+    # #103: „Camping Moser“ als Knoten und als Flaeche, 60 m auseinander -> ein Platz, die Flaeche gewinnt, Tags vereint
+    at = 48.0 + 500 / 111.0
+    area = {"type": "way", "id": 7, "center": {"lat": at + 0.0005, "lon": 8.0},
+            "tags": {"tourism": "camp_site", "name": "Camping Moser", "maxlength": "12"}}
+    found = [el(6, at, {"tourism": "camp_site", "name": "camping  moser", "power_supply": "yes"}, off=100), (area, 160)]
+    out = nights.merge_same(found)
+    assert len(out) == 1
+    e, dist = out[0]
+    assert e["type"] == "way" and dist == 100
+    assert e["tags"]["name"] == "Camping Moser" and e["tags"]["power_supply"] == "yes" and e["tags"]["maxlength"] == "12"
+
+
+def test_merge_same_keeps_different_or_distant_places():
+    at = 48.0 + 500 / 111.0
+    found = [el(1, at, {"tourism": "camp_site", "name": "Camping Moser"}),
+             el(2, at + 0.0004, {"tourism": "camp_site", "name": "Camping Seeblick"}),   # anderer Name, 45 m
+             el(3, at + 0.01, {"tourism": "camp_site", "name": "Camping Moser"}),        # gleicher Name, 1,1 km
+             el(4, at, {"tourism": "caravan_site"}), el(5, at, {"tourism": "caravan_site"})]   # ohne Namen
+    assert [e["id"] for e, _ in nights.merge_same(found)] == [1, 2, 3, 4, 5]
+
+
+def test_suggest_shows_double_mapped_place_once():
+    at = 48.0 + 500 / 111.0
+    db = FakeDB([el(1, at, {"tourism": "camp_site", "name": "Camping Moser"}),
+                 ({"type": "way", "id": 2, "center": {"lat": at + 0.0003, "lon": 8.0},
+                   "tags": {"tourism": "camp_site", "name": "Camping Moser"}}, 520),
+                 el(3, at + 0.002, {"tourism": "camp_site", "name": "Camping Seeblick"})])
+    items = nights.suggest([[straight(1000, 600)]], VEH, 300, 600, db)
+    names = [o["name"] for o in items[0]["options"]]
+    assert sorted(names) == ["Camping Moser", "Camping Seeblick"]
+    assert next(o for o in items[0]["options"] if o["name"] == "Camping Moser")["osm"] == "way/2"

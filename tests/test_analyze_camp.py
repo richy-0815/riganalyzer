@@ -81,3 +81,14 @@ def test_maxweight_in_kg():
     import rig
     assert rig.poi_flags({"tourism": "caravan_site", "maxweight": "3500 kg"}, "camp")["maxweight"] == 3.5
     assert rig.poi_flags({"tourism": "caravan_site", "maxweight": "7.5"}, "camp")["maxweight"] == 7.5
+
+
+def test_dedupe_pois_same_name_close_but_other_km():
+    # #103: Knoten und Flaeche desselben Platzes bei km 12,4 / 12,6 – frueher zwei Eintraege (gerundet 12 und 13)
+    def p(name, km, lat, label="Campingplatz"):
+        return {"label": label, "name": name, "km": km, "lat": lat, "lon": 8.0}
+    pois = [p("Camping Moser", 12.4, 48.0), p("Camping Moser", 12.6, 48.0008), p("Camping Seeblick", 12.6, 48.0008),
+            p("Camping Moser", 30.2, 48.2), p("", 5.0, 47.9), p("", 5.0, 47.9)]
+    out = analyze.dedupe_pois(pois)
+    assert [(x["name"], x["km"]) for x in out] == [("Camping Moser", 12.4), ("Camping Seeblick", 12.6),
+                                                     ("Camping Moser", 30.2), ("", 5.0), ("", 5.0)]

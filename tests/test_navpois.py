@@ -60,3 +60,13 @@ def test_api_only_rig(env, monkeypatch):  # noqa: F811 – Fixture (Import oben)
     assert rig.post("/api/nav/pois", json={"shape": [[1, 2]]}, headers=basic("bofh")).status_code == 422
     ride = TestClient(main.app, base_url="https://rideanalyzer.petrick.top")
     assert ride.post("/api/nav/pois", json={"shape": LINE}, headers=basic("bofh")).status_code == 404
+
+
+def test_find_shows_double_mapped_camp_once():
+    class Twin(FakeDB):
+        def camps_near(self, lat, lon, proj, radius):
+            return [(node(20, 48.5, {"tourism": "camp_site", "name": "Camping Moser"}), 100.0),
+                    ({"type": "way", "id": 21, "center": {"lat": 48.5004, "lon": 8.0},
+                      "tags": {"tourism": "camp_site", "name": "Camping Moser"}}, 140.0)]
+    r = navpois.find(LINE, VEH, Twin())
+    assert [(c["name"], c["osm"]) for c in r["camps"]] == [("Camping Moser", "way/21")]

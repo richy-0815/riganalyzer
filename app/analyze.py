@@ -30,6 +30,7 @@ import lez
 import overpass
 import poi
 import hooks
+from nights import same_place
 
 STEP = 10.0            # Raster in m
 SEG_LEN = 500.0        # Abschnittslaenge fuer Karte/Band in m
@@ -1282,15 +1283,7 @@ def analyze(raw: bytes, filename: str = "", progress=lambda p, m: None, info=Non
                           "text": "An schönen Tagen viel Ausflugsverkehr – ob der Pass zum Erlebnis oder zur Geduldsprobe wird, "
                                   "hängt von Tag und Uhrzeit ab. Früh starten hilft."})
     notes.sort(key=lambda n: n["km"])
-    # Doppelte (Node + Way gleichen Namens) entfernen
-    seen, uniq = set(), []
-    for p in pois:
-        key = (p["label"], p["name"], round(p["km"]))
-        if p["name"] and key in seen:
-            continue
-        seen.add(key)
-        uniq.append(p)
-    pois = uniq
+    pois = dedupe_pois(pois)
     shop_pois = []
     if options.get("rig"):   # Rig: Laeden an der Route (Erweiterung, siehe hooks.py)
         for fn in hooks.all_("analyze.extra_pois"):
@@ -1621,6 +1614,21 @@ def mark_last_shop(stages):
         f = p.get("flags") or {}
         st["last_shop"] = {"name": p["name"], "label": p["label"], "kind": f.get("kind"),
                            "km_before": round(length - p["km"], 1), "hours": f.get("hours")}
+
+
+def dedupe_pois(pois):
+    """Doppelte (Node + Way gleichen Namens) entfernen: gleiche Art + Name nah beieinander (nights.same_place) oder im
+    selben gerundeten km. Seit 0.67.3 (#103) auch per Abstand – zwei Objekte bei km 12,4 und 12,6 rutschten durch.
+    Unbenannte bleiben alle; die Liste ist nach km sortiert, der erste gewinnt."""
+    seen, uniq = {}, []   # (label, name) -> [(gerundeter km, (lat, lon))] der behaltenen
+    for p in pois:
+        if p["name"]:
+            here, kept = (p["lat"], p["lon"]), seen.setdefault((p["label"], p["name"]), [])
+            if any(k == round(p["km"]) or same_place(here, q) for k, q in kept):
+                continue
+            kept.append((round(p["km"]), here))
+        uniq.append(p)
+    return uniq
 
 
 def mark_near_stage(stages, km=10.0):

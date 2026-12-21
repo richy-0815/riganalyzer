@@ -84,7 +84,7 @@ def find(shape, vehicle, db):
 
     camps = []
     try:
-        found = db.camps_near(tl, to, proj, CAMP_RADIUS_M)
+        found = nights.merge_same(db.camps_near(tl, to, proj, CAMP_RADIUS_M))
     except Exception as e:  # noqa: BLE001 – Beiwerk: lieber leer als Fehler
         log.warning("Platzsuche fehlgeschlagen: %s", e)
         found = []

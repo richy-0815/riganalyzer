@@ -1,5 +1,26 @@
 [
  {
+  "version": "0.68.1",
+  "date": "2026-12-21",
+  "app": "beide",
+  "title": "Doppelte Plätze zusammengelegt",
+  "public": true,
+  "public_text": "Plätze, die in der Karte doppelt eingetragen sind, seht ihr an der Strecke nur noch einmal.",
+  "public_text_rig": "Plätze, die in der Karte doppelt eingetragen sind, seht ihr nur noch einmal: an der Strecke, bei den Übernachtungsvorschlägen und im Navi.",
+  "items": [
+   [
+    "besser",
+    "Plätze, die in der Karte doppelt eingetragen sind (als Punkt und als Fläche), seht ihr unter den Orten an der Strecke nur noch einmal.",
+    "both"
+   ],
+   [
+    "besser",
+    "Auch die Übernachtungsvorschläge im Planer und die Plätze im Navi zeigen einen doppelt eingetragenen Platz nur noch einmal.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.68.0",
   "date": "2026-12-21",
   "app": "rig",
