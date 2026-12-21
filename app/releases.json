@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.67.2",
+  "date": "2026-12-21",
+  "app": "beide",
+  "title": "GitHub-Spiegel: Tests und Standardzweig",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Intern: Der Abgleich mit dem öffentlichen Quellcode-Spiegel holt den Hauptzweig auch dann, wenn das Repo noch auf einen anderen Standardzweig zeigt; eigene Tests gegen ein lokales Repo.",
+    "both"
+   ]
+  ]
+ },
+ {
   "version": "0.67.1",
   "date": "2026-12-21",
   "app": "beide",

@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.67.1"
+VERSION = "0.67.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
