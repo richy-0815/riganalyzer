@@ -1,5 +1,25 @@
 [
  {
+  "version": "0.68.0",
+  "date": "2026-12-21",
+  "app": "rig",
+  "title": "Sprit je Variante",
+  "public": true,
+  "public_text": "Jede Strecken-Variante zeigt jetzt, wie viel Sprit sie ungefähr braucht. Neue Schilder: Spritsparend, Ausgewogen und Anderer Rückweg.",
+  "items": [
+   [
+    "neu",
+    "Spritschätzung je Variante (#85, Stufe 2): Liter und Euro aus eurem Verbrauch im Fahrzeugprofil, dem Tempo und den Höhenmetern der Strecke – zum Vergleichen, etwa ±10 %.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Schilder „Spritsparend“ (nur bei deutlichem Abstand), „Ausgewogen“ (Sprit und Zeit zusammen, 15 € je Stunde) und auf Rundreisen „Anderer Rückweg“ (am wenigsten auf schon gefahrener Strecke).",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.67.2",
   "date": "2026-12-21",
   "app": "beide",

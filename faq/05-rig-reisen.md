@@ -117,7 +117,27 @@ Ja. Nach **Route planen** stehen unter der Planung **Varianten** mit Länge, Fah
 | Andere Strecke | eine andere Strecke ohne eigene Autobahn |
 | Ohne Autobahn / Mit Autobahn | das Gegenteil eurer Autobahn-Einstellung |
 
-Die Schilder **Schnellste** und **Kürzeste** zeigen, welche der gefundenen Strecken am wenigsten Zeit bzw. Kilometer braucht. Andere Strecken innerhalb eines Abschnitts gibt es nur zwischen zwei Halten ohne Durchfahrtspunkte dazwischen.
+Jede Variante zeigt auch, wie viel **Sprit** sie ungefähr braucht, in Litern und Euro. Die Schilder sagen, welche der gefundenen Strecken wofür am besten ist:
+
+| Schild | Bedeutung |
+|---|---|
+| Schnellste | am wenigsten Fahrzeit |
+| Kürzeste | am wenigsten Kilometer |
+| Spritsparend | deutlich weniger Sprit als jede andere – liegen zwei dicht beieinander, bekommt keine das Schild |
+| Ausgewogen | Sprit und Fahrzeit zusammen am günstigsten, eine Stunde zählt dabei 15 € |
+| Anderer Rückweg | fährt am wenigsten auf Strecken, die eure Reise sonst schon nutzt |
+
+Andere Strecken innerhalb eines Abschnitts gibt es nur zwischen zwei Halten ohne Durchfahrtspunkte dazwischen.
+
+## Wie genau ist die Spritschätzung bei den Varianten?
+
+Sie ist zum Vergleichen gedacht, nicht zum Abrechnen, rechnet also etwa ±10 %. Grundlage ist euer **Verbrauch im Fahrzeugprofil**: Eine gewöhnliche Strecke mit gut 80 km/h im Schnitt und ein paar Hügeln ergibt genau diesen Wert. Daraus rechnet RigAnalyzer für jede Strecke:
+
+- **Tempo:** Schneller fahren kostet mehr, weil der Luftwiderstand mit dem Tempo stark steigt. Höhe und Breite eures Fahrzeugs gehen dabei ein.
+- **Höhenmeter bergauf** aus einem Höhenmodell der Strecke.
+- **Ortsdurchfahrten:** Sehr langsame Strecken mit vielen Ampeln und Anfahren kosten einen Zuschlag.
+
+Gerechnet wird ohne KI und ohne Daten von außen. Euro rechnet mit dem Dieselpreis aus eurem Profil.
 
 Tippt ihr eine Variante an (in der Liste oder auf der Karte), wird sie übernommen und neu geplant. Nur dieser Abschnitt ändert sich, Hinweg, Nacht-Punkte und Aufenthalte bleiben. Bei einer anderen Strecke stehen danach ein bis drei Zwischenpunkte in der Liste, so bleibt sie beim Speichern und in RigNavi erhalten. Andere Strecken führen eher über kleinere Straßen: Ob euer Fahrzeug überall durchpasst, prüft erst die Analyse.
 

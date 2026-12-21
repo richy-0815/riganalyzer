@@ -579,10 +579,15 @@
       if (!r.ok) throw new Error(j.detail || "");
       const vs = j.variants || [], base = vs[0], secs = j.sections || [];
       const many = secs.length > 1, sec = j.section;
-      const info = (v) => `${v.km.toLocaleString("de-DE")} km · ${hm(v.minutes)}`;
+      // Sprit geschaetzt (0.68.0, Ticket #85 Stufe 2): aus Profilverbrauch, Tempo und Hoehenmetern
+      const fuel = (v) => (v.liters != null ? ` · ≈ ${v.liters.toLocaleString("de-DE")} l${v.eur != null ? ` (${v.eur.toLocaleString("de-DE")} €)` : ""}` : "");
+      const info = (v) => `${v.km.toLocaleString("de-DE")} km · ${hm(v.minutes)}${fuel(v)}`;
       // Zeit ab 60 min als Stunden wie die Fahrzeit daneben: „+10:54 h“ statt „+654 min“
       const diff = (v) => ` <span class="hint">(${signed(Math.round(v.km - base.km), "km")}, ${PlanText.signedTime(v.minutes - base.minutes)})</span>`;
-      const tags = (v) => (v.tags || []).map((x) => `<span class="pl-var-tag">${esc(x)}</span>`).join("");
+      const tipOf = { Spritsparend: "deutlich weniger Sprit als jede andere Strecke hier (geschätzt)",
+        Ausgewogen: "Sprit und Fahrzeit zusammen am günstigsten – eine Stunde zählt 15 €",
+        "Anderer Rückweg": "fährt am wenigsten auf Strecken, die die Reise sonst schon nutzt" };
+      const tags = (v) => (v.tags || []).map((x) => `<span class="pl-var-tag"${tipOf[x] ? ` title="${esc(tipOf[x])}"` : ""}>${esc(x)}</span>`).join("");
       const secName = (s) => `${esc(s.from)} → ${esc(s.to)}`;
       const cur = many && sec !== null ? secs[sec] : null;   // nur bei mehreren Abschnitten „für A → B“
       let html = head0;
@@ -598,6 +603,8 @@
         html += `<div class="pl-var-head"><b>${many && sec === null ? "Ganze Reise" : "Varianten"}</b> <span class="hint">– antippen zum Übernehmen</span></div><div class="pl-var-list">`
           + vs.map((v, i) => `<button type="button" class="pl-var${i ? "" : " on"}" data-var="${i}" aria-pressed="${!i}"${i ? "" : " disabled"}>`
             + `<b>${esc(v.label)}</b> ${info(v)}${i ? diff(v) : ""}${tags(v)}</button>`).join("") + "</div>";
+        if (vs.some((v) => v.liters != null))
+          html += `<p class="hint">Sprit geschätzt aus eurem Verbrauch im Fahrzeugprofil, dem Tempo und den Höhenmetern der Strecke – ±10 %, zum Vergleichen.</p>`;
         if (sec !== null && vs.some((v) => v.apply && v.apply.order))
           html += `<p class="hint">Andere Strecken führen eher über kleinere Straßen: Engstellen prüft erst die Analyse.</p>`;
       }

@@ -23,6 +23,13 @@ def _trip(pts, kmh, ref):
             "summary": {"length": km, "time": km / kmh * 3600}}
 
 
+@pytest.fixture(autouse=True)
+def flach(monkeypatch):
+    """Hoehenmodell nicht laden (das holt sonst Kacheln aus dem Netz): alles flach."""
+    import sprit
+    monkeypatch.setattr(sprit, "ascents", lambda shapes, step_km=0.25: [0.0] * len(shapes))
+
+
 @pytest.fixture
 def valhalla(monkeypatch):
     calls = []
@@ -42,12 +49,16 @@ def valhalla(monkeypatch):
                 d = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
                 pts += [((a[0] + b[0]) / 2 + 0.05 * d, (a[1] + b[1]) / 2), b]
             kmh, ref = 60, "B 1"
-        elif len(locs) == 2:
-            a, b = locs
-            d = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
-            pts, kmh, ref = [a, ((a[0] + b[0]) / 2 - 0.1 * d, (a[1] + b[1]) / 2), b], 110, "A 24"
         else:
-            pts, kmh, ref = locs, 110, "A 2" if any(la > 48.1 for la, _ in locs) else "A 24"
+            # zwischen zwei Halten (break) ein Bogen nach Sueden, durch Zwischenpunkte (through) geradeaus – wie Strassen
+            types = [x.get("type", "break") for x in json["locations"]]
+            pts = [locs[0]]
+            for (a, b), ta, tb in zip(zip(locs, locs[1:]), types, types[1:]):
+                d = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+                if ta == tb == "break":
+                    pts.append(((a[0] + b[0]) / 2 - 0.1 * d, (a[1] + b[1]) / 2))
+                pts.append(b)
+            kmh, ref = 110, "A 2" if any(la > 48.1 for la, _ in locs) else "A 24"
         res = {"trip": _trip(pts, kmh, ref)}
         if json.get("alternates"):
             res["alternates"] = [{"trip": _trip([locs[0], NORD, locs[-1]], 130, "A 2")},
@@ -98,7 +109,10 @@ def test_mehrere_abschnitte_erst_ueberblick_dann_rueckweg(valhalla):
     r = planner.variants([S, mid, Z], {}, "fast", section=1)
     alt = next(v for v in r["variants"] if v["id"] == "alt1")
     assert alt["apply"]["section"] == [1, 2]
-    assert all((c["locations"][0]["lat"], c["locations"][-1]["lat"]) == (48.5, 48.0) for c in valhalla[1:])   # nur Rueckweg
+    rueck = [c for c in valhalla if len(c["locations"]) == 2]
+    hin = [c for c in valhalla if c["locations"][0]["lat"] == 48.0]   # einmal der Hinweg: „Anderer Rückweg“ braucht ihn
+    assert all((c["locations"][0]["lat"], c["locations"][-1]["lat"]) == (48.5, 48.0) for c in rueck if c not in hin)
+    assert len(hin) == 1 and not hin[0].get("alternates") and hin[0]["locations"][-1]["lat"] == 48.5
     _check_tags(r["variants"])
 
 
@@ -165,3 +179,35 @@ def test_kuerzeste_gleich_ohne_autobahn_wird_nicht_nachgebaut(valhalla, monkeypa
     r = planner.variants([S, Z], {}, "fast")
     ohne = next(v for v in r["variants"] if v["id"] == "noway")
     assert all(abs(km - ohne["km"]) > 0.5 for km in gebaut)
+
+
+def test_jede_variante_hat_sprit_und_schilder_bleiben_ehrlich(valhalla):
+    womo = {"height": 2.87, "width": 2.33, "weight": 3.5, "vmax": 110, "cons": 11.5, "price": 2.0}
+    r = planner.variants([S, Z], womo, "fast")
+    for v in r["variants"]:
+        assert v["liters"] > 0 and v["eur"] == round(v["liters"] * 2.0) and v["up_m"] == 0
+    spar = [v for v in r["variants"] if "Spritsparend" in v["tags"]]
+    for s in spar:   # deutlich weniger als jede andere
+        assert all(s["liters"] <= v["liters"] * 0.94 for v in r["variants"] if v is not s)
+    assert sum("Ausgewogen" in v["tags"] for v in r["variants"]) >= 1
+
+
+def test_anderer_rueckweg_auf_rundreise(valhalla):
+    """Hin S -> Mitte, zurueck Mitte -> S: die Planung faehrt denselben Weg zurueck, die Alternative ueber Norden nicht."""
+    mid = {"lat": 48.0, "lon": 11.0, "name": "Mitte", "stop": True}
+    r = planner.variants([S, mid, {**S, "name": "Heim"}], {}, "fast", section=1)
+    vs = {v["id"]: v for v in r["variants"]}
+    assert vs["aktuell"]["overlap"] > 0.8
+    assert "Anderer Rückweg" in vs["alt1"]["tags"] and vs["alt1"]["overlap"] < 0.5
+    assert all("Anderer Rückweg" not in v["tags"] for k, v in vs.items() if k != "alt1")
+
+
+def test_ohne_hoehendaten_keine_schaetzung_aber_varianten(valhalla, monkeypatch):
+    import sprit
+
+    def kaputt(shapes, step_km=0.25):
+        raise OSError("keine Kachel")
+    monkeypatch.setattr(sprit, "ascents", kaputt)
+    r = planner.variants([S, Z], {}, "fast")
+    assert len(r["variants"]) >= 2 and all(v["liters"] is None for v in r["variants"])
+    assert not any(t in v["tags"] for v in r["variants"] for t in ("Spritsparend", "Ausgewogen"))

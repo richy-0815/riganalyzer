@@ -346,6 +346,8 @@ def _gpx_shape(gpx):
 VIA_MAX = 3               # hoechstens so viele Zwischenpunkte, um eine Variante nachzubauen
 VIA_OK_KM = 1.0           # nachgebaute Strecke weicht nirgends weiter ab -> passt
 REF_KM = 30               # „über A 2“: so viele km auf der Autobahn, die die Planung kaum nutzt
+OVERLAP_MIN = 0.3         # „Anderer Rückweg“ erst, wenn die Planung so viel schon Gefahrenes nutzt …
+OVERLAP_GAIN = 0.2        # … und die Variante deutlich weniger
 
 
 def sections(points):
@@ -452,16 +454,39 @@ def _pos(shape, p):
     return k / max(1, len(s) - 1)
 
 
-def _tags(vs):
-    """Schilder Schnellste/Kürzeste fuer die gefundenen Strecken (bei Gleichstand alle)."""
+def _tags(vs, vehicle=None, other=None):
+    """Schilder fuer die gefundenen Strecken: Schnellste/Kürzeste (bei Gleichstand alle), dazu mit Spritschaetzung
+    (sprit.py, seit 0.68.0) Spritsparend/Ausgewogen und – wenn es schon gefahrene Strecke gibt (other = Rest der
+    Reise) – „Anderer Rückweg“ fuer die Variante mit der geringsten Ueberschneidung."""
+    import sprit
     for key, tag in (("minutes", "Schnellste"), ("km", "Kürzeste")):
         best = min(v[key] for v in vs)
         for v in vs:
             if v[key] <= best:
                 v["tags"].append(tag)
+    veh = vehicle or {}
+    try:
+        ups = sprit.ascents([v["shape"] for v in vs])   # alle auf einmal: jede Hoehenkachel nur einmal lesen
+    except Exception as e:   # noqa: BLE001 – Hoehenmodell nicht da: dann eben ohne Schaetzung
+        log.info("Hoehenmeter fuer Varianten nicht verfuegbar: %s", e)
+        ups = [None] * len(vs)
+    for v, up in zip(vs, ups):
+        if up is None:
+            v["liters"] = v["eur"] = v["up_m"] = None
+            continue
+        v["up_m"] = round(up)
+        v["liters"] = round(sprit.liters(v["km"], v["minutes"], up, veh), 1)
+        v["eur"] = round(sprit.euro(v["liters"], veh))
+    sprit.tags(vs)
+    if other:
+        for v in vs:
+            v["overlap"] = round(sprit.overlap(v["shape"], other), 2)
+        main, best = vs[0], min(vs[1:], key=lambda v: v["overlap"], default=None)
+        if best and main["overlap"] >= OVERLAP_MIN and best["overlap"] <= main["overlap"] - OVERLAP_GAIN:
+            best["tags"].append("Anderer Rückweg")
 
 
-def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid):
+def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
     """Varianten fuer den Abschnitt a..b: Valhalla-Alternativen (nur ohne Durchfahrtspunkte), kuerzeste Strecke
     (use_distance), Gegenvariante zur Autobahn – jede mit Zwischenpunkten nachgebaut und neu gemessen."""
     from concurrent.futures import ThreadPoolExecutor
@@ -486,6 +511,11 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid):
     f_other = pool.submit(other_mode)
     f_alt = pool.submit(_ask, _locs(sub, [0, 1]), costing, opts, excl, 2) if len(sub) == 2 else None   # nur zwischen zwei Punkten
     f_short = pool.submit(_ask, _locs(sub, all_idx), costing, {**opts, "use_distance": 1.0}, excl)
+    # „Anderer Rückweg“: was faehrt die Reise sonst noch? Die Teile davor und danach selbst planen (nicht „alles ausser
+    # in der Naehe dieses Abschnitts“ – faehrt der Rueckweg den Hinweg zurueck, fiele der Hinweg sonst mit weg)
+    parts = [pts[:a + 1], pts[b:]] if rest else []
+    f_rest = [pool.submit(plan, [dict(p) for p in part], "rig", mode, vehicle, None, avoid_zones, None, avoid)
+              for part in parts if len(part) >= 2]
     try:
         main = f_main.result()
     except PlanError:
@@ -525,7 +555,13 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid):
     if o and not known(o_shape, o["km"], o["minutes"]):
         out.append({"id": other, "label": "Ohne Autobahn" if other == "noway" else "Mit Autobahn", "km": o["km"],
                     "minutes": o["minutes"], "shape": _gpx_shape(o["gpx"]), "apply": {"section": [a, b], "mode": other}, "tags": []})
-    _tags(out)
+    other = []
+    for f in f_rest:
+        try:
+            other += _gpx_shape(f.result()["gpx"])
+        except PlanError:
+            pass
+    _tags(out, vehicle, other)
     return out
 
 
@@ -550,7 +586,7 @@ def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, se
         section = 0
     if isinstance(section, int) and not isinstance(section, bool) and 0 <= section < len(secs):
         # nur dieser Abschnitt: die ganze Reise nicht noch einmal planen (die Seite kennt sie schon)
-        out = _section_variants(pts, *secs[section], vehicle, mode, avoid_zones, avoid)
+        out = _section_variants(pts, *secs[section], vehicle, mode, avoid_zones, avoid, rest=len(secs) > 1)
         info = names
     else:
         section = None
@@ -568,6 +604,7 @@ def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, se
         if o and not (abs(o["km"] - main["km"]) <= main["km"] * 0.01 and abs(o["minutes"] - main["minutes"]) <= max(1, main["minutes"] * 0.01)):
             out.append({"id": other, "label": "Ohne Autobahn" if other == "noway" else "Mit Autobahn", "km": o["km"],
                         "minutes": o["minutes"], "shape": _gpx_shape(o["gpx"]), "apply": {"mode": other}, "tags": []})
+        _tags(out, vehicle)
     for v in out:
         v["coords"] = [[round(la, 5), round(lo, 5)] for la, lo in _thin(v.pop("shape"), VARIANT_SHAPE)]
     return {"variants": out, "sections": info, "section": section}

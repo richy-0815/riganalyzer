@@ -177,7 +177,7 @@
      ],
      [
       "Alternativrouten",
-      "Nach dem Planen Varianten mit Länge, Fahrzeit und Unterschied zur Planung, grau auf der Karte – bei Reisen je Abschnitt zwischen zwei Halten, z. B. ein anderer Rückweg „über A 2“. Schilder zeigen die schnellste und die kürzeste Strecke. Antippen ändert nur diesen Abschnitt; eine andere Strecke wird mit Zwischenpunkten festgehalten, damit sie beim Speichern und in RigNavi erhalten bleibt."
+      "Nach dem Planen Varianten mit Länge, Fahrzeit und Unterschied zur Planung, grau auf der Karte – bei Reisen je Abschnitt zwischen zwei Halten, z. B. ein anderer Rückweg „über A 2“. Jede Variante zeigt den geschätzten Sprit in Litern und Euro (aus Profilverbrauch, Tempo und Höhenmetern), Schilder zeigen die schnellste, kürzeste, spritsparendste und ausgewogenste Strecke und auf Rundreisen den anderen Rückweg. Antippen ändert nur diesen Abschnitt; eine andere Strecke wird mit Zwischenpunkten festgehalten, damit sie beim Speichern und in RigNavi erhalten bleibt."
      ],
      [
       "Importierte Tour neu planen",
