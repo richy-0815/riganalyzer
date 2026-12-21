@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.67.1",
+  "date": "2026-12-21",
+  "app": "beide",
+  "title": "GitHub-Spiegel: leeres Repo",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Intern: Der Abgleich mit dem öffentlichen Quellcode-Spiegel klappt jetzt auch, wenn das Ziel-Repo frisch angelegt und noch leer ist.",
+    "both"
+   ]
+  ]
+ },
+ {
   "version": "0.67.0",
   "date": "2026-12-21",
   "app": "beide",
