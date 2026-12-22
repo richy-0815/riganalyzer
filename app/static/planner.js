@@ -33,6 +33,8 @@
   const legMode = (i) => pts[i].mode || $("pl-mode").value;
   // Autobahn ist Standard: nie eine alte Auswahl vom Browser wiederherstellen lassen
   $("pl-mode").value = "fast";
+  // Rig: „Route bevorzugen“ (0.70.0, #85 Stufe 3) – gilt fuer alle Abschnitte ohne eigene Einstellung
+  const preferSel = RIG ? $("pl-prefer") : null;
 
   // Start/Ziel als ovale Schilder, Zwischenpunkte als Nummern-Kreise
   const icon = (n, last, stop) => (n === 0 || last)
@@ -212,7 +214,8 @@
       draw();
       return true;
     },
-    points: () => pts.map((p) => ({ lat: p.lat, lon: p.lon, name: p.name || "", stop: !!p.stop, ...(p.poi ? { poi: p.poi } : {}) })),   // fuer e2e
+    points: () => pts.map((p) => ({ lat: p.lat, lon: p.lon, name: p.name || "", stop: !!p.stop, ...(p.poi ? { poi: p.poi } : {}),
+      ...(p.auto ? { auto: p.auto } : {}) })),   // fuer e2e
     // Ort aus Einkaufen/Plaetze/Tankstellen/Rastplaetze als normaler Zwischenpunkt (kein Nacht-Stopp); danach „Route neu planen“ wie bei Platz-Aenderungen. false = kein Planer/voll
     addWaypoint(w) {
       if (!(window.plannerResult || line) || pts.length < 2 || pts.length >= 25) return false;
@@ -478,19 +481,28 @@
   $("pl-go").addEventListener("click", async () => {
     const btn = $("pl-go"), err = $("pl-err");
     btn.classList.remove("stale"); staleHint.hidden = true; replanAfter = false;
-    err.hidden = true; btn.disabled = true; btn.textContent = "plane …";
+    err.hidden = true; btn.disabled = true;
+    // mit „Route bevorzugen“ rechnet der Server je Abschnitt Varianten – das dauert (0.70.0)
+    btn.textContent = preferSel && (preferSel.value !== "std" || pts.some((p) => p.prefer && p.prefer !== "std"))
+      ? "plane – suche die bevorzugte Strecke …" : "plane …";
     autoCount = autoNext ? autoCount + 1 : 0; autoNext = false;
     try {
       const nm = (p) => (p.name ? p.name.split(",")[0] : "");
       const a = nm(pts[0]), b = nm(pts[pts.length - 1]);
       const name = a && b ? `${a} – ${b}` : a ? `Ab ${a}` : b ? `Nach ${b}` : "Geplante Route";
       const reqBody = { points: pts.map(({ camp, poi, ...q }) => q), mode: $("pl-mode").value, vehicle: RIG ? veh : null, name,
+        ...(preferSel ? { prefer: preferSel.value } : {}),
         ...(RIG && avoided.size ? { avoid_zones: [...avoided] } : {}), ...avoidBody(),
         ...nightsBody() };
       const r = await fetch("/api/plan", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(reqBody) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || "Planung fehlgeschlagen");
+      if (j.points) {   // „Route bevorzugen“ (0.70.0): der Server hat Zwischenpunkte gesetzt oder entfernt
+        pts.splice(0, pts.length, ...PlanText.mergeAuto(pts, j.points));
+        reqBody.points = pts.map(({ camp, poi, ...q }) => q);
+      }
+      if (j.prefer_notes && j.prefer_notes.length) varNote = j.prefer_notes.join(" · ");
       lastGpx = j.gpx; lastName = name.replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "-") || "geplante-route";
       const ll = [];
       new DOMParser().parseFromString(j.gpx, "application/xml").querySelectorAll("trkpt")
@@ -510,11 +522,12 @@
         + (RIG && j.avoid_note ? ` · ${j.avoid_note}` : "")
         + (RIG && j.has_ferry && !avoidFerry ? " · mit Fähre" : "");
       lezNote = RIG ? j.lez_note || null : null;
-      naviPts = pts.map((p) => ({ lat: p.lat, lon: p.lon, name: PlanText.stopName(p), stop: !!p.stop, mode: p.mode, ...(p.stay ? { stay: p.stay } : {}) }));
+      naviPts = tourStops();
       lastLegs = j.legs || null;
       lastStayPts = pts.map((p) => ({ stop: !!p.stop, stay: p.stay || 0, name: PlanText.stopName(p) }));
       naviName = name;
       naviMode = $("pl-mode").value;
+      naviPrefer = preferSel ? preferSel.value : "std";
       if ($("pl-navi-st")) { $("pl-navi-st").textContent = ""; $("pl-navi-st").removeAttribute("data-state"); }
       $("pl-result").hidden = false;
       setPick(false);
@@ -599,6 +612,11 @@
           + secs.map((s, i) => `<button type="button" class="pl-var pl-sec" data-sec="${i}"><b>${secName(s)}</b> ${info(s)}</button>`).join("") + "</div>";
       } else if (many) {
         html += `<button type="button" class="linkbtn" data-sec-back>‹ alle Abschnitte</button> <b>${secName(secs[sec])}</b>`;
+        // eigene Vorliebe fuer diesen Abschnitt (0.70.0) – sitzt am Endpunkt wie die Autobahn-Einstellung
+        const end = pts[secs[sec].b], own = end && end.prefer ? end.prefer : "";
+        html += ` <label class="pl-sec-pref">bevorzugen <select data-sec-prefer>`
+          + [["", "wie die Reise"], ...PlanText.PREFERS.map((k) => [k, PlanText.PREFER_LABEL[k]])]
+            .map(([k, t]) => `<option value="${k}"${k === own ? " selected" : ""}>${esc(t)}</option>`).join("") + "</select></label>";
       }
       if (vs.length < 2) {
         html += `<p class="hint">${sec === null ? "Keine Alternative für die ganze Reise." : "Für diesen Abschnitt gibt es keine sinnvolle andere Strecke."}</p>`;
@@ -627,6 +645,15 @@
       box.querySelectorAll("[data-sec]").forEach((b) => b.addEventListener("click", () => loadVariants(varBody, +b.dataset.sec)));
       const back = box.querySelector("[data-sec-back]");
       if (back) back.addEventListener("click", () => loadVariants(varBody));
+      const secPref = box.querySelector("[data-sec-prefer]");
+      if (secPref) secPref.addEventListener("change", () => {
+        const end = pts[secs[sec].b];
+        if (!end || $("pl-go").disabled) return;
+        if (secPref.value) end.prefer = secPref.value; else delete end.prefer;
+        varNote = `${secName(secs[sec])}: ${secPref.value ? `bevorzugt ${PlanText.PREFER_LABEL[secPref.value]}` : "wie die Reise"} – neu geplant.`;
+        draw();
+        $("pl-go").click();
+      });
       const moreBtn = box.querySelector("[data-more]");
       if (moreBtn) moreBtn.addEventListener("click", () => loadVariants(varBody, null, true));
     } catch (e) {
@@ -769,7 +796,7 @@
   });
   // RigNavi: geplante Reise ans Handy schicken – der Server baut daraus das Offline-Paket
   // naviId: einmal geschickte Reise wird beim erneuten Schicken AKTUALISIERT (kein zweites 4-GB-Paket)
-  let naviPts = null, naviName = "", naviMode = "fast", naviId = null, naviTimer = null;
+  let naviPts = null, naviName = "", naviMode = "fast", naviPrefer = "std", naviId = null, naviTimer = null;
   const naviBtn = $("pl-navi");
   if (naviBtn) naviBtn.addEventListener("click", async () => {
     if (!naviPts) return;
@@ -777,7 +804,7 @@
     naviBtn.disabled = true; st.textContent = "wird geschickt …";
     try {
       const r = await fetch("/api/trips", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: naviId, name: naviName, vehicle: veh, mode: naviMode, stops: naviPts, ...avoidBody(),
+        body: JSON.stringify({ id: naviId, name: naviName, vehicle: veh, mode: naviMode, prefer: naviPrefer, stops: naviPts, ...avoidBody(),
           pause: tourPause || undefined }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || "Schicken fehlgeschlagen");
@@ -857,6 +884,7 @@
     pts.forEach((p) => delete p.mode);   // gilt fuer alle Abschnitte
     draw();
   }
+  if (preferSel) preferSel.addEventListener("change", needReplan);
   // Rig: Chip „Autobahn [Schild] mit | ohne | gemischt“ oben im Planer statt Auswahlfeld „Strecke“
   const abTop = RIG && $("pl-ab");
   if (abTop) {
@@ -1136,7 +1164,7 @@
     $("pl-list").before(tourBar);
   }
   function tourState() {
-    return { v: 1, pts: pts.map((p) => ({ ...p })), mode: $("pl-mode").value, nights: nightSel ? nightSel.value : null,
+    return { v: 1, pts: pts.map((p) => ({ ...p })), mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std", nights: nightSel ? nightSel.value : null,
       skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause };
   }
   function applyState(st) {
@@ -1144,6 +1172,7 @@
     pts.splice(0, pts.length, ...(st.pts || []).slice(0, 25));
     tourPause = st.pause || null;
     $("pl-mode").value = st.mode === "noway" ? "noway" : "fast";
+    if (preferSel) preferSel.value = PlanText.PREFERS.includes(st.prefer) ? st.prefer : "std";
     if (nightSel && st.nights != null && [...nightSel.options].some((o) => o.value === String(st.nights))) nightSel.value = String(st.nights);
     avoided.clear(); (st.avoided || []).forEach((z) => avoided.add(z));
     avoidToll = st.toll === true; avoidFerry = st.ferry === true;
@@ -1180,7 +1209,10 @@
     setTourState(savedAt);
     try { localStorage.removeItem(DRAFT); } catch { /* egal */ }
   }
-  const tourStops = () => pts.map((p) => ({ lat: p.lat, lon: p.lon, name: PlanText.stopName(p), stop: !!p.stop, mode: p.mode, ...(p.stay ? { stay: p.stay } : {}) }));
+  function tourStops() {
+    return pts.map((p) => ({ lat: p.lat, lon: p.lon, name: PlanText.stopName(p), stop: !!p.stop, mode: p.mode, ...(p.stay ? { stay: p.stay } : {}),
+      ...(p.prefer ? { prefer: p.prefer } : {}), ...(p.auto ? { auto: p.auto } : {}) }));
+  }
   function autoName() {
     const nm = (p) => (p && p.name ? p.name.split(",")[0] : "");
     const a = nm(pts[0]), b = nm(pts[pts.length - 1]);
@@ -1192,7 +1224,8 @@
     setTourState("speichert …");
     try {
       const r = await fetch("/api/tours", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: asNew ? null : tourId, name, vehicle: veh, mode: $("pl-mode").value, stops: tourStops(), plan: tourState(),
+        body: JSON.stringify({ id: asNew ? null : tourId, name, vehicle: veh, mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std",
+          stops: tourStops(), plan: tourState(),
           pause: tourPause || undefined }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || `Fehler ${r.status}`);

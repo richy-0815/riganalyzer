@@ -781,6 +781,7 @@ label.flash { outline: 2px solid var(--accent); outline-offset: 4px; border-radi
 .pl-var.on { border-color: var(--accent); cursor: default; }
 .pl-var-note { margin: 0 0 6px; }
 .pl-var-head { margin-top: 8px; }
+.pl-sec-pref { margin-left: .5em; font-size: .9em; white-space: nowrap; }
 .pl-var-tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; font-size: .74rem; font-weight: 600;
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
 .pl-var.pl-sec { text-align: left; }

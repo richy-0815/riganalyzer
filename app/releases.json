@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.70.0",
+  "date": "2026-12-22",
+  "app": "rig",
+  "title": "Route bevorzugen",
+  "public": true,
+  "public_text": "Neu im Planer: Route bevorzugen. Wählt Schnellste, Kürzeste, Spritsparend oder Ausgewogen – für die ganze Reise oder je Abschnitt.",
+  "items": [
+   [
+    "neu",
+    "„Route bevorzugen“ neben dem Autobahn-Schalter: Schnellste, Kürzeste, Spritsparend oder Ausgewogen. Der Planer wählt die passende Strecke je Abschnitt und hält sie mit Zwischenpunkten „(automatisch)“ fest – sie bleiben beim Speichern und in RigNavi erhalten.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Je Abschnitt eine eigene Vorliebe: Abschnitt unter „Andere Strecke für einen Abschnitt“ antippen, dann „bevorzugen“.",
+    "rig"
+   ],
+   [
+    "intern",
+    "Tour und Reisepaket speichern prefer und leg_prefers; /api/nav/route nimmt pref=short (use_distance) für RigNavi.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.69.0",
   "date": "2026-12-22",
   "app": "rig",

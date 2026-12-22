@@ -64,6 +64,18 @@ def test_mode_stored_and_validated(data_dir):
     assert trips.save("richy", {"stops": [B, C], "mode": "kaputt"})["mode"] == "fast"
 
 
+def test_prefer_stored_and_validated(data_dir):
+    """Route bevorzugen (0.70.0): fuer die Reise, je Abschnitt und die automatischen Zwischenpunkte."""
+    t = trips.save("richy", {"stops": [B, {**C, "auto": "short"}, {**C, "prefer": "eco", "auto": "eco"}, {**C, "prefer": "x"}],
+                             "prefer": "short"})
+    assert t["prefer"] == "short"
+    assert t["stops"][1]["auto"] == "short" and "prefer" not in t["stops"][1]
+    assert t["stops"][2]["prefer"] == "eco" and t["stops"][2]["auto"] == "eco"
+    assert "prefer" not in t["stops"][3]
+    assert trips.save("richy", {"stops": [B, C], "prefer": "kaputt"})["prefer"] == "std"
+    assert trips.save("richy", {"stops": [B, {**C, "stop": True, "auto": "eco"}, C]})["stops"][1].get("auto") is None
+
+
 def test_website_cons_is_consumption(data_dir):
     assert trips.save("richy", {"stops": [B, C], "vehicle": {"cons": 10}})["vehicle"]["consumption"] == 10
 

@@ -191,6 +191,14 @@ def test_manifest_leg_modes(data_dir):
     assert m["leg_modes"] == ["fast", "noway"]
 
 
+def test_manifest_leg_prefers(data_dir):
+    """Route bevorzugen (0.70.0): RigNavi rechnet „Kürzeste“ unterwegs mit use_distance – je Teilstrecke."""
+    stops = [STOPS[0], {**STOPS[1], "stop": True}, {"lat": 43.7486, "lon": 6.0911, "name": "Riez", "prefer": "short"}]
+    tid = trips.save("richy", {"stops": stops, "prefer": "eco"})["id"]
+    m = package.build("richy", tid, fake_steps(plan=lambda trip: {"gpx": GPX, "stages": [{"km": 1, "min": 1}]}))
+    assert m["prefer"] == "eco" and m["leg_prefers"] == ["eco", "short"]
+
+
 # ---------------------------------------------------------------- Schritte, Laufzeit, Warteplatz
 def test_status_lists_steps_and_tracks_current_step(tid):
     seen = []

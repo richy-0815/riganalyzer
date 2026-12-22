@@ -218,9 +218,9 @@ def build(user, trip_id, steps):
                                f"{MIN_FREE_BYTES / 1e9:.0f} GB – alte Reisen löschen oder später nochmal.")
         os.makedirs(tmp)
         prog(0)
+        import planner
         plan = steps.plan(trip)
         if plan.get("too_long"):
-            import planner
             raise planner.PlanError(f"Eine Etappe ist länger als {plan['max_km']:.0f} km – auf der Webseite "
                                     "„Nacht“ an Zwischenpunkten setzen und neu schicken.")
         pts = _points(plan["gpx"])
@@ -246,6 +246,8 @@ def build(user, trip_id, steps):
              "data_dates": {"strassen": steps.roads_date(), "karte": map_key},
              "vehicle": trip["vehicle"], "mode": trip.get("mode", "fast"),
              "leg_modes": plan.get("leg_modes") or [trip.get("mode", "fast")] * (len(trip["stops"]) - 1),
+             # Route bevorzugen (0.70.0): je Teilstrecke; "short" = beim Neuberechnen use_distance (wie /api/nav/route pref)
+             "prefer": trip.get("prefer", "std"), "leg_prefers": planner.leg_prefers(trip["stops"], trip.get("prefer", "std")),
              # Maut/Faehren meiden wie geplant – RigNavi uebernimmt es beim Laden der Reise
              "avoid_toll": bool((trip.get("avoid") or {}).get("toll")),
              "avoid_ferry": bool((trip.get("avoid") or {}).get("ferry")),

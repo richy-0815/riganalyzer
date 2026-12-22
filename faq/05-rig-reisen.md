@@ -132,6 +132,22 @@ Jede Variante zeigt auch, wie viel **Sprit** sie ungefähr braucht, in Litern un
 
 Fährt eure Planung auf dem Rückweg wieder den Hinweg, sucht der Planer zusätzlich Strecken, die den Hinweg meiden – auch wenn Durchfahrtspunkte dazwischen liegen. Den ersten Abschnitt einer Reise zählt er nie als Rückweg. Weitere andere Strecken gibt es nur zwischen zwei Halten ohne Durchfahrtspunkte dazwischen.
 
+## Kann ich vor dem Planen sagen, welche Strecke ich will?
+
+Ja, mit **Route bevorzugen** neben dem Autobahn-Schalter:
+
+| Einstellung | Der Planer nimmt … |
+|---|---|
+| Standard | die Strecke wie bisher |
+| Schnellste | die mit der kürzesten Fahrzeit |
+| Kürzeste | die mit den wenigsten Kilometern |
+| Spritsparend | die mit dem geringsten geschätzten Verbrauch |
+| Ausgewogen | die, bei der Sprit und Fahrzeit zusammen am günstigsten sind |
+
+Gewählt wird unter den Strecken, die der Planer für jeden Abschnitt findet. Eure Autobahn-Einstellung bleibt dabei. Die gewählte Strecke hält er mit Zwischenpunkten fest, die „(automatisch)“ heißen. So bleibt sie beim Speichern und in RigNavi erhalten. Beim nächsten Planen setzt er sie neu, mit „Standard“ verschwinden sie wieder. Darunter steht, was er gewählt hat, oder dass eure Planung schon passt.
+
+Für einen einzelnen Abschnitt stellt ihr die Vorliebe unter **Andere Strecke für einen Abschnitt** ein: Abschnitt antippen, dann „bevorzugen“. Das Planen dauert mit Vorliebe länger, bei langen Reisen bis zu einer halben Minute je Abschnitt. Plant ihr ohne Änderung neu, geht es sofort.
+
 ## Wie genau ist die Spritschätzung bei den Varianten?
 
 Sie ist zum Vergleichen gedacht, nicht zum Abrechnen, rechnet also etwa ±10 %. Grundlage ist euer **Verbrauch im Fahrzeugprofil**: Eine gewöhnliche Strecke mit gut 80 km/h im Schnitt und ein paar Hügeln ergibt genau diesen Wert. Daraus rechnet RigAnalyzer für jede Strecke:

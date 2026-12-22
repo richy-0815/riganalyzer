@@ -60,7 +60,20 @@
     return [...pts.slice(0, a + 1), ...inner, ...pts.slice(b)];
   }
 
-  const api = { hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant };
+  // Route bevorzugen (0.70.0): Werte wie planner.PREFERS, Beschriftung wie im Auswahlfeld
+  const PREFERS = ["std", "fast", "short", "eco", "balanced"];
+  const PREFER_LABEL = { std: "Standard", fast: "Schnellste", short: "Kürzeste", eco: "Spritsparend", balanced: "Ausgewogen" };
+  /* Antwort der Planung mit gesetzten/entfernten automatischen Zwischenpunkten (auto) uebernehmen: die eigenen
+     Punkte bleiben dieselben Objekte (mit Platz-/POI-Angaben, die nicht zum Server gehen), in derselben Reihenfolge. */
+  function mergeAuto(pts, server) {
+    const own = pts.filter((p) => !p.auto);
+    let k = 0;
+    const out = server.map((q) => (q.auto ? { ...q } : own[k++]));
+    return k === own.length && out.every(Boolean) ? out : pts;   // passt nicht zusammen -> nichts aendern
+  }
+
+  const api = { hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant,
+    PREFERS, PREFER_LABEL, mergeAuto };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PlanText = api;
 })(typeof window !== "undefined" ? window : globalThis);

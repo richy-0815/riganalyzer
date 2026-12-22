@@ -49,9 +49,10 @@ def avoid_flags(avoid):
     return {"toll": a.get("toll") is True, "ferry": a.get("ferry") is True}
 
 
-def _rig_costing(veh, avoid_motorway, avoid=None):
+def _rig_costing(veh, avoid_motorway, avoid=None, prefer=None):
     """Wie RigCosting.kt in RigNavi (gleiche Werte!). avoid: Maut/Faehren meiden (0.42.0) – nur gesetzt, wenn gewollt,
-    sonst gilt Valhallas Standard (0,5)."""
+    sonst gilt Valhallas Standard (0,5). prefer "short" (0.70.0): use_distance 1 – die Apps rechnen „Kürzeste“ beim
+    Neuberechnen unterwegs so; die Planung haelt die Strecke zusaetzlich mit Zwischenpunkten fest (apply_prefer)."""
     h, w = _num(veh.get("height"), 1.5, 5, 3.2), _num(veh.get("width"), 1, 4, 2.35)
     length, t = _num(veh.get("length"), 3, 25, 7.5), _num(veh.get("weight"), 1, 40, 3.5)
     vmax = int(_num(veh.get("vmax"), 40, 130, 100))
@@ -62,6 +63,8 @@ def _rig_costing(veh, avoid_motorway, avoid=None):
         common["use_tolls"] = 0.0
     if av["ferry"]:
         common["use_ferry"] = 0.0
+    if prefer == "short":
+        common["use_distance"] = 1.0
     if t <= 3.5 and not veh.get("trailer"):
         return "auto", common
     return "truck", {**common, "length": length, "weight": t,
@@ -642,6 +645,98 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
     return out
 
 
+# ---------------------------------------------------------------- Route bevorzugen (0.70.0, Ticket #85 Stufe 3)
+PREFERS = ("std", "fast", "short", "eco", "balanced")
+PREFER_LABEL = {"fast": "Schnellste", "short": "Kürzeste", "eco": "Spritsparend", "balanced": "Ausgewogen"}
+PREFER_SUPERLATIV = {"fast": "schnellste", "short": "kürzeste", "eco": "sparsamste", "balanced": "ausgewogenste"}
+PREFER_CACHE = 300        # gemerkte Entscheidungen (je Abschnitt 5–30 s Rechnen) – Neuplanen ohne Aenderung geht sofort
+_prefer_cache = {}
+
+
+def prefer_of(p, trip_prefer="std"):
+    """Vorliebe fuer den Abschnitt, der an Punkt p endet: eigene Einstellung, sonst die der Reise."""
+    v = p.get("prefer") if isinstance(p, dict) else None
+    return v if v in PREFERS else (trip_prefer if trip_prefer in PREFERS else "std")
+
+
+def leg_prefers(points, trip_prefer="std"):
+    """Je Teilstrecke (Punkt i -> i+1) die Vorliebe ihres Abschnitts – fuers Reisepaket (RigNavi rechnet damit neu)."""
+    out = []
+    for a, b in sections(points):
+        out += [prefer_of(points[b], trip_prefer)] * (b - a)
+    return out
+
+
+def _pick(vs, prefer):
+    """Variante nach Vorliebe (nur aktuell und nachgebaute – keine, die die Autobahn-Einstellung umstellt) oder None."""
+    import sprit
+    vs = [v for v in vs if v["apply"] is None or v["apply"].get("order")]
+    if prefer in ("eco", "balanced") and any(v.get("liters") is None for v in vs):
+        return None
+    key = {"fast": lambda v: (v["minutes"], v["km"]), "short": lambda v: (v["km"], v["minutes"]),
+           "eco": lambda v: (v["liters"], v["minutes"]),
+           "balanced": lambda v: (v["eur"] + v["minutes"] * sprit.ZEITWERT, v["minutes"])}[prefer]
+    return min(vs, key=key)
+
+
+def apply_prefer(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, prefer="std"):
+    """Vor dem Planen: je Abschnitt mit Vorliebe (Schnellste, Kürzeste, Spritsparend, Ausgewogen) die Varianten
+    rechnen (_section_variants), die passende waehlen und mit Zwischenpunkten festhalten. Diese Punkte tragen
+    "auto": <vorliebe> und werden jedes Mal neu bestimmt (gemerkt in _prefer_cache); bei „Standard“ fliegen sie raus.
+    -> (punkte, hinweise). Abschnitte ohne Vorliebe bleiben unveraendert."""
+    pts = [dict(p) for p in points or [] if isinstance(p, dict)]
+    prefer = prefer if prefer in PREFERS else "std"
+    if not any(prefer_of(p, prefer) != "std" for p in pts) and not any(p.get("auto") for p in pts):
+        return pts, []
+    base = [p for p in pts if not p.get("auto")]
+    if len(base) < 2:
+        return pts, []
+    notes, out = [], list(base)
+    for a, b in reversed(sections(base)):   # von hinten: neue Punkte verschieben keine, die noch dran sind
+        pref = prefer_of(base[b], prefer)
+        if pref == "std":
+            continue
+        sec = f"{_name(base[a], a)} → {_name(base[b], b)}"
+        key = json.dumps([[(p.get("lat"), p.get("lon"), p.get("mode"), bool(p.get("stop"))) for p in base[:b + 1]],
+                          vehicle, mode, avoid_zones, avoid, pref, b], sort_keys=True, default=str)
+        hit = _prefer_cache.get(key)
+        if hit is None:
+            try:
+                vs = _section_variants(base, a, b, vehicle, mode, avoid_zones, avoid, rest=a > 0)
+            except PlanError:
+                vs = []
+            best = _pick(vs, pref) if vs else None
+            hit = (best["apply"]["order"], best["label"]) if best and best["apply"] else ((), None) if best else None
+            if hit is not None:
+                if len(_prefer_cache) >= PREFER_CACHE:
+                    _prefer_cache.pop(next(iter(_prefer_cache)))
+                _prefer_cache[key] = hit
+        if hit is None:
+            notes.append(f"{PREFER_LABEL[pref]} für {sec} ließ sich nicht bestimmen – geplant wie Standard")
+            continue
+        order, label = hit
+        if not order:
+            notes.append(f"{sec}: die Planung ist schon die {PREFER_SUPERLATIV[pref]} Strecke")
+            continue
+        inner, nxt = [], base[b]
+        for x in reversed(order):   # neue Punkte erben die Autobahn-Einstellung des naechsten bisherigen Punkts
+            if "keep" in x:
+                nxt = base[a + x["keep"]]
+                inner.insert(0, nxt)
+            else:
+                q = {"lat": x["lat"], "lon": x["lon"], "heading": x["heading"], "name": f"{PREFER_LABEL[pref]} (automatisch)",
+                     "stop": False, "auto": pref}
+                if nxt.get("mode"):
+                    q["mode"] = nxt["mode"]
+                inner.insert(0, q)
+        out[a + 1:b] = inner
+        n = sum(1 for q in inner if q.get("auto"))
+        notes.append(f"{PREFER_LABEL[pref]} für {sec}: {label}, mit {n} Zwischenpunkt{'en' if n > 1 else ''} festgehalten")
+    if len(out) > MAX_POINTS:
+        return base, [f"Zu viele Punkte für „Route bevorzugen“ (höchstens {MAX_POINTS}) – geplant wie Standard"]
+    return out, notes[::-1]
+
+
 def _name(p, i):
     return (p.get("name") or f"Punkt {i + 1}").split(",")[0]
 
@@ -698,7 +793,7 @@ def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, se
     if not 2 <= len(pts) <= MAX_POINTS:
         raise PlanError(f"Zwei bis {MAX_POINTS} Punkte.")
     secs = sections(pts)
-    names = [{"from": _name(pts[a], a), "to": _name(pts[b], b)} for a, b in secs]
+    names = [{"from": _name(pts[a], a), "to": _name(pts[b], b), "a": a, "b": b} for a, b in secs]
     if section is None and len(secs) == 1:
         section = 0
     if isinstance(section, int) and not isinstance(section, bool) and 0 <= section < len(secs):
@@ -884,7 +979,7 @@ NAV_KEYS = {"locations", "format", "banner_instructions", "voice_instructions", 
             "alternates", "roundabout_exits", "id", "filters", "linear_references"}
 
 
-def nav_route(body, vehicle, avoid_motorway=False, avoid_zones=None, avoid=None):
+def nav_route(body, vehicle, avoid_motorway=False, avoid_zones=None, avoid=None, prefer=None):
     """-> (status, bytes, costing, lez_note). Mit avoid_zones (nur Rig) wird `exclude_polygons` mitgegeben (seit v0.19.0);
     gibt Valhalla damit keine Route, geht die Antwort ohne Ausschluss zurueck und lez_note sagt es."""
     if not isinstance(body, dict):
@@ -895,7 +990,7 @@ def nav_route(body, vehicle, avoid_motorway=False, avoid_zones=None, avoid=None)
     for loc in locs:
         if not isinstance(loc, dict) or _num(loc.get("lat"), -90, 90, None) is None or _num(loc.get("lon"), -180, 180, None) is None:
             raise PlanError("Ungültiger Punkt.")
-    costing, opts = _rig_costing(vehicle, avoid_motorway, avoid)
+    costing, opts = _rig_costing(vehicle, avoid_motorway, avoid, prefer)
     req = {k: v for k, v in body.items() if k in NAV_KEYS}
     req.update(costing=costing, costing_options={costing: opts}, units="kilometers", language="de-DE")
     if "alternates" in req:

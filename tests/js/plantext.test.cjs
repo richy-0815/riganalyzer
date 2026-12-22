@@ -81,3 +81,14 @@ test("0.69.0: ganze Reise – Teile von hinten nach vorn, Punkte der anderen Abs
   const mixed = P.applyVariant(pts, { parts: [{ section: [1, 2], mode: "noway" }, { section: [0, 1], order: [{ lat: 7, lon: 7, heading: 0 }] }] }, "x");
   assert.deepStrictEqual(mixed.map((p) => [p.name, p.mode]), [["S", undefined], ["x", undefined], ["N", undefined], ["Z", "noway"]]);
 });
+
+test("0.70.0: mergeAuto – eigene Punkte bleiben dieselben Objekte, automatische kommen und gehen", () => {
+  const S = { name: "S", camp: { id: 1 } }, Z = { name: "Z" }, alt = { name: "alt", auto: "short" };
+  const out = P.mergeAuto([S, alt, Z], [{ name: "S" }, { name: "neu", auto: "eco" }, { name: "neu2", auto: "eco" }, { name: "Z" }]);
+  assert.strictEqual(out[0], S); assert.strictEqual(out[3], Z);
+  assert.deepStrictEqual(out.map((p) => p.name), ["S", "neu", "neu2", "Z"]);
+  assert.deepStrictEqual(P.mergeAuto([S, alt, Z], [{ name: "S" }, { name: "Z" }]).map((p) => p.name), ["S", "Z"]);
+  const pts = [S, Z];
+  assert.strictEqual(P.mergeAuto(pts, [{ name: "S" }]), pts);   // passt nicht -> unveraendert
+  assert.deepStrictEqual(P.PREFERS, ["std", "fast", "short", "eco", "balanced"]);
+});

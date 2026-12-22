@@ -18,6 +18,7 @@ from planner import MAX_POINTS, _num
 ID_RE = r"^[0-9a-f]{12}$"
 MAX_NAME = 80
 MODES = ("fast", "noway")
+PREFERS = ("std", "fast", "short", "eco", "balanced")   # wie planner.PREFERS
 MAX_PLAN = 200_000       # Bytes: kompletter Planer-Stand einer Tour (Punkte, Plaetze, Einstellungen)
 MAX_NOTE = 4000
 MAX_TRIPS = 200               # Touren je Login (sonst laeuft die Platte voll)
@@ -72,6 +73,10 @@ def _stops(stops):
         st = {"lat": lat, "lon": lon, "name": str(s.get("name") or f"Punkt {len(out) + 1}")[:120], "stop": bool(s.get("stop"))}
         if s.get("mode") in MODES:   # Einstellung fuer den Abschnitt bis hierher
             st["mode"] = s["mode"]
+        if s.get("prefer") in PREFERS:   # Route bevorzugen fuer den Abschnitt bis hierher (0.70.0)
+            st["prefer"] = s["prefer"]
+        if s.get("auto") in PREFERS and not st["stop"]:   # von „Route bevorzugen“ gesetzter Zwischenpunkt
+            st["auto"] = s["auto"]
         stay = s.get("stay")   # Aufenthalt in Minuten
         if isinstance(stay, (int, float)) and not isinstance(stay, bool) and 0 < stay <= 1440 and not st["stop"]:
             st["stay"] = int(round(stay))
@@ -98,6 +103,7 @@ def save(user, data):
             "created": old["created"] if old else now, "updated": now,
             "vehicle": _vehicle(data.get("vehicle")), "stops": stops,
             "mode": data.get("mode") if data.get("mode") in MODES else "fast",
+            "prefer": data.get("prefer") if data.get("prefer") in PREFERS else "std",
             "avoid": planner_avoid(data.get("avoid"))}   # Maut/Faehren meiden – auch fuers Reisepaket
     # „Meine Touren“: kompletter Planer-Stand + Notiz; fehlt er beim Speichern, bleibt der alte
     plan = data["plan"] if "plan" in data else (old or {}).get("plan")

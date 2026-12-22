@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.69.0"
+VERSION = "0.70.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -876,15 +876,25 @@ async def api_plan(request: Request):
     body = await request.json()
     rig = is_rig(request)
     t0 = time.monotonic()
+    points, prefer_notes = body.get("points"), []
     try:
-        res = await asyncio.to_thread(planner.plan, body.get("points"), "rig" if rig else "ride",
+        if rig and isinstance(points, list):
+            # „Route bevorzugen“ (0.70.0, #85 Stufe 3): Strecke je Abschnitt waehlen und mit Zwischenpunkten festhalten
+            points, prefer_notes = await asyncio.to_thread(planner.apply_prefer, points, body.get("vehicle"),
+                                                           body.get("mode", "fast"), body.get("avoid_zones"),
+                                                           body.get("avoid"), body.get("prefer"))
+        res = await asyncio.to_thread(planner.plan, points, "rig" if rig else "ride",
                                       body.get("mode", "fast"), body.get("vehicle"), body.get("name"),
                                       body.get("avoid_zones") if rig else None, body.get("nights") if rig else None,
                                       body.get("avoid") if rig else None)
     except planner.PlanError as e:
         raise HTTPException(422, str(e)) from None
-    access.info("%s plant %d Punkte (%s, %s) -> %s km", who(request), len(body.get("points") or []),
-                res["costing"], body.get("mode"), res["km"])
+    if rig and points != body.get("points"):
+        res["points"] = points   # die Seite uebernimmt die gesetzten (oder entfernten) Zwischenpunkte
+    if prefer_notes:
+        res["prefer_notes"] = prefer_notes
+    access.info("%s plant %d Punkte (%s, %s%s) -> %s km", who(request), len(points or []), res["costing"], body.get("mode"),
+                f", {body.get('prefer')}" if rig and body.get("prefer") in planner.PREFERS[1:] else "", res["km"])
     events.log("planung", request.state.user, "rig" if rig else "ride", km=res["km"], mode=body.get("mode"))
     usage.add(request.state.user, "rig" if rig else "ride", plans=1, plan_sec=round(time.monotonic() - t0, 1))
     return res
@@ -919,7 +929,9 @@ async def api_nav_route(request: Request):
         zones = [z for z in (q.get("lez") or "").split(",") if z] if is_rig(request) else None
         # Maut/Faehren meiden: notoll=1 / noferry=1
         avoid = {"toll": q.get("notoll") == "1", "ferry": q.get("noferry") == "1"}
-        status, content, costing, lez_note = await asyncio.to_thread(planner.nav_route, body, veh, q.get("nomw") == "1", zones, avoid)
+        # pref=short (0.70.0): „Kürzeste“ auch beim Neuberechnen unterwegs (use_distance) – sonst wie bisher
+        status, content, costing, lez_note = await asyncio.to_thread(planner.nav_route, body, veh, q.get("nomw") == "1", zones, avoid,
+                                                                     q.get("pref") if is_rig(request) else None)
     except planner.PlanError as e:
         raise HTTPException(422, str(e)) from None
     except ValueError:
