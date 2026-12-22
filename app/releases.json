@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.70.2",
+  "date": "2026-12-22",
+  "app": "rig",
+  "title": "Varianten auch in der Färbung „Etappen“",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Färbung „Etappen“: Zeigt ihr auf eine andere Strecke in der Liste, erscheint sie auf der Karte – sonst bleiben die grauen Linien dort ausgeblendet.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.70.1",
   "date": "2026-12-22",
   "app": "rig",

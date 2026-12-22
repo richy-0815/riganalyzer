@@ -639,8 +639,23 @@
       box.querySelectorAll("[data-var]").forEach((b) => b.addEventListener("click", () => chooseVariant(vs[+b.dataset.var], cur)));
       box.querySelectorAll("[data-var]").forEach((b) => {   // Linie beim Zeigen hervorheben
         const k = +b.dataset.var - 1;
-        b.addEventListener("mouseenter", () => { const l = varLayer.getLayers()[k]; if (l) l.setStyle({ color: "#e8590c", opacity: 0.9 }); });
-        b.addEventListener("mouseleave", () => { const l = varLayer.getLayers()[k]; if (l) l.setStyle({ color: "#868e96", opacity: 0.55 }); });
+        // Faerbung „Etappen“ blendet die Linien aus (Ticket #49) – beim Zeigen dann nur diese eine einblenden (0.70.2)
+        const show = () => {
+          const l = varLayer.getLayers()[k];
+          if (!l) return;
+          l.setStyle({ color: "#e8590c", opacity: 0.9 });
+          if (!map.hasLayer(varLayer)) l.addTo(map);
+        };
+        const hide = () => {
+          const l = varLayer.getLayers()[k];
+          if (!l) return;
+          l.setStyle({ color: "#868e96", opacity: 0.55 });
+          if (!map.hasLayer(varLayer)) map.removeLayer(l);
+        };
+        b.addEventListener("mouseenter", show);
+        b.addEventListener("mouseleave", hide);
+        b.addEventListener("focus", show);   // auch per Tastatur
+        b.addEventListener("blur", hide);
       });
       box.querySelectorAll("[data-sec]").forEach((b) => b.addEventListener("click", () => loadVariants(varBody, +b.dataset.sec)));
       const back = box.querySelector("[data-sec-back]");
