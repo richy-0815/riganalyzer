@@ -1049,10 +1049,13 @@ function renderTrip() {
   }).join("");
   // eine lange Einzelstrecke wurde fuer die Pruefung in Etappen geteilt
   const split = trip.split ? `<p class="hint split-note">✂ Die Strecke ist ${fmt(trip.split.km)} km lang – für die Prüfung in ${trip.split.parts} Etappen geteilt (je höchstens ${fmt(trip.split.stage_km)} km), wo möglich an einem Ort. Nächte am Etappenziel stellt ihr unter „Nächte“ ein.</p>` : "";
-  box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${split}${bar}${when}
+  // Zusammenfassung oben und Warnung bei spaeter Ankunft (Ticket #92 Stufe 1) – Werte aus Tankplan und Maut, nichts neu gerechnet
+  const sum = `<p class="trip-sum" id="trip-sum">${esc(TripSum.summary(rows, tripPlan ? tripPlan.liters : 0, veh.price, tollFor(combined).total))}</p>`;
+  const lateTxt = TripSum.lateText(rows), late = lateTxt ? `<p class="trip-late" id="trip-late">⚠ ${esc(lateTxt)}</p>` : "";
+  box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${sum}${split}${bar}${when}
     <table class="ttab"><thead><tr><th>#</th><th>Etappe</th><th class="n">Strecke</th><th class="n">ab / an</th><th class="n">Nächte</th><th></th></tr></thead>
     <tbody>${body}<tr class="tot"><td></td><td>${rows.length} Etappen, ${rest} Standtag${rest === 1 ? "" : "e"} · ${nDays} Tage</td><td class="n">${fmt(tot.km)} km<small>${hm(tot.h)} Fahrt</small></td><td></td><td></td><td></td></tr></tbody></table>
-    <div class="legend2">an <span class="arr-g">■</span> bis 15:30 <span class="arr-a">■</span> bis 16:00 <span class="arr-r">■</span> später</div>
+    ${late}<div class="legend2">an <span class="arr-g">■</span> bis 15:30 <span class="arr-a">■</span> bis 16:00 <span class="arr-r">■</span> später</div>
     <div class="wx-note" id="wx-note"></div>
     <p class="hint">Fahrzeit mit max. ${veh.vmax} km/h und dem Tempo der Strecke, dazu ${{ auto: "45–105 Minuten Pause je nach Länge", "2h20": "20 Minuten Pause nach je 2 Stunden Fahrt", none: "keine Pausen" }[cfg.pause] || "45–105 Minuten Pause je nach Länge"}${rows.some((r) => r.stay) ? " und die Aufenthalte (⏱) aus dem Planer" : ""}. Baustellen, Maut und Tankstopps mit Anhänger kosten oft noch mehr – die Ankunftszeiten sind der gute Fall.</p>`;
   attachTripDate(box, cfg.date);
@@ -1243,7 +1246,8 @@ function renderAll() {
   const tiles = [
     [`${fmt(r.stats.km, 0)} km`, "Länge"],
     [hm(hours), `Fahrzeit bei max. ${veh.vmax} km/h`],
-    [`${fmt(plan.liters, 0)} l`, `${veh.price ? `Diesel ≈ ${fmt(plan.liters * veh.price, 0)} €` : "Diesel"}${tollTotal ? ` · Maut ${tollTotal}` : ""}`],
+    // gleiche Rechnung wie die Zusammenfassung im Fahrplan (tripsum.js, Ticket #92)
+    [`${fmt(plan.liters, 0)} l`, ((c) => (veh.price > 0 ? c : ["Diesel", ...c]).join(" · "))(TripSum.costParts(plan.liters, veh.price, tollTotal))],
     [String(plan.diesel.stops.length), plan.diesel.stops.length === 1 ? "Tankstopp" : "Tankstopps"],
     [rig.ascent != null ? `${fmt(rig.ascent)} hm` : "–", "bergauf"],
     [String(issues.filter((i) => i.sev === "red" && i.kind !== "lez").length), "Stellen passen nicht"],

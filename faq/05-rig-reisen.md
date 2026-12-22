@@ -47,11 +47,17 @@ Fahrpausen stellt ihr im Fahrplan ein: geschätzt je nach Länge, 20 Minuten all
 
 ## Kann ich am ersten Tag weniger fahren als an den anderen?
 
-Ja. Oben im Planer stellt ihr unter **Übernachtung vorschlagen** ein, nach wie vielen Stunden ihr eine Nacht vorgeschlagen bekommt. Das gilt für alle Etappen.
+Ja. Oben im Planer stellt ihr unter **Übernachtung vorschlagen** ein, nach wie vielen Stunden ihr eine Nacht vorgeschlagen bekommt – von 2 bis 12 Stunden. Das gilt für alle Etappen.
 
-Am Start und an jedem Nacht-Punkt steht zusätzlich 🌙. Dort wählt ihr ein eigenes Limit für die Etappe ab diesem Punkt: 2 bis 8 Stunden oder „aus“. „Standard“ nimmt die Einstellung oben.
+Am Start und an jedem Nacht-Punkt steht zusätzlich 🌙. Dort wählt ihr ein eigenes Limit für die Etappe ab diesem Punkt: 2 bis 12 Stunden oder „aus“. „Standard“ nimmt die Einstellung oben.
 
 Beispiel: Ihr fahrt abends los und wollt nur 2 Stunden fahren, danach je 6. Oben 6 Stunden wählen, am Start 🌙 2 h. Dann **🔄 Route neu planen**. Die Einstellung wird mit der Tour gespeichert und geteilt.
+
+## Was steht oben im Fahrplan?
+
+Eine Zeile für die ganze Reise: Fahrtage, Standtage, Kilometer und – wenn ihr im Fahrzeugprofil einen Literpreis eingetragen habt – Diesel und Maut. Die Werte kommen aus dem Tankplan und der Maut-Karte, sie stimmen also mit der Kachel oben überein.
+
+Kommt eine Etappe erst nach 16:00 an, steht unter dem Fahrplan eine Warnung. Stell- und Campingplätze sind dann oft voll. Fahrt früher los, wählt ein kleineres Tageslimit oder plant eine Nacht dazwischen ein.
 
 ## Was bedeuten die Linien auf der Karte?
 

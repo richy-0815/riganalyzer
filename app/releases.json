@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.71.0",
+  "date": "2026-12-22",
+  "app": "rig",
+  "title": "Fahrplan mit Zusammenfassung, Tageslimit bis 12 Stunden",
+  "public": true,
+  "public_text": "Neu im Fahrplan: oben die ganze Reise auf einen Blick – Fahrtage, Standtage, Kilometer, Diesel und Maut. Dazu eine Warnung bei Ankunft nach 16 Uhr und ein Tageslimit bis 12 Stunden.",
+  "items": [
+   [
+    "neu",
+    "Fahrplan: oben eine Zeile für die ganze Reise – Fahrtage, Standtage, Kilometer, Diesel und Maut. Die Werte kommen aus Tankplan und Maut-Karte.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Kommt eine Etappe erst nach 16:00 an, warnt der Fahrplan – Plätze sind dann oft voll.",
+    "rig"
+   ],
+   [
+    "besser",
+    "„Übernachtung vorschlagen“ und 🌙 je Etappe gehen jetzt von 2 bis 12 Stunden.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.70.2",
   "date": "2026-12-22",
   "app": "rig",

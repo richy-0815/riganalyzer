@@ -343,6 +343,8 @@ td.best { font-weight: 700; color: var(--accent); }
 .ttab input { width: 38px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); text-align: right; }
 .arr-g, .ttab small.arr-g { color: #3f9a5f; font-weight: 600; } .arr-a, .ttab small.arr-a { color: var(--warn); font-weight: 600; } .arr-r, .ttab small.arr-r { color: var(--err); font-weight: 600; }
 .ttab small { color: var(--muted); display: block; }
+.trip-sum { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.trip-late { margin: 6px 0 0; font-size: .82rem; color: var(--warn); }
 .ttab .tot td { font-weight: 600; }
 .trip .legend2 { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 6px; }
 

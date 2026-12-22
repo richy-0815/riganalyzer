@@ -189,6 +189,18 @@ def test_plan_night_limit_per_stage_off_and_fallback(monkeypatch):
     assert planner.plan(pts, "rig", "fast", VEH, nights={"per_stage": [None, None]})["night_hints"] is None
 
 
+def test_plan_night_limit_2_to_12_hours(monkeypatch):
+    """Ticket #92: Tageslimit frei von 2 bis 12 h (Auswahl im Planer), Server begrenzt auf diesen Bereich."""
+    pts = _plan_two_stages(monkeypatch)
+    for want in (3, 9, 12):
+        h = planner.plan(pts, "rig", "fast", VEH, nights={"hours": want, "km": want * 100, "per_stage": [None, want]})["night_hints"]
+        assert h["hours"] == want and h["km"] == want * 100
+        assert h["stages"][1] == {"hours": want, "km": want * 100, "own": True}
+    h = planner.plan(pts, "rig", "fast", VEH, nights={"hours": 20, "km": 2000, "per_stage": [15, 1]})["night_hints"]
+    assert h["hours"] == 12 and h["km"] == 1200
+    assert h["stages"] == [{"hours": 12, "km": 1200, "own": True}, {"hours": 2, "km": 200, "own": True}]
+
+
 def test_shares_keep_night_hours():
     import shares
     out = shares._clean_plan({"pts": [{"lat": 48, "lon": 11, "night_hours": 2}, {"lat": 48.1, "lon": 11.1, "night_hours": 0},

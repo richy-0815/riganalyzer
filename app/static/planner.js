@@ -51,7 +51,7 @@
       opts.map((m) => `<option value="${m}"${(p.stay || 0) === m ? " selected" : ""}>⏱ ${m ? Aufenthalt.fmt(m) : "–"}</option>`).join("")}</select>`;
   }
   // eigenes Tageslimit fuer die Etappe ab Start/Nacht-Punkt („Standard“ = Auswahl oben, 0 = keine Vorschlaege)
-  const NIGHT_H = [2, 3, 4, 5, 6, 7, 8];
+  const NIGHT_H = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];   // 2–12 h wie der Server (Ticket #92)
   function nightPick(p, i) {
     const v = p.night_hours ?? "";
     return `<select class="stay nh" data-nh="${i}" aria-label="Übernachtung vorschlagen für die Etappe ab hier" title="Übernachtung vorschlagen für die Etappe ab hier – „Standard“ nimmt die Auswahl oben">${

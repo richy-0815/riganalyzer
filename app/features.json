@@ -241,7 +241,7 @@
      ],
      [
       "Übernachtung je Etappe",
-      "Am Start und an jedem Nacht-Punkt mit 🌙 ein eigenes Tageslimit wählen (2 bis 8 Stunden oder aus) – etwa am ersten Abend nur 2 Stunden, danach 6. „Standard“ nimmt die Auswahl oben."
+      "Am Start und an jedem Nacht-Punkt mit 🌙 ein eigenes Tageslimit wählen (2 bis 12 Stunden oder aus) – etwa am ersten Abend nur 2 Stunden, danach 6. „Standard“ nimmt die Auswahl oben."
      ],
      [
       "Touren aneinanderhängen",
@@ -683,7 +683,7 @@
      ],
      [
       "Fahrplan auf einen Blick",
-      "Eine Zeile je Etappe mit Strecke, Abfahrt/Ankunft, Nächten (−/+) und Hinweisen (🔴 passt nicht, 🟠 knapp, ✓, ⛽ Tankstopps)."
+      "Oben die ganze Reise in einer Zeile: Fahrtage, Standtage, Kilometer, Diesel und Maut. Darunter eine Zeile je Etappe mit Strecke, Abfahrt/Ankunft, Nächten (−/+) und Hinweisen (🔴 passt nicht, 🟠 knapp, ✓, ⛽ Tankstopps). Kommt eine Etappe erst nach 16:00 an, warnt der Fahrplan."
      ]
     ]
    },
