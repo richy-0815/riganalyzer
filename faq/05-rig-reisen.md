@@ -110,14 +110,17 @@ Ja. Nach **Route planen** stehen unter der Planung **Varianten** mit Länge, Fah
 
 - **Start → Ziel:** Die Varianten stehen gleich da.
 - **Reise mit Nacht-Punkten oder Aufenthalten:** Je Abschnitt gibt es einen Knopf, z. B. „Bremen → Berlin“. Antippen zeigt die Möglichkeiten für genau diesen Abschnitt. Das dauert ein paar Sekunden.
+- **Ganze Reise:** Darunter stehen eure Planung und „Ohne Autobahn“. **🔍 Mehr Strecken für die ganze Reise suchen** rechnet alle Abschnitte durch und setzt daraus die kürzeste, die sparsamste und die ausgewogene Strecke zusammen, dazu einen Rückweg abseits vom Hinweg. Jede sagt, welche Abschnitte sie ändert. Bei langen Reisen dauert das bis zu einer Minute.
 
 | Variante | Was |
 |---|---|
 | „über A 2“ | eine andere Strecke, benannt nach den Autobahnen, die sie anders fährt |
 | Andere Strecke | eine andere Strecke ohne eigene Autobahn |
+| Abseits vom Hinweg | auf dem Rückweg: eine Strecke, die gezielt um euren Hinweg herum führt |
 | Ohne Autobahn / Mit Autobahn | das Gegenteil eurer Autobahn-Einstellung |
+| Kürzeste / Sparsamste / Ausgewogene Strecke | ganze Reise: je Abschnitt die passende Strecke, zusammengesetzt |
 
-Jede Variante zeigt auch, wie viel **Sprit** sie ungefähr braucht, in Litern und Euro. Die Schilder sagen, welche der gefundenen Strecken wofür am besten ist:
+Jede Variante zeigt auch, wie viel **Sprit** sie ungefähr braucht, in Litern und Euro. Die Schilder sagen, welche der gefundenen Strecken wofür am besten ist – immer nur im Vergleich mit den Strecken, die gerade dastehen. Für die ganze Reise gibt es „Kürzeste“ und „Ausgewogen“ deshalb erst nach der Suche nach mehr Strecken:
 
 | Schild | Bedeutung |
 |---|---|
@@ -125,9 +128,9 @@ Jede Variante zeigt auch, wie viel **Sprit** sie ungefähr braucht, in Litern un
 | Kürzeste | am wenigsten Kilometer |
 | Spritsparend | deutlich weniger Sprit als jede andere – liegen zwei dicht beieinander, bekommt keine das Schild |
 | Ausgewogen | Sprit und Fahrzeit zusammen am günstigsten, eine Stunde zählt dabei 15 € |
-| Anderer Rückweg | fährt am wenigsten auf Strecken, die eure Reise sonst schon nutzt |
+| Anderer Rückweg | die schnellste Strecke, die kaum fährt, was eure Reise vorher schon gefahren ist |
 
-Andere Strecken innerhalb eines Abschnitts gibt es nur zwischen zwei Halten ohne Durchfahrtspunkte dazwischen.
+Fährt eure Planung auf dem Rückweg wieder den Hinweg, sucht der Planer zusätzlich Strecken, die den Hinweg meiden – auch wenn Durchfahrtspunkte dazwischen liegen. Den ersten Abschnitt einer Reise zählt er nie als Rückweg. Weitere andere Strecken gibt es nur zwischen zwei Halten ohne Durchfahrtspunkte dazwischen.
 
 ## Wie genau ist die Spritschätzung bei den Varianten?
 

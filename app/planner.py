@@ -338,16 +338,46 @@ def _via_for(alt, main):
     return a[best][0], a[best][1], _bearing(p, q), bd
 
 
+def _vias_for(alt, main, tol=1.0):
+    """Wie _via_for, aber je abweichendem Stueck einen Punkt (dort, wo es am weitesten weg ist), in Fahrreihenfolge –
+    so braucht der Nachbau langer Strecken nicht je Punkt eine eigene Runde (0.69.0)."""
+    a, m = _thin(_dense(alt), 300), _thin(_dense(main), 800)
+    d = [min(_hav(p, q) for q in m) for p in a]
+    runs, cur = [], None
+    for i, x in enumerate(d):
+        if x > tol:
+            cur = i if cur is None or x > d[cur] else cur
+        elif cur is not None:
+            runs.append(cur)
+            cur = None
+    if cur is not None:
+        runs.append(cur)
+    out = []
+    for i in runs:
+        p, q = a[max(0, i - 1)], a[min(len(a) - 1, i + 1)]
+        out.append((a[i][0], a[i][1], _bearing(p, q), d[i]))
+    return out
+
+
 def _gpx_shape(gpx):
     import re
     return [(float(la), float(lo)) for la, lo in re.findall(r'<trkpt lat="([-\d.]+)" lon="([-\d.]+)"', gpx)]
 
 
 VIA_MAX = 3               # hoechstens so viele Zwischenpunkte, um eine Variante nachzubauen
+VIA_ROUNDS = 3            # so viele Runden „Punkte setzen, neu planen“ (je eine Valhalla-Anfrage ueber den Abschnitt)
+VIA_OK_MAX_KM = 3.0       # … bei langen Strecken bis zu so viel (s. _rebuild)
 VIA_OK_KM = 1.0           # nachgebaute Strecke weicht nirgends weiter ab -> passt
 REF_KM = 30               # „über A 2“: so viele km auf der Autobahn, die die Planung kaum nutzt
 OVERLAP_MIN = 0.3         # „Anderer Rückweg“ erst, wenn die Planung so viel schon Gefahrenes nutzt …
 OVERLAP_GAIN = 0.2        # … und die Variante deutlich weniger
+AWAY_WIDTHS = (0.05, 0.15)  # „Hinweg meiden“ (0.69.0): Breiten der gemiedenen Huelle in Grad (~4 und ~11 km)
+AWAY_END_KM = 15          # Start und Ende des Abschnitts bleiben frei – so weit (oder 15 %) ab dort wird nicht gemieden
+AWAY_MIN_KM = 10          # kuerzere gemeinsame Stuecke lohnen keinen eigenen Rueckweg
+AWAY_VIA_MAX = 5          # Umwege um den Hinweg brauchen mehr Zwischenpunkte zum Nachbauen
+MORE_PARALLEL = int(os.environ.get("PLAN_MORE_PARALLEL", "1"))   # Abschnitte zugleich – 2 war nicht schneller (Valhalla)
+MORE_MAX_SECTIONS = 6     # „Mehr Strecken“ fuer die ganze Reise: je Abschnitt 5–30 s – mehr Abschnitte einzeln antippen
+AWAY_MAX_KM = 400         # Valhalla nimmt nur Huellen bis 1000 km Umfang (error 167)
 
 
 def sections(points):
@@ -419,15 +449,19 @@ def _locs(pts, idx):
     return out
 
 
-def _rebuild(cand, sub, costing, opts, excl):
-    """Variante mit Zwischenpunkten nachbauen, damit sie beim Speichern und in RigNavi bleibt: Punkt an der Stelle
-    groesster Abweichung setzen, neu planen, pruefen – hoechstens VIA_MAX Punkte. -> (order, km, minutes, shape) oder None.
+def _rebuild(cand, sub, costing, opts, excl, via_max=VIA_MAX):
+    """Variante mit Zwischenpunkten nachbauen, damit sie beim Speichern und in RigNavi bleibt: an jedem Stueck, das
+    noch abweicht, einen Punkt setzen (seit 0.69.0 alle auf einmal), neu planen, pruefen – hoechstens via_max Punkte
+    (lange Strecken je 300 km einen mehr) in VIA_ROUNDS Runden. -> (order, km, minutes, shape) oder None.
     order: die Punkte zwischen Anfang und Ende des Abschnitts in Fahrreihenfolge – {"keep": k} = k-ter bisheriger
     Punkt im Abschnitt, sonst ein neuer Zwischenpunkt {lat, lon, heading}."""
     shape = cand["shape"]
     inner = [(_num(p.get("lat"), -90, 90, 0), _num(p.get("lon"), -180, 180, 0)) for p in sub[1:-1]]
     vias, got = [], None
-    for _ in range(VIA_MAX + 1):
+    via_max += int(cand["km"] // 300)
+    # gemessen wird an ~300 Stuetzpunkten: bei langen Strecken liegen die 2–3 km auseinander, 1 km waere dort Rauschen
+    tol = max(VIA_OK_KM, min(VIA_OK_MAX_KM, cand["km"] / 300))
+    for _ in range(VIA_ROUNDS + 1):
         pts = [sub[0], *sorted([{"lat": la, "lon": lo, "heading": hd, "_at": at} for la, lo, hd, at in vias]
                                + [{**p, "_at": _pos(shape, q), "_keep": k} for k, (p, q) in enumerate(zip(sub[1:-1], inner), 1)],
                                key=lambda x: x["_at"]), sub[-1]]
@@ -435,15 +469,15 @@ def _rebuild(cand, sub, costing, opts, excl):
         if not res:
             return None
         got = res[0]
-        miss = _via_for(shape, got["shape"])
-        if miss[3] <= VIA_OK_KM and abs(got["km"] - cand["km"]) <= max(1.0, cand["km"] * 0.02):
+        miss = _vias_for(shape, got["shape"], tol)
+        if not miss and abs(got["km"] - cand["km"]) <= max(1.0, cand["km"] * 0.02):
             order = [{"keep": p["_keep"]} if "_keep" in p else {"lat": round(p["lat"], 6), "lon": round(p["lon"], 6), "heading": p["heading"]}
                      for p in pts[1:-1]]
             return order, got["km"], got["minutes"], got["shape"]
-        if len(vias) == VIA_MAX:
+        if not miss or len(vias) >= via_max:   # deckt sich, Laenge passt aber nicht (Schleife) – oder keine Punkte mehr frei
             return None
-        la, lo, hd, _ = miss
-        vias.append((la, lo, hd, _pos(shape, (la, lo))))
+        top = sorted(miss, key=lambda x: -x[3])[:via_max - len(vias)]   # die groessten Abweichungen zuerst
+        vias += [(la, lo, hd, _pos(shape, (la, lo))) for la, lo, hd, _ in top]
     return None
 
 
@@ -456,8 +490,8 @@ def _pos(shape, p):
 
 def _tags(vs, vehicle=None, other=None):
     """Schilder fuer die gefundenen Strecken: Schnellste/Kürzeste (bei Gleichstand alle), dazu mit Spritschaetzung
-    (sprit.py, seit 0.68.0) Spritsparend/Ausgewogen und – wenn es schon gefahrene Strecke gibt (other = Rest der
-    Reise) – „Anderer Rückweg“ fuer die Variante mit der geringsten Ueberschneidung."""
+    (sprit.py, seit 0.68.0) Spritsparend/Ausgewogen und – wenn es schon gefahrene Strecke gibt (other = Teil der
+    Reise davor) – „Anderer Rückweg“ fuer die schnellste Variante, die sie weitgehend meidet."""
     import sprit
     for key, tag in (("minutes", "Schnellste"), ("km", "Kürzeste")):
         best = min(v[key] for v in vs)
@@ -481,9 +515,46 @@ def _tags(vs, vehicle=None, other=None):
     if other:
         for v in vs:
             v["overlap"] = round(sprit.overlap(v["shape"], other), 2)
-        main, best = vs[0], min(vs[1:], key=lambda v: v["overlap"], default=None)
-        if best and main["overlap"] >= OVERLAP_MIN and best["overlap"] <= main["overlap"] - OVERLAP_GAIN:
+        main = vs[0]
+        ok = [v for v in vs[1:] if v["overlap"] <= main["overlap"] - OVERLAP_GAIN]
+        # die schnellste, die den Hinweg weitgehend meidet (seit 0.69.0 – vorher die mit der geringsten Ueberschneidung,
+        # das war oft „Ohne Autobahn“ mit einer Stunde mehr); meidet ihn keine weitgehend, die mit der geringsten
+        low = [v for v in ok if v["overlap"] < OVERLAP_MIN]
+        best = min(low, key=lambda v: (v["minutes"], v["overlap"])) if low else min(ok, key=lambda v: v["overlap"], default=None)
+        if best and main["overlap"] >= OVERLAP_MIN:
             best["tags"].append("Anderer Rückweg")
+
+
+def _corridor(shape, before, w):
+    """Was der Abschnitt vom schon Gefahrenen nochmal faehrt, als EINE Huelle fuer exclude_polygons (viele Kaesten
+    sprengen Valhallas Umfangsgrenze) – Anfang und Ende des Abschnitts bleiben frei. -> [[lon, lat], …] oder None."""
+    import sprit
+    from shapely.geometry import LineString
+    m, b = sprit._resample(shape, 2.0), sprit._resample(before, 0.5)
+    if len(m) < 4 or len(b) < 2:
+        return None
+    near = sprit._near_mask(m, b, 0.3)
+    end = max(AWAY_END_KM, len(m) * 2.0 * 0.15) / 2.0   # in Punkten (alle 2 km)
+    runs, cur = [], []
+    for i, ok in enumerate(near):
+        if ok and end <= i <= len(m) - 1 - end:
+            cur.append(i)
+        elif cur and i - cur[-1] > 3:   # kleine Luecken (Parallelfahrbahn, Abfahrt) ueberbruecken
+            runs.append(cur)
+            cur = []
+    runs.append(cur)
+    run = max(runs, key=len)
+    if len(run) * 2.0 < AWAY_MIN_KM:
+        return None
+    lo, hi = run[0], run[-1]
+    cap = int(AWAY_MAX_KM / 2.0)
+    if hi - lo > cap:
+        mid = (lo + hi) // 2
+        lo, hi = mid - cap // 2, mid + cap // 2
+    poly = LineString([(q[1], q[0]) for q in m[lo:hi + 1]]).buffer(w, cap_style=2).simplify(0.01)
+    if poly.geom_type != "Polygon":
+        return None
+    return [[round(x, 5), round(y, 5)] for x, y in poly.exterior.coords]
 
 
 def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
@@ -511,11 +582,11 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
     f_other = pool.submit(other_mode)
     f_alt = pool.submit(_ask, _locs(sub, [0, 1]), costing, opts, excl, 2) if len(sub) == 2 else None   # nur zwischen zwei Punkten
     f_short = pool.submit(_ask, _locs(sub, all_idx), costing, {**opts, "use_distance": 1.0}, excl)
-    # „Anderer Rückweg“: was faehrt die Reise sonst noch? Die Teile davor und danach selbst planen (nicht „alles ausser
-    # in der Naehe dieses Abschnitts“ – faehrt der Rueckweg den Hinweg zurueck, fiele der Hinweg sonst mit weg)
-    parts = [pts[:a + 1], pts[b:]] if rest else []
-    f_rest = [pool.submit(plan, [dict(p) for p in part], "rig", mode, vehicle, None, avoid_zones, None, avoid)
-              for part in parts if len(part) >= 2]
+    # „Anderer Rückweg“: was ist die Reise vorher schon gefahren? Den Teil davor selbst planen (nicht „alles ausser
+    # in der Naehe dieses Abschnitts“ – faehrt der Rueckweg den Hinweg zurueck, fiele der Hinweg sonst mit weg).
+    # Nur davor: der erste Abschnitt ist nie ein Rueckweg (bis 0.68.1 zaehlte auch der Teil danach)
+    f_before = pool.submit(plan, [dict(p) for p in pts[:a + 1]], "rig", mode, vehicle, None, avoid_zones, None, avoid) \
+        if rest and a > 0 else None
     try:
         main = f_main.result()
     except PlanError:
@@ -534,13 +605,25 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
         cands = [(f"alt{n}", c) for n, c in enumerate(f_alt.result()[1:], 1)] if f_alt else []
         # kuerzeste Strecke nur, wenn sie wirklich kuerzer ist – sonst lohnt der Nachbau nicht
         cands += [("kurz", c) for c in f_short.result()[:1] if c["km"] < main["km"] - max(1.0, main["km"] * 0.01)]
+        before = []
+        if f_before:
+            try:
+                before = _gpx_shape(f_before.result()["gpx"])
+            except PlanError:
+                pass
+        # „Hinweg meiden“ (0.69.0): faehrt der Abschnitt Gefahrenes nochmal, gezielt drumherum fragen – Valhallas
+        # Alternativen bleiben sonst fast immer am Hinweg (Lüneburg zurück über A 2 statt A 7)
+        hulls = [h for h in (_corridor(main_shape, before, w) for w in AWAY_WIDTHS) if h] if before else []
+        away = list(pool.map(lambda h: _ask(_locs(sub, all_idx), costing, opts, [*(excl or []), h]), hulls))
+        cands += [(f"weg{n}", r[0]) for n, r in enumerate(away, 1) if r]
         o = f_other.result()
         o_shape = _gpx_shape(o["gpx"]) if o else []
 
         def same_as_other(c):   # „kuerzeste“ ist oft genau „ohne Autobahn“ – die gibt es schon, ohne teuren Nachbau
             return o and abs(c["km"] - o["km"]) <= max(0.5, o["km"] * 0.01) and _deviation(c["shape"], o_shape) < VARIANT_MIN_KM
         cands = [(cid, c) for cid, c in cands if not known(c["shape"], c["km"], c["minutes"]) and not same_as_other(c)]
-        built = list(pool.map(lambda x: _rebuild(x[1], sub, costing, opts, excl), cands))
+        built = list(pool.map(lambda x: _rebuild(x[1], sub, costing, opts, excl,
+                                                 AWAY_VIA_MAX if x[0].startswith("weg") else VIA_MAX), cands))
     for (cid, c), rb in zip(cands, built):
         if not rb:
             log.info("Variante %s liess sich nicht nachbauen", cid)
@@ -548,20 +631,14 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
         order, km, minutes, shape = rb
         if all("keep" in x for x in order) or known(shape, km, minutes):
             continue
-        label = _label(c, base) or "Andere Strecke"
+        label = _label(c, base) or ("Abseits vom Hinweg" if cid.startswith("weg") else "Andere Strecke")
         n = sum(1 for v in out if v["label"].split(" (")[0] == label)
         out.append({"id": cid, "label": f"{label} ({n + 1})" if n else label, "km": km, "minutes": minutes, "shape": shape,
                     "apply": {"section": [a, b], "order": order}, "tags": []})
     if o and not known(o_shape, o["km"], o["minutes"]):
         out.append({"id": other, "label": "Ohne Autobahn" if other == "noway" else "Mit Autobahn", "km": o["km"],
                     "minutes": o["minutes"], "shape": _gpx_shape(o["gpx"]), "apply": {"section": [a, b], "mode": other}, "tags": []})
-    other = []
-    for f in f_rest:
-        try:
-            other += _gpx_shape(f.result()["gpx"])
-        except PlanError:
-            pass
-    _tags(out, vehicle, other)
+    _tags(out, vehicle, before)
     return out
 
 
@@ -569,7 +646,47 @@ def _name(p, i):
     return (p.get("name") or f"Punkt {i + 1}").split(",")[0]
 
 
-def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, section=None):
+def _whole_trip(pts, secs, vehicle, mode, avoid_zones, avoid, known=()):
+    """„Mehr Strecken suchen“ (0.69.0): je Abschnitt die Varianten rechnen und daraus ganze Reisen bauen – kuerzeste,
+    sparsamste, ausgewogene Strecke und der Rueckweg abseits vom Hinweg. -> Liste ohne „aktuell“ (je mit apply.parts)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import sprit
+    if len(secs) > MORE_MAX_SECTIONS:
+        raise PlanError(f"Mehr Strecken für die ganze Reise gibt es bis {MORE_MAX_SECTIONS} Abschnitte – "
+                        "tippt oben einen Abschnitt an.")
+    with ThreadPoolExecutor(MORE_PARALLEL) as pool:   # je Abschnitt rechnet Valhalla schon parallel
+        per = list(pool.map(lambda s: _section_variants(pts, *s, vehicle, mode, avoid_zones, avoid, rest=True), secs))
+
+    def cost(v):
+        return v["eur"] + v["minutes"] * sprit.ZEITWERT if v.get("eur") is not None else None
+
+    picks = (("kurz", "Kürzeste Strecke", lambda vs: min(vs, key=lambda v: (v["km"], v["minutes"]))),
+             ("spar", "Sparsamste Strecke", lambda vs: min(vs, key=lambda v: (v["liters"], v["minutes"]))
+              if all(v.get("liters") is not None for v in vs) else None),
+             ("ausgewogen", "Ausgewogene Strecke", lambda vs: min(vs, key=lambda v: (cost(v), v["minutes"]))
+              if all(cost(v) is not None for v in vs) else None),
+             ("rueck", "Rückweg abseits vom Hinweg", lambda vs: next((v for v in vs if "Anderer Rückweg" in v["tags"]), None)))
+    out, seen = [], set()
+    for vid, label, pick in picks:
+        chosen = [pick(vs) or vs[0] for vs in per]
+        key = tuple(v["id"] for v in chosen)
+        if all(v["apply"] is None for v in chosen) or key in seen:
+            continue
+        km, minutes = round(sum(v["km"] for v in chosen), 1), sum(v["minutes"] for v in chosen)
+        if any(abs(km - o["km"]) <= max(0.5, o["km"] * 0.005) and abs(minutes - o["minutes"]) <= max(1, o["minutes"] * 0.005)
+               for o in known):
+            continue   # z. B. „sparsamste“ = ueberall ohne Autobahn – die steht schon da
+        seen.add(key)
+        parts = [v["apply"] for v in chosen if v["apply"]]
+        names = [f"{_name(pts[a], a)} → {_name(pts[b], b)}" for (a, b), v in zip(secs, chosen) if v["apply"]]
+        out.append({"id": f"ganz-{vid}", "label": label, "km": km, "minutes": minutes, "shape": [q for v in chosen for q in v["shape"]],
+                    # von hinten nach vorn anwenden: neue Zwischenpunkte verschieben sonst die Punkte spaeterer Abschnitte
+                    "apply": {"parts": parts[::-1]}, "changes": names, "tags": []})
+    return out
+
+
+def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, section=None, more=False):
     """Varianten zur aktuellen Planung (seit 0.67.0 je Abschnitt, Ticket #85) ->
     {"variants": [{id, label, km, minutes, coords, apply, tags}], "sections": [{from, to, km, minutes}], "section": n|None}.
     Erste Variante = aktuelle Planung. Hat die Tour mehrere Abschnitte (Halte: Nacht, Aufenthalt) und ist kein
@@ -604,10 +721,16 @@ def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, se
         if o and not (abs(o["km"] - main["km"]) <= main["km"] * 0.01 and abs(o["minutes"] - main["minutes"]) <= max(1, main["minutes"] * 0.01)):
             out.append({"id": other, "label": "Ohne Autobahn" if other == "noway" else "Mit Autobahn", "km": o["km"],
                         "minutes": o["minutes"], "shape": _gpx_shape(o["gpx"]), "apply": {"mode": other}, "tags": []})
+        if more and len(secs) > 1:
+            out += _whole_trip(pts, secs, vehicle, mode, avoid_zones, avoid, known=list(out))
         _tags(out, vehicle)
+        if not (more and len(secs) > 1):
+            # nur Planung gegen „Ohne Autobahn“: „Kürzeste“/„Ausgewogen“ waeren hier nichts wert – gesucht ist noch nichts
+            for v in out:
+                v["tags"] = [x for x in v["tags"] if x not in ("Kürzeste", "Ausgewogen")]
     for v in out:
         v["coords"] = [[round(la, 5), round(lo, 5)] for la, lo in _thin(v.pop("shape"), VARIANT_SHAPE)]
-    return {"variants": out, "sections": info, "section": section}
+    return {"variants": out, "sections": info, "section": section, "more": bool(more and section is None and len(secs) > 1)}
 
 
 def stay_min(v):

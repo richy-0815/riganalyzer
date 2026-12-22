@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.68.1"
+VERSION = "0.69.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -899,11 +899,11 @@ async def api_plan_variants(request: Request):
     t0 = time.monotonic()
     try:
         res = await asyncio.to_thread(planner.variants, body.get("points"), body.get("vehicle"), body.get("mode", "fast"),
-                                      body.get("avoid_zones"), body.get("avoid"), body.get("section"))
+                                      body.get("avoid_zones"), body.get("avoid"), body.get("section"), body.get("more") is True)
     except planner.PlanError as e:
         raise HTTPException(422, str(e)) from None
-    access.info("%s Varianten fuer %d Punkte, Abschnitt %s -> %d", who(request), len(body.get("points") or []),
-                res["section"], len(res["variants"]))
+    access.info("%s Varianten fuer %d Punkte, Abschnitt %s%s -> %d", who(request), len(body.get("points") or []),
+                res["section"], " (ganze Reise, mehr)" if res.get("more") else "", len(res["variants"]))
     usage.add(request.state.user, "rig", plans=1, plan_sec=round(time.monotonic() - t0, 1))
     return res
 

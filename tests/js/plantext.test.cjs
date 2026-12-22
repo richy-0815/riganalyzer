@@ -69,3 +69,15 @@ test("Ticket #85: Autobahn je Abschnitt umstellen", () => {
   const out = P.applyVariant(pts, { section: [1, 3], mode: "noway" }, "Ohne Autobahn");
   assert.deepStrictEqual(out.map((p) => p.mode), [undefined, undefined, "noway", "noway"]);
 });
+
+test("0.69.0: ganze Reise – Teile von hinten nach vorn, Punkte der anderen Abschnitte bleiben", () => {
+  const pts = [{ name: "S" }, { name: "N", stop: true }, { name: "Z" }];
+  const apply = { parts: [{ section: [1, 2], order: [{ lat: 9, lon: 9, heading: 0 }] },
+    { section: [0, 1], order: [{ lat: 7, lon: 7, heading: 0 }, { lat: 8, lon: 8, heading: 0 }] }] };
+  const out = P.applyVariant(pts, apply, "Kürzeste Strecke");
+  assert.deepStrictEqual(out.map((p) => p.name), ["S", "Kürzeste Strecke", "Kürzeste Strecke", "N", "Kürzeste Strecke", "Z"]);
+  assert.deepStrictEqual(out.map((p) => p.lat), [undefined, 7, 8, undefined, 9, undefined]);
+  assert.strictEqual(out[3].stop, true);
+  const mixed = P.applyVariant(pts, { parts: [{ section: [1, 2], mode: "noway" }, { section: [0, 1], order: [{ lat: 7, lon: 7, heading: 0 }] }] }, "x");
+  assert.deepStrictEqual(mixed.map((p) => [p.name, p.mode]), [["S", undefined], ["x", undefined], ["N", undefined], ["Z", "noway"]]);
+});

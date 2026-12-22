@@ -562,21 +562,22 @@
      Ueberblick (aktuell, ohne/mit Autobahn fuer alles) und je Abschnitt ein Knopf; die Strecken eines Abschnitts holt
      erst der Tipp darauf (jede kostet den Routenplaner einige Sekunden). Start -> Ziel: gleich die Strecken. */
   let varBody = null;
-  async function loadVariants(body, section = null) {
+  async function loadVariants(body, section = null, more = false) {
     const box = $("pl-variants");
     if (!box) return;
-    const my = ++varSeq, note = section === null ? varNote : "";
-    if (section === null) { varNote = ""; varBody = body; }
+    const my = ++varSeq, note = section === null && !more ? varNote : "";
+    if (section === null && !more) { varNote = ""; varBody = body; }
     varLayer.clearLayers();
     box.hidden = false;
     const head0 = note ? `<p class="hint pl-var-note">${esc(note)}</p>` : "";
-    box.innerHTML = `${head0}<span class="hint">${section === null ? "Suche Alternativen …" : "Suche andere Strecken für diesen Abschnitt – das dauert einige Sekunden …"}</span>`;
+    box.innerHTML = `${head0}<span class="hint">${more ? "Suche Strecken für alle Abschnitte – bei langen Reisen dauert das bis zu einer Minute …"
+      : section === null ? "Suche Alternativen …" : "Suche andere Strecken für diesen Abschnitt – das dauert einige Sekunden …"}</span>`;
     try {
       const r = await fetch("/api/plan/variants", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(section === null ? body : { ...body, section }) });
+        body: JSON.stringify(section !== null ? { ...body, section } : more ? { ...body, more: true } : body) });
       const j = await r.json();
       if (my !== varSeq) return;
-      if (!r.ok) throw new Error(j.detail || "");
+      if (!r.ok) throw Object.assign(new Error(j.detail || ""), { user: true });
       const vs = j.variants || [], base = vs[0], secs = j.sections || [];
       const many = secs.length > 1, sec = j.section;
       // Sprit geschaetzt (0.68.0, Ticket #85 Stufe 2): aus Profilverbrauch, Tempo und Hoehenmetern
@@ -586,7 +587,9 @@
       const diff = (v) => ` <span class="hint">(${signed(Math.round(v.km - base.km), "km")}, ${PlanText.signedTime(v.minutes - base.minutes)})</span>`;
       const tipOf = { Spritsparend: "deutlich weniger Sprit als jede andere Strecke hier (geschätzt)",
         Ausgewogen: "Sprit und Fahrzeit zusammen am günstigsten – eine Stunde zählt 15 €",
-        "Anderer Rückweg": "fährt am wenigsten auf Strecken, die die Reise sonst schon nutzt" };
+        "Anderer Rückweg": "die schnellste Strecke, die kaum fährt, was die Reise vorher schon gefahren ist" };
+      // ganze Reise aus mehreren Abschnitten (0.69.0): sagen, welche Abschnitte sich aendern
+      const changes = (v) => (v.changes && v.changes.length ? ` <span class="hint">– ändert ${v.changes.map(esc).join(", ")}</span>` : "");
       const tags = (v) => (v.tags || []).map((x) => `<span class="pl-var-tag"${tipOf[x] ? ` title="${esc(tipOf[x])}"` : ""}>${esc(x)}</span>`).join("");
       const secName = (s) => `${esc(s.from)} → ${esc(s.to)}`;
       const cur = many && sec !== null ? secs[sec] : null;   // nur bei mehreren Abschnitten „für A → B“
@@ -602,12 +605,15 @@
       } else {
         html += `<div class="pl-var-head"><b>${many && sec === null ? "Ganze Reise" : "Varianten"}</b> <span class="hint">– antippen zum Übernehmen</span></div><div class="pl-var-list">`
           + vs.map((v, i) => `<button type="button" class="pl-var${i ? "" : " on"}" data-var="${i}" aria-pressed="${!i}"${i ? "" : " disabled"}>`
-            + `<b>${esc(v.label)}</b> ${info(v)}${i ? diff(v) : ""}${tags(v)}</button>`).join("") + "</div>";
+            + `<b>${esc(v.label)}</b> ${info(v)}${i ? diff(v) : ""}${tags(v)}${changes(v)}</button>`).join("") + "</div>";
         if (vs.some((v) => v.liters != null))
           html += `<p class="hint">Sprit geschätzt aus eurem Verbrauch im Fahrzeugprofil, dem Tempo und den Höhenmetern der Strecke – ±10 %, zum Vergleichen.</p>`;
-        if (sec !== null && vs.some((v) => v.apply && v.apply.order))
+        if (vs.some((v) => v.apply && (v.apply.order || v.apply.parts)))
           html += `<p class="hint">Andere Strecken führen eher über kleinere Straßen: Engstellen prüft erst die Analyse.</p>`;
       }
+      if (many && sec === null && !j.more)   // Ticket #85: kuerzeste/ausgewogene Strecke auch fuer die ganze Reise (0.69.0)
+        html += `<p><button type="button" class="linkbtn" data-more>🔍 Mehr Strecken für die ganze Reise suchen</button></p>`
+          + `<p class="hint">Sucht die kürzeste, sparsamste und ausgewogene Strecke über alle Abschnitte und einen Rückweg abseits vom Hinweg – bei langen Reisen dauert das bis zu einer Minute. Andere Strecken für einen einzelnen Abschnitt findet ihr oben.</p>`;
       box.innerHTML = html;
       vs.slice(1).forEach((v) => L.polyline(v.coords, { color: "#868e96", weight: 6, opacity: 0.55, dashArray: "8 8" })
         .bindTooltip(`${esc(v.label)}${sec !== null && many ? ` (${secName(secs[sec])})` : ""}: ${info(v)} – antippen zum Übernehmen`, { sticky: true })
@@ -621,9 +627,11 @@
       box.querySelectorAll("[data-sec]").forEach((b) => b.addEventListener("click", () => loadVariants(varBody, +b.dataset.sec)));
       const back = box.querySelector("[data-sec-back]");
       if (back) back.addEventListener("click", () => loadVariants(varBody));
-    } catch {
-      if (my === varSeq) box.innerHTML = `${head0}<span class="hint">Alternativen gerade nicht verfügbar.</span>`
-        + (section !== null ? ` <button type="button" class="linkbtn" data-sec-back>‹ alle Abschnitte</button>` : "");
+      const moreBtn = box.querySelector("[data-more]");
+      if (moreBtn) moreBtn.addEventListener("click", () => loadVariants(varBody, null, true));
+    } catch (e) {
+      if (my === varSeq) box.innerHTML = `${head0}<span class="hint">${esc((e && e.user && e.message) || "Alternativen gerade nicht verfügbar.")}</span>`
+        + (section !== null || more ? ` <button type="button" class="linkbtn" data-sec-back>‹ alle Abschnitte</button>` : "");
       const back = box.querySelector("[data-sec-back]");
       if (back) back.addEventListener("click", () => loadVariants(varBody));
     }
@@ -631,7 +639,13 @@
   function chooseVariant(v, sec) {
     if (!v || !v.apply || $("pl-go").disabled) return;
     const where = sec ? ` für ${sec.from} → ${sec.to}` : "";
-    if (v.apply.section && v.apply.order) {
+    if (v.apply.parts) {
+      const before = pts.length, next = PlanText.applyVariant(pts, v.apply, v.label);
+      pts.splice(0, pts.length, ...next);
+      const n = pts.length - before;
+      varNote = `✓ ${v.label} übernommen${v.changes && v.changes.length ? ` (${v.changes.join(", ")})` : ""}`
+        + (n > 0 ? ` – dafür ${n === 1 ? "steht ein Zwischenpunkt" : `stehen ${n} Zwischenpunkte`} in der Liste.` : ".");
+    } else if (v.apply.section && v.apply.order) {
       const before = pts.length, next = PlanText.applyVariant(pts, v.apply, v.label);
       pts.splice(0, pts.length, ...next);
       const n = pts.length - before;

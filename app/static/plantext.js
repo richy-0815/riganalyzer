@@ -42,6 +42,9 @@
      a und b neu (keep k = k-ter bisheriger Punkt im Abschnitt), oder {section, mode} stellt nur diesen Abschnitt um.
      mode an einem Punkt gilt fuer den Weg BIS zu ihm – ein neuer Zwischenpunkt erbt ihn vom naechsten alten Punkt. */
   function applyVariant(pts, apply, name) {
+    // ganze Reise aus mehreren Abschnitten (0.69.0): der Server liefert die Teile von hinten nach vorn – so verschieben
+    // neue Zwischenpunkte keine Punkte, die noch dran sind
+    if (apply.parts) return apply.parts.reduce((acc, part) => applyVariant(acc, part, name), pts);
     const [a, b] = apply.section;
     if (apply.mode) return pts.map((p, i) => (i > a && i <= b ? { ...p, mode: apply.mode } : p));
     const inner = apply.order.map((x) => ("keep" in x ? pts[a + x.keep]

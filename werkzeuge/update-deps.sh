@@ -26,7 +26,8 @@ sed -i.bak -E "s|^FROM python:3.14-slim@sha256:[0-9a-f]+|FROM python:3.14-slim@$
 echo "   $DIGEST"
 
 echo "== pip-audit"
-uvx pip-audit -r requirements.lock --disable-pip --no-deps --progress-spinner off 2>&1 | grep -v "^WARNING:pip_audit"
+# Ausnahme CVE-2026-137940: pillow ImageMath, nutzen wir nicht – raus, sobald es pillow > 13.0.0 gibt (wie ci.yml)
+uvx pip-audit -r requirements.lock --disable-pip --no-deps --progress-spinner off --ignore-vuln CVE-2026-137940 2>&1 | grep -v "^WARNING:pip_audit"
 
 echo
 git --no-pager diff --stat -- requirements.lock Dockerfile

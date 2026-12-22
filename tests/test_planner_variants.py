@@ -10,6 +10,7 @@ from test_planner_legs import Resp, _enc
 S = {"lat": 48.0, "lon": 10.0, "name": "Start"}
 Z = {"lat": 48.0, "lon": 11.0, "name": "Ziel"}
 NORD = (48.25, 10.5)
+WEIT = (48.6, 10.5)
 
 
 def _len(pts):
@@ -59,6 +60,8 @@ def valhalla(monkeypatch):
                     pts.append(((a[0] + b[0]) / 2 - 0.1 * d, (a[1] + b[1]) / 2))
                 pts.append(b)
             kmh, ref = 110, "A 2" if any(la > 48.1 for la, _ in locs) else "A 24"
+        if json.get("exclude_polygons") and not noway and not opts.get("use_distance"):   # Hinweg meiden: weit nach Norden
+            pts, kmh, ref = [locs[0], WEIT, locs[-1]], 120, "A 7"
         res = {"trip": _trip(pts, kmh, ref)}
         if json.get("alternates"):
             res["alternates"] = [{"trip": _trip([locs[0], NORD, locs[-1]], 130, "A 2")},
@@ -198,8 +201,45 @@ def test_anderer_rueckweg_auf_rundreise(valhalla):
     r = planner.variants([S, mid, {**S, "name": "Heim"}], {}, "fast", section=1)
     vs = {v["id"]: v for v in r["variants"]}
     assert vs["aktuell"]["overlap"] > 0.8
-    assert "Anderer Rückweg" in vs["alt1"]["tags"] and vs["alt1"]["overlap"] < 0.5
-    assert all("Anderer Rückweg" not in v["tags"] for k, v in vs.items() if k != "alt1")
+    assert vs["alt1"]["overlap"] < 0.5
+    # das Schild nur einmal: fuer die schnellste, die den Hinweg weitgehend meidet (seit 0.69.0)
+    tagged = [v for v in vs.values() if "Anderer Rückweg" in v["tags"]]
+    low = [v for v in vs.values() if v["overlap"] < planner.OVERLAP_MIN]
+    assert len(tagged) == 1 and tagged[0] in low and all(tagged[0]["minutes"] <= v["minutes"] for v in low)
+
+
+def test_rueckweg_meidet_den_hinweg(valhalla):
+    """Lüneburg-Fall (0.69.0): Valhallas Alternativen bleiben am Hinweg – gezielt um den gefahrenen Hinweg herum fragen.
+    Die Huelle laesst Start und Ziel frei."""
+    from shapely.geometry import Point, Polygon
+    mid = {"lat": 48.0, "lon": 11.0, "name": "Mitte", "stop": True}
+    r = planner.variants([S, mid, {**S, "name": "Heim"}], {}, "fast", section=1)
+    vs = {v["id"]: v for v in r["variants"]}
+    weg = vs["weg1"]
+    assert weg["label"] == "über A 7" and weg["overlap"] < planner.OVERLAP_MIN
+    assert weg["apply"]["section"] == [1, 2] and weg["apply"]["order"]
+    hulls = [c["exclude_polygons"][-1] for c in valhalla if c.get("exclude_polygons")]
+    assert len(hulls) == len(planner.AWAY_WIDTHS)
+    for h in hulls:
+        poly = Polygon(h)
+        assert not poly.contains(Point(10.0, 48.0)) and not poly.contains(Point(11.0, 48.0))
+        assert poly.contains(Point(10.5, 48.0 - 0.1 * 1.0 * 0.5))   # Mitte des Hinwegs (Bogen nach Sueden)
+    assert "weg2" not in vs   # beide Breiten finden dieselbe Strecke -> nur einmal
+
+
+def test_erster_abschnitt_ist_kein_rueckweg(valhalla):
+    """Bis 0.68.1 zaehlte auch der Teil danach: dann hiess schon der Hinweg „Anderer Rückweg“."""
+    mid = {"lat": 48.0, "lon": 11.0, "name": "Mitte", "stop": True}
+    r = planner.variants([S, mid, {**S, "name": "Heim"}], {}, "fast", section=0)
+    assert all("Anderer Rückweg" not in v["tags"] and "overlap" not in v for v in r["variants"])
+    assert not any(c.get("exclude_polygons") for c in valhalla)
+    assert not any(c["locations"][0]["lat"] == 48.0 and c["locations"][0]["lon"] == 11.0 for c in valhalla)
+
+
+def test_kurzes_gemeinsames_stueck_wird_nicht_gemieden():
+    hin = [(48.0, 10.0), (48.0, 10.05)]
+    assert planner._corridor([(48.0, 10.0), (48.0, 11.0)], hin, 0.05) is None
+    assert planner._corridor([(48.0, 10.0), (48.0, 11.0)], [], 0.05) is None
 
 
 def test_ohne_hoehendaten_keine_schaetzung_aber_varianten(valhalla, monkeypatch):
@@ -211,3 +251,50 @@ def test_ohne_hoehendaten_keine_schaetzung_aber_varianten(valhalla, monkeypatch)
     r = planner.variants([S, Z], {}, "fast")
     assert len(r["variants"]) >= 2 and all(v["liters"] is None for v in r["variants"])
     assert not any(t in v["tags"] for v in r["variants"] for t in ("Spritsparend", "Ausgewogen"))
+
+
+def test_ueberblick_ohne_suche_keine_leeren_schilder(valhalla):
+    """Nur Planung gegen „Ohne Autobahn“: „Kürzeste“ und „Ausgewogen“ sagten dort nichts (Meldung 22.12.2026)."""
+    mid = {"lat": 48.5, "lon": 10.5, "name": "Mitte", "stop": True}
+    r = planner.variants([S, mid, Z], {}, "fast")
+    assert r["more"] is False
+    assert not any(t in v["tags"] for v in r["variants"] for t in ("Kürzeste", "Ausgewogen"))
+
+
+def test_mehr_strecken_fuer_die_ganze_reise(valhalla):
+    """„Mehr Strecken suchen“ (0.69.0): je Abschnitt rechnen, daraus ganze Reisen – Teile von hinten nach vorn."""
+    mid = {"lat": 48.0, "lon": 11.0, "name": "Mitte", "stop": True}
+    r = planner.variants([S, mid, {**S, "name": "Heim"}], {}, "fast", more=True)
+    assert r["more"] is True and r["section"] is None
+    vs = {v["id"]: v for v in r["variants"]}
+    assert list(vs)[:2] == ["aktuell", "noway"]
+    kurz = vs["ganz-kurz"]
+    assert kurz["label"] == "Kürzeste Strecke" and "Kürzeste" in kurz["tags"] and kurz["km"] < vs["aktuell"]["km"]
+    assert [p["section"] for p in kurz["apply"]["parts"]] == [[1, 2], [0, 1]]   # von hinten nach vorn
+    assert kurz["changes"] == ["Start → Mitte", "Mitte → Heim"]
+    rueck = vs["ganz-rueck"]
+    assert [p["section"] for p in rueck["apply"]["parts"]] == [[1, 2]] and rueck["changes"] == ["Mitte → Heim"]
+    keys = [tuple(map(str, v["apply"]["parts"])) for v in r["variants"] if v["id"].startswith("ganz-")]
+    assert len(keys) == len(set(keys))   # gleiche Zusammenstellung nur einmal
+    assert all(len(v["coords"]) >= 2 for v in r["variants"])
+
+
+def test_mehr_strecken_nur_bis_zur_grenze(valhalla, monkeypatch):
+    monkeypatch.setattr(planner, "MORE_MAX_SECTIONS", 1)
+    mid = {"lat": 48.5, "lon": 10.5, "name": "Mitte", "stop": True}
+    with pytest.raises(planner.PlanError, match="Abschnitt"):
+        planner.variants([S, mid, Z], {}, "fast", more=True)
+
+
+def test_api_reicht_mehr_durch(monkeypatch, valhalla):
+    from fastapi.testclient import TestClient
+    import main
+    monkeypatch.setattr(main.auth, "basic_user", lambda hdr, app: "olaf")
+    h = {"user-agent": "okhttp/5", "authorization": "Basic eDp5"}
+    rig = TestClient(main.app, base_url="https://riganalyzer.petrick.top")
+    rund = [S, {"lat": 48.0, "lon": 11.0, "name": "Mitte", "stop": True}, {**S, "name": "Heim"}]
+    r = rig.post("/api/plan/variants", json={"points": rund, "vehicle": {}, "more": True}, headers=h)
+    assert r.status_code == 200 and r.json()["more"] is True
+    assert any(v["id"].startswith("ganz-") for v in r.json()["variants"])
+    r = rig.post("/api/plan/variants", json={"points": rund, "vehicle": {}, "more": "ja"}, headers=h)
+    assert r.json()["more"] is False   # nur echtes true

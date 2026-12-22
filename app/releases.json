@@ -1,5 +1,45 @@
 [
  {
+  "version": "0.69.0",
+  "date": "2026-12-22",
+  "app": "rig",
+  "title": "Rückweg abseits vom Hinweg, mehr Strecken für die ganze Reise",
+  "public": true,
+  "public_text": "Fährt der Rückweg wieder den Hinweg, bieten die Varianten jetzt Strecken abseits davon an. Für die ganze Reise sucht ein neuer Knopf die kürzeste, sparsamste und ausgewogene Strecke.",
+  "items": [
+   [
+    "neu",
+    "Neue Varianten „Abseits vom Hinweg“: Fährt die Planung auf dem Rückweg wieder den Hinweg, sucht der Planer gezielt Strecken, die den Hinweg meiden – auch mit Durchfahrtspunkten im Abschnitt.",
+    "rig"
+   ],
+   [
+    "neu",
+    "„🔍 Mehr Strecken für die ganze Reise suchen“: setzt aus allen Abschnitten die kürzeste, sparsamste und ausgewogene Strecke zusammen, dazu einen Rückweg abseits vom Hinweg. Jede Variante sagt, welche Abschnitte sie ändert; Antippen übernimmt alles auf einmal.",
+    "rig"
+   ],
+   [
+    "besser",
+    "„Anderer Rückweg“ zeigt jetzt die schnellste Strecke, die den Hinweg weitgehend meidet, statt der mit der geringsten Überschneidung (das war oft „Ohne Autobahn“ mit einer Stunde mehr).",
+    "rig"
+   ],
+   [
+    "fix",
+    "Der erste Abschnitt einer Reise bekommt das Schild „Anderer Rückweg“ nicht mehr – gezählt wird nur, was die Reise vorher schon gefahren ist.",
+    "rig"
+   ],
+   [
+    "fix",
+    "Unter „Ganze Reise“ standen „Kürzeste“ und „Ausgewogen“ an der Planung, obwohl gar keine anderen Strecken gesucht waren. Die Schilder kommen jetzt erst nach der Suche.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Andere Strecken auf langen Abschnitten lassen sich jetzt öfter mit Zwischenpunkten festhalten (vorher fielen sie bei mehreren hundert Kilometern oft weg) – und das schneller.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.68.1",
   "date": "2026-12-21",
   "app": "beide",
