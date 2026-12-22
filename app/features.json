@@ -319,7 +319,7 @@
      ],
      [
       "Abschnitte & neues Fahrt-Blatt",
-      "Autobahn je Abschnitt auch in der App (auch beim Neuberechnen unterwegs); großer Abbiege-Banner; das Fahrtblatt ist klein (Ankunft, Fahrzeit, Rest, Zwischenziel) und zeigt per Antippen oder Wischen alles (seit RigNavi 0.24.0)."
+      "Autobahn je Abschnitt auch in der App (auch beim Neuberechnen unterwegs); großer Abbiege-Banner; das Fahrtblatt ist klein (Ankunft, Fahrzeit, Rest, Zwischenziel) und zeigt per Antippen oder Wischen alles (seit RigNavi 0.24.0). Die im Routenplaner gewählte Routenart (z. B. Kürzeste) hält die App auch beim Neuberechnen ein und zeigt sie in der Vorschau (RigNavi 0.25.0, iPad 0.7.0 – dort jetzt auch Maut/Fähren meiden und Autobahn je Abschnitt)."
      ],
      [
       "🅿 Plätze",

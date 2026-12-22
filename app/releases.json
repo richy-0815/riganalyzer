@@ -1,5 +1,24 @@
 [
  {
+  "version": "0.70.1",
+  "date": "2026-12-22",
+  "app": "rig",
+  "title": "Routenart im Reisepaket",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Reisepaket: die gewählte Routenart steht jetzt auch bei jedem Zwischenziel – damit RigNavi sie beim Neuberechnen unterwegs einhält.",
+    "rig"
+   ],
+   [
+    "besser",
+    "RigNavi 0.25.0 und RigNavi iPad 0.7.0 übernehmen die Routenart: „Kürzeste“ rechnet auch beim Neuberechnen kürzeste Strecke, die anderen Arten halten die automatischen Zwischenpunkte; die Vorschau zeigt sie an. Das iPad kann jetzt außerdem Maut/Fähren meiden und Autobahn je Abschnitt.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.70.0",
   "date": "2026-12-22",
   "app": "rig",

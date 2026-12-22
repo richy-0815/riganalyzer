@@ -20,6 +20,14 @@ def build(trip, plan, analysis):
     stages_a = analysis["stages"] if analysis.get("trip") else [analysis]
     plan_st = plan.get("stages") or []
 
+    import planner
+    # Route bevorzugen (0.70.1, #85 Stufe 3): je Punkt die Vorliebe der Teilstrecke bis dorthin – so wie "mode";
+    # RigNavi rechnet unterwegs mit "short" use_distance, die Zwischenpunkte halten die gewaehlte Strecke ohnehin
+    lp = planner.leg_prefers(stops, trip.get("prefer", "std"))
+
+    def pref(i):
+        return lp[i - 1] if 0 < i <= len(lp) else "std"
+
     stages, start = [], 0
     for n, end in enumerate(_stage_ranges(stops), 1):
         p = plan_st[n - 1] if n - 1 < len(plan_st) else {}
@@ -27,9 +35,10 @@ def build(trip, plan, analysis):
                        "from": stops[start]["name"], "to": stops[end]["name"], "km": p.get("km"),
                        "minutes": p.get("min"), "lat": stops[end]["lat"], "lon": stops[end]["lon"],
                        "mode": stops[end].get("mode"),   # Autobahn-Einstellung des Abschnitts bis zum Etappenziel
-                       "via": [{"name": s["name"], "lat": s["lat"], "lon": s["lon"], "mode": s.get("mode"),
+                       "prefer": pref(end),
+                       "via": [{"name": s["name"], "lat": s["lat"], "lon": s["lon"], "mode": s.get("mode"), "prefer": pref(i),
                                 **({"stay": s["stay"]} if s.get("stay") else {})}   # Aufenthalt in min
-                               for s in stops[start + 1:end]]})
+                               for i, s in enumerate(stops[start + 1:end], start + 1)]})
         start = end
 
     warnings, pois, countries, offset, line = [], [], {}, 0.0, []

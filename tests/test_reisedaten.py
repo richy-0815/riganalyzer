@@ -66,6 +66,17 @@ def test_stage_via_points():
     assert o["stages"][1]["via"] == []
 
 
+def test_stage_and_via_carry_prefer():
+    """Route bevorzugen (0.70.1): je Punkt die Vorliebe der Teilstrecke bis dorthin; ohne Angabe "std"."""
+    trip = {**TRIP, "prefer": "eco",
+            "stops": [TRIP["stops"][0], {"lat": 51.0, "lon": 11.0, "name": "Erfurt", "stop": False, "auto": "short"},
+                      {**TRIP["stops"][1], "prefer": "short"}, TRIP["stops"][2]]}
+    o = reisedaten.build(trip, PLAN, json.load(open(FIX)))
+    assert o["stages"][0]["prefer"] == "short" and o["stages"][0]["via"][0]["prefer"] == "short"
+    assert o["stages"][1]["prefer"] == "eco"
+    assert reisedaten.build(TRIP, PLAN, json.load(open(FIX)))["stages"][0]["prefer"] == "std"
+
+
 def test_stage_and_via_carry_leg_mode():
     trip = {**TRIP, "stops": [TRIP["stops"][0], {"lat": 51.0, "lon": 11.0, "name": "Erfurt", "stop": False, "mode": "noway"},
                               {**TRIP["stops"][1], "mode": "fast"}, TRIP["stops"][2]]}
