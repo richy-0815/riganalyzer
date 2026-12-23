@@ -53,3 +53,13 @@ test("parseTime normiert und prueft", () => {
   assert.strictEqual(D.parseTime("8.30"), null);
   assert.strictEqual(D.parseTime(""), null);
 });
+
+test("startFocus: Wert, sonst near, sonst heute – nie vor min (Ende der Reise, 0.73.0)", () => {
+  const today = "2026-12-23";
+  assert.strictEqual(D.startFocus("2027-06-10", "2027-05-29", "2027-05-20", today), "2027-06-10");
+  assert.strictEqual(D.startFocus("", "2027-05-29", "2027-05-20", today), "2027-05-29");
+  assert.strictEqual(D.startFocus("", "", "2027-05-20", today), "2027-05-20");
+  assert.strictEqual(D.startFocus("", "", "", today), today);
+  assert.strictEqual(D.startFocus("2027-05-01", "", "2027-05-20", today), "2027-05-20");
+  assert.strictEqual(D.startFocus("kaputt", "auch", "", today), today);
+});

@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.73.0",
+  "date": "2026-12-23",
+  "app": "rig",
+  "title": "Fahrplan in den Kalender",
+  "public": true,
+  "public_text": "Neu im Fahrplan: „In den Kalender“ – jede Fahrt als Termin, Standtage ganztägig, für Apple-, Google- oder Outlook-Kalender. Datum und Abfahrtszeit lassen sich wieder wählen.",
+  "items": [
+   [
+    "neu",
+    "Fahrplan: „📅 In den Kalender“ (nur mit Startdatum) lädt eine Kalender-Datei. Je Fahrtag ein Termin mit Etappenziel als Ort, Kilometer, Fahrzeit und Pausen in der Beschreibung; Standtage als ganztägiger Eintrag.",
+    "rig"
+   ],
+   [
+    "fix",
+    "Fahrplan: Datum und Abfahrtszeit lassen sich wieder wählen. Das Auswahlblatt rutschte am Computer aus dem Bild, sobald die Maus über der Kachel lag.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Fahrplan: Der Kalender für „Ende“ öffnet beim Tag, an dem ihr ohne Standtage ankommt – kein Weiterklicken über Monate. Tage vor dem Start sind gesperrt.",
+    "rig"
+   ],
+   [
+    "intern",
+    "tripcal.js: ICS nach RFC 5545 im Browser (Ortszeit ohne Zeitzone, Faltung nach 75 Byte, stabile UIDs je Reise); e2e lädt die Datei. Datumsblatt hängt an <body> (transform der angehobenen Kachel verschob position: fixed); e2e klickt wie ein Mensch. DatePick: Optionen near/min (startFocus); e2e-pick_place sucht nur noch einmal je Ort.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.72.0",
   "date": "2026-12-22",
   "app": "rig",

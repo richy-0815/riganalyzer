@@ -1022,7 +1022,7 @@ function renderTrip() {
   const nDays = rows.length ? rows[rows.length - 1].day + 1 : 0;
   const bar = `<div class="stagebar"><button data-stage="0" aria-pressed="${stageIdx === 0}">Gesamt</button>${rows.map((r) => `<button data-stage="${r.i + 1}" aria-pressed="${stageIdx === r.i + 1}">${r.i + 1}</button>`).join("")}</div>`;
   const when = `<div class="when"><span class="pair"><span class="lbl">Start</span> <span id="t-date"></span></span><span class="pair"><span class="lbl">Ende</span> <span id="t-end"></span></span><span class="pair"><span class="lbl">Abfahrt jeweils</span> <span id="t-time"></span></span><label>Fahrpausen <select id="t-pause">${
-    Object.entries(Aufenthalt.PAUSE).map(([k, v]) => `<option value="${k}"${(cfg.pause || "auto") === k ? " selected" : ""}>${v}</option>`).join("")}</select></label><span class="hint">${cfg.date ? "" : "ohne Datum: Tag 1, Tag 2 …"}</span></div>`;
+    Object.entries(Aufenthalt.PAUSE).map(([k, v]) => `<option value="${k}"${(cfg.pause || "auto") === k ? " selected" : ""}>${v}</option>`).join("")}</select></label><span class="hint">${cfg.date ? "" : "ohne Datum: Tag 1, Tag 2 …"}</span>${cfg.date ? `<button type="button" class="ghost small" id="t-ics" title="Fahrtage als Termine, Standtage ganztägig – für Apple-, Google- oder Outlook-Kalender">📅 In den Kalender</button>` : ""}</div>`;
   const body = rows.map((r) => {
     const cls = r.arr <= 15.5 ? "arr-g" : r.arr <= 16 ? "arr-a" : "arr-r";
     // Fahrplan einzeilig: Name gekuerzt (voll im title), Datum/„weiter“ nur mit Startdatum, feste Hinweis-Symbole
@@ -1059,7 +1059,9 @@ function renderTrip() {
     <div class="wx-note" id="wx-note"></div>
     <p class="hint">Fahrzeit mit max. ${veh.vmax} km/h und dem Tempo der Strecke, dazu ${{ auto: "45–105 Minuten Pause je nach Länge", "2h20": "20 Minuten Pause nach je 2 Stunden Fahrt", none: "keine Pausen" }[cfg.pause] || "45–105 Minuten Pause je nach Länge"}${rows.some((r) => r.stay) ? " und die Aufenthalte (⏱) aus dem Planer" : ""}. Baustellen, Maut und Tankstopps mit Anhänger kosten oft noch mehr – die Ankunftszeiten sind der gute Fall.</p>`;
   attachTripDate(box, cfg.date);
-  attachTripEnd(box, cfg.end || "");
+  attachTripEnd(box, cfg.end || "", cfg.date, cfg.date && rows.length ? DatePick.addDays(cfg.date, rows[rows.length - 1].day) : "");
+  const ics = box.querySelector("#t-ics");
+  if (ics) ics.addEventListener("click", downloadIcs);
   const tEl = box.querySelector("#t-time");
   if (tEl) DatePick.attachTime(tEl, { value: cfg.time, label: "Abfahrt jeweils", onChange: (v) => {
     const c = tripCfg();
@@ -1089,6 +1091,17 @@ function periodBox(cfg, rows, rest) {
   }
   return `<div class="trip-span${per.free < 0 ? " short" : ""}" id="trip-span"><span>${esc(TripSum.periodText(per))}</span> ${acts}</div>`;
 }
+/* Fahrplan als Kalender-Datei (Ticket #92 Stufe 3, tripcal.js): nur mit Startdatum, entsteht im Browser */
+function downloadIcs() {
+  const { cfg, rows } = schedule();
+  const txt = TripCal.build({ name: trip.name, date: cfg.date, stamp: TripCal.stampOf(new Date()),
+    stages: rows.map((r) => ({ name: r.s.stage.name || "", km: r.km, drive: r.drive, pause: r.pause, stay: r.stay, day: r.day, dep: r.dep, arr: r.arr, nights: r.nights })) });
+  if (!txt) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar;charset=utf-8" }));
+  a.download = TripCal.fileName(trip.name); document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
 function applySpread(how) {
   const cfg = tripCfg(), { rows } = schedule(), per = TripSum.period(cfg.date, cfg.end, rows);
   if (!per) return;
@@ -1099,10 +1112,11 @@ function applySpread(how) {
   });
   saveTripCfg(cfg); renderAll();
 }
-function attachTripEnd(box, value) {
+/** „Ende“: Blatt geht beim voraussichtlichen Ankunftstag auf (near), Tage vor dem Start sind gesperrt (min) */
+function attachTripEnd(box, value, min, near) {
   const el = box.querySelector("#t-end");
   if (!el) return;
-  DatePick.attach(el, { value, label: "Ende der Reise (zurück bzw. spätestens am Ziel)", placeholder: "optional", onChange: (v) => {
+  DatePick.attach(el, { value, min, near, label: "Ende der Reise (zurück bzw. spätestens am Ziel)", placeholder: "optional", onChange: (v) => {
     const cfg = tripCfg();
     cfg.end = v;
     saveTripCfg(cfg); renderAll();

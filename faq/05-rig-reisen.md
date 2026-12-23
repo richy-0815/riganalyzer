@@ -65,7 +65,7 @@ Die Übernachtungsvorschläge rücken entsprechend. Ein eigenes Limit für eine 
 
 ## Wir haben zwei Wochen Urlaub. Wie viele Tage bleiben zum Stehen?
 
-Setzt im Fahrplan **Start** und **Ende**. Das Ende ist der Tag, an dem ihr zurück seid oder spätestens am Ziel sein wollt. Der Fahrplan zeigt dann, wie viele Tage für Standtage frei sind.
+Setzt im Fahrplan **Start** und **Ende**. Das Ende ist der Tag, an dem ihr zurück seid oder spätestens am Ziel sein wollt. Der Fahrplan zeigt dann, wie viele Tage für Standtage frei sind. Der Kalender für das Ende öffnet gleich bei dem Tag, an dem ihr ohne Standtage ankommen würdet. Tage vor dem Start lassen sich dort nicht wählen.
 
 Mit einem Knopf verteilt ihr sie: gleichmäßig auf die Etappenziele oder alle an einen Ort. Reicht die Zeit nicht, steht dort, wie viele Tage fehlen. „Standtage kürzen“ nimmt sie bei den längsten Aufenthalten weg. Die Nächte stehen danach auch am Nacht-Punkt im Planer.
 
@@ -74,6 +74,15 @@ Mit einem Knopf verteilt ihr sie: gleichmäßig auf die Etappenziele oder alle a
 Eine Zeile für die ganze Reise: Fahrtage, Standtage, Kilometer und – wenn ihr im Fahrzeugprofil einen Literpreis eingetragen habt – Diesel und Maut. Die Werte kommen aus dem Tankplan und der Maut-Karte, sie stimmen also mit der Kachel oben überein.
 
 Kommt eine Etappe erst nach 16:00 an, steht unter dem Fahrplan eine Warnung. Stell- und Campingplätze sind dann oft voll. Fahrt früher los, wählt ein kleineres Tageslimit oder plant eine Nacht dazwischen ein.
+
+## Kann ich den Fahrplan in meinen Kalender übernehmen?
+
+Ja. Setzt im Fahrplan ein **Start**-Datum, dann erscheint rechts **📅 In den Kalender**. Ihr bekommt eine Kalender-Datei (.ics):
+
+- **Fahrtage:** je ein Termin von der Abfahrt bis zur Ankunft, mit dem Etappenziel als Ort. In der Beschreibung stehen Kilometer, Fahrzeit, Pausen und Aufenthalte.
+- **Standtage:** ein ganztägiger Eintrag am Etappenziel.
+
+Die Datei öffnet ihr mit Apple-, Google- oder Outlook-Kalender. Am besten in einen eigenen Kalender für die Reise importieren. Ändert sich der Fahrplan, ladet die Datei neu und importiert sie noch einmal. Die Zeiten sind Ortszeit, so wie sie im Fahrplan stehen.
 
 ## Was bedeuten die Linien auf der Karte?
 

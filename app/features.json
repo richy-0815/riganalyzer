@@ -252,6 +252,10 @@
       "Im Fahrplan neben „Start“ ein „Ende“ wählen: Der Fahrplan zeigt, wie viele Tage für Standtage frei sind oder fehlen, und verteilt sie auf Knopfdruck – gleichmäßig auf die Etappenziele oder alle an einen Ort. Fehlen Tage, kürzt „Standtage kürzen“ die längsten Aufenthalte."
      ],
      [
+      "Fahrplan in den Kalender",
+      "Mit Startdatum lädt „📅 In den Kalender“ den Fahrplan als Kalender-Datei: je Fahrtag ein Termin von der Abfahrt bis zur Ankunft mit dem Etappenziel als Ort, Standtage ganztägig. Passt in Apple-, Google- und Outlook-Kalender."
+     ],
+     [
       "Touren aneinanderhängen",
       "Eine importierte Tour hinten anhängen oder vorne anfügen, gespeicherte Touren mit „➕ Anhängen“ zu einer Reise verbinden – wo die Teile zusammenstoßen, endet eine Etappe."
      ],

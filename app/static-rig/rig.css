@@ -348,6 +348,7 @@ td.best { font-weight: 700; color: var(--accent); }
 .trip-span { margin: 6px 0 8px; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .trip-span.short > span:first-child { color: var(--err); }
 .trip-span-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.trip .when #t-ics { margin-left: auto; white-space: nowrap; }   /* Kalender-Export rechts in der Datumszeile (#92 Stufe 3) */
 .ttab .tot td { font-weight: 600; }
 .trip .legend2 { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 6px; }
 
@@ -918,7 +919,7 @@ label.flash { outline: 2px solid var(--accent); outline-offset: 4px; border-radi
 .dp-btn:hover { border-color: var(--accent); }
 .dp-btn .dp-empty { color: var(--muted); }
 .dp-pop { position: fixed; z-index: 1200; background: var(--card); color: var(--ink);
-  border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px; width: 280px; max-width: calc(100vw - 32px); }
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px; width: 280px; max-width: calc(100vw - 32px); font-size: .88rem; }
 .dp-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .dp-head b { flex: 1; text-align: center; font-size: .95rem; }
 .dp-head button, .dp-foot button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px;
@@ -931,6 +932,7 @@ label.flash { outline: 2px solid var(--accent); outline-offset: 4px; border-radi
 .dp-grid button { width: 100%; aspect-ratio: 1; max-height: 38px; border: 0; border-radius: 8px; background: transparent; color: var(--ink);
   font: inherit; cursor: pointer; }
 .dp-grid button:hover { background: var(--chip); }
+.dp-grid button:disabled { color: var(--muted); opacity: .45; cursor: default; background: transparent; }   /* vor dem Start (Ende der Reise) */
 .dp-grid button.today { box-shadow: inset 0 0 0 1px var(--accent); }
 .dp-grid button.sel { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .dp-grid button:focus-visible, .dp-head button:focus-visible, .dp-foot button:focus-visible, .dp-btn:focus-visible {

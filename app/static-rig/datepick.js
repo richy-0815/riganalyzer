@@ -49,6 +49,12 @@
     return d ? `${WDL[d.getDay()]}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}` : "";
   }
   function todayIso(now) { return toIso(now || new Date()); }
+  /** Welcher Tag beim Oeffnen den Fokus hat (und welchen Monat das Blatt zeigt): gewaehlter Wert, sonst `near`
+      (z. B. voraussichtliches Ende einer Reise), sonst heute – nie vor `min`. Seit 0.73.0: Ende im Mai nicht ab Dezember klicken. */
+  function startFocus(value, near, min, today) {
+    const f = parse(value) ? value : parse(near) ? near : today;
+    return parse(min) && f < min ? min : f;
+  }
 
   /* ------------------------------------------------------------ DOM */
   let open = null;   // {pop, btn, close}
@@ -64,7 +70,8 @@
     if (focusBtn) o.btn.focus();
   }
 
-  /** Ersetzt el durch einen Datumsknopf. opts: {value, onChange(iso|""), placeholder, label} */
+  /** Ersetzt el durch einen Datumsknopf. opts: {value, onChange(iso|""), placeholder, label, near, min}
+      near: Tag, bei dem das Blatt ohne Wert aufgeht; min: fruehester waehlbarer Tag (davor gesperrt). */
   function attach(el, opts) {
     const o = Object.assign({ value: "", placeholder: "Datum wählen", label: "Datum" }, opts || {});
     let value = parse(o.value) ? o.value : "";
@@ -78,14 +85,14 @@
     btn.addEventListener("click", () => {
       if (open && open.btn === btn) { closeOpen(false); return; }
       closeOpen(false);
-      showPopup(btn, value, set, o.label);
+      showPopup(btn, value, set, o.label, parse(o.min) ? o.min : "", o.near);
     });
     return { get value() { return value; } };
   }
 
-  function showPopup(btn, value, set, title) {
+  function showPopup(btn, value, set, title, min, near) {
     const today = todayIso();
-    let focus = value || today;
+    let focus = startFocus(value, near, min, today);
     const pop = document.createElement("div");
     pop.className = "dp-pop";
     pop.setAttribute("role", "dialog");
@@ -95,7 +102,7 @@
       const y = d.getFullYear(), m = d.getMonth();
       const rows = monthGrid(y, m).map((w) => `<tr>${w.map((c) => c
         ? `<td><button type="button" data-d="${c}" tabindex="${c === focus ? 0 : -1}" class="${[c === value ? "sel" : "", c === today ? "today" : ""].join(" ").trim()}"
-            aria-label="${label(c)}"${c === value ? ' aria-pressed="true"' : ""}>${Number(c.slice(8))}</button></td>`
+            aria-label="${label(c)}"${c === value ? ' aria-pressed="true"' : ""}${min && c < min ? " disabled" : ""}>${Number(c.slice(8))}</button></td>`
         : "<td></td>").join("")}</tr>`).join("");
       pop.innerHTML = `<div class="dp-head">
           <button type="button" data-nav="-12" aria-label="ein Jahr zurück">«</button>
@@ -104,7 +111,7 @@
           <button type="button" data-nav="1" aria-label="einen Monat weiter">›</button>
           <button type="button" data-nav="12" aria-label="ein Jahr weiter">»</button></div>
         <table class="dp-grid"><thead><tr>${WD.map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
-        <div class="dp-foot"><button type="button" data-act="today">Heute</button>${value ? '<button type="button" data-act="clear">Löschen</button>' : ""}</div>`;
+        <div class="dp-foot">${min && today < min ? "" : '<button type="button" data-act="today">Heute</button>'}${value ? '<button type="button" data-act="clear">Löschen</button>' : ""}</div>`;
     };
     const focusDay = () => { const b = pop.querySelector(`button[data-d="${focus}"]`); if (b) b.focus(); };
     render();
@@ -124,17 +131,21 @@
       if (step == null && mon == null) return;
       e.preventDefault();
       focus = step != null ? addDays(focus, step) : addMonths(focus, mon * (e.shiftKey ? 12 : 1));
+      if (min && focus < min) focus = min;   // gesperrte Tage nicht anspringen
       render(); focusDay();
     });
     mount(btn, pop);
     focusDay();
   }
 
-  /** Blatt neben den Knopf haengen, fest am Bildschirm platzieren, Aussenklick/Scroll beobachten */
+  /** Blatt an <body> haengen, fest am Bildschirm unter/ueber dem Knopf platzieren, Aussenklick/Scroll beobachten.
+      Nicht neben den Knopf: hebt sich die Kachel beim Ueberfahren an (transform, seit 0.66.0), bezieht sich
+      position: fixed auf die Kachel statt auf den Bildschirm – das Blatt landete ausserhalb des Bildes (0.73.0). */
   function mount(btn, pop) {
-    btn.parentNode.append(pop);
+    document.body.append(pop);
     // fest am Bildschirm: scrollende Karten/Docks schneiden das Blatt sonst ab; unter dem Knopf, sonst darueber
     const place = () => {
+      if (!btn.isConnected) { closeOpen(false); return; }   // Kachel neu gezeichnet -> Blatt gehoert zu keinem Knopf mehr
       const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
       const below = r.bottom + 6 + h <= vh - 8 || r.top - 6 - h < 8;
       pop.style.top = `${Math.max(8, below ? r.bottom + 6 : r.top - 6 - h)}px`;
@@ -231,7 +242,7 @@
     (pop.querySelector(".tp-grid[data-kind=h] .sel") || pop.querySelector("[data-h]")).focus();
   }
 
-  const api = { parse, addDays, addMonths, monthGrid, label, todayIso, attach, parseTime, attachTime };
+  const api = { parse, addDays, addMonths, monthGrid, label, todayIso, startFocus, attach, parseTime, attachTime };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DatePick = api;
 })(typeof window !== "undefined" ? window : globalThis);
