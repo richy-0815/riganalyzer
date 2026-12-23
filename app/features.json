@@ -252,6 +252,10 @@
       "Im Fahrplan neben „Start“ ein „Ende“ wählen: Der Fahrplan zeigt, wie viele Tage für Standtage frei sind oder fehlen, und verteilt sie auf Knopfdruck – gleichmäßig auf die Etappenziele oder alle an einen Ort. Fehlen Tage, kürzt „Standtage kürzen“ die längsten Aufenthalte."
      ],
      [
+      "Reisebudget",
+      "Im Fahrplan: Diesel, AdBlue, Maut und Übernachtungen als Spanne von–bis, gesamt, pro Tag und pro Person, dazu eigene Posten wie Fähren. Preis je Nacht von euch, laut OSM oder als Standard je Platzart; reist mit gespeicherten und geteilten Touren."
+     ],
+     [
       "Fahrplan in den Kalender",
       "Mit Startdatum lädt „📅 In den Kalender“ den Fahrplan als Kalender-Datei: je Fahrtag ein Termin von der Abfahrt bis zur Ankunft mit dem Etappenziel als Ort, Standtage ganztägig. Passt in Apple-, Google- und Outlook-Kalender."
      ],
@@ -357,15 +361,11 @@
     "items": [
      [
       "Maße & Gewicht",
-      "Höhe, Breite, Länge, Gesamtgewicht, zulässiges Gesamtgewicht des Zugfahrzeugs, Achslast, Wendekreis, Anhänger ja/nein, Reisetempo."
+      "Womo oder Gespann per Schalter; Höhe, Breite, Länge, Wendekreis, Gesamtgewicht, zulässiges Gesamtgewicht (beim Gespann: des Zugfahrzeugs), Achslast, Höchsttempo. Bereiche zum Aufklappen, die Werte stehen schon in der zugeklappten Zeile, ⚠ bei fehlenden oder unplausiblen Angaben."
      ],
      [
       "Tank & AdBlue",
       "Tankgröße, Verbrauch, Reserve, Füllstand beim Start, Dieselpreis; dazu AdBlue-Tank, -Verbrauch und -Füllstand."
-     ],
-     [
-      "Wasser & Toilette",
-      "Personen, Frischwasser- und Grauwassertank, Toilettenkassette, Verbrauch je Person und Tag, Füllstand beim Start."
      ],
      [
       "Umweltzonen-Angaben",
@@ -373,7 +373,7 @@
      ],
      [
       "Mehrere Profile",
-      "Z. B. „Womo“ und „Womo + Hänger“, am Login gespeichert – gilt in jedem Browser. Standard ist ein 7,43-m-Wohnmobil mit 3,5 t."
+      "Z. B. „Womo“ und „Womo + Hänger“, am Login gespeichert – gilt in jedem Browser. Im Menü „⋯“ neu anlegen, umbenennen, zurücksetzen oder löschen; oben eine Seitenansicht mit euren Maßen, ein Klick aufs Maß springt ins Feld. Standard ist ein 7,43-m-Wohnmobil mit 3,5 t."
      ],
      [
       "Bequeme Eingabe",
@@ -524,8 +524,8 @@
       "Alle Stell- und Campingplätze, Entsorgung und Wasser bis 3 km neben der Route, nach km sortiert, auch die Plätze rund um jedes Etappenziel."
      ],
      [
-      "Wasser & Entsorgung planen",
-      "Aus Personen, Frischwasser-, Grauwassertank und Kassette rechnet der Plan über die ganze Reise, wann ihr wo auffüllt und leert – mit Fahrplan, Nächten am Platz und Füllständen. Hinweis, wenn rechtzeitig keine Stelle kommt; 💧 im Fahrplan."
+      "Wasser & Entsorgung an der Strecke",
+      "Wo es unterwegs Frischwasser und Entsorgung gibt, je Etappe mit km, Abstand, Gebühr, Öffnungszeiten und „nur für Gäste“; Campingplätze am Etappenziel. 💧 im Fahrplan zählt die Stellen je Etappe."
      ],
      [
       "Filtern",

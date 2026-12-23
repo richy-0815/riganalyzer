@@ -1,21 +1,23 @@
 ---
 zielgruppe: öffentlich
 app: rig
-zuletzt_geprueft: 2026-11-24
+zuletzt_geprueft: 2026-12-23
 ---
-# Fahrzeug, Umweltzonen, Tank- & Wasserplan
+# Fahrzeug, Umweltzonen, Tankplan, Wasser & Entsorgung
 
 ## Wie lege ich mein Fahrzeug an?
 
-Im Fahrzeugprofil tragt ihr ein, was für die Prüfung zählt:
+Im Fahrzeugprofil tragt ihr ein, was für die Prüfung zählt. Oben wählt ihr **Womo** oder **Gespann**, darunter stehen die Bereiche zum Aufklappen – jede Zeile zeigt eure Werte schon zugeklappt. Fehlt etwas oder ist ein Wert unplausibel, steht ⚠ daneben und der Bereich geht von selbst auf.
 
 | Bereich | Angaben |
 |---|---|
-| Maße & Gewicht | Höhe, Breite, Länge, Gesamtgewicht, zulässiges Gesamtgewicht des Zugfahrzeugs, Achslast, Wendekreis, Anhänger ja/nein, Reisetempo |
-| Tank & AdBlue | Tankgröße, Verbrauch, Reserve, Füllstand beim Start, Dieselpreis; AdBlue-Tank, -Verbrauch und -Füllstand |
+| Abmessungen | Höhe, Breite, Länge, Wendekreis |
+| Gewicht | Gesamtgewicht, zulässiges Gesamtgewicht (beim Gespann: des Zugfahrzeugs), Achslast |
+| Fahren | Höchsttempo, beim Gespann die Tempo-100-Zulassung |
+| Diesel & AdBlue | Tankgröße, Verbrauch, Reserve, Füllstand beim Start, Dieselpreis; AdBlue-Tank, -Verbrauch und -Füllstand |
 | Umweltzonen | Euro-Norm, Kraftstoff, Crit'Air-Vignette, Registrierung für Belgien/Niederlande |
 
-Das Profil wird an eurem Login gespeichert und gilt in jedem Browser. Mehrere Fahrzeuge (z. B. „Womo“ und „Womo + Hänger“) gehen als eigene Profile. Vorbelegt ist ein Wohnmobil mit 7,43 m und 3,5 t. Jede Änderung rechnet sofort neu, ohne neuen Upload.
+Das Profil wird an eurem Login gespeichert und gilt in jedem Browser. Mehrere Fahrzeuge (z. B. „Womo“ und „Womo + Hänger“) gehen als eigene Profile – anlegen, umbenennen, zurücksetzen und löschen im Menü „⋯“ neben dem Profil. Die Seitenansicht oben zeigt eure Maße; ein Klick auf ein Maß springt ins passende Feld. Vorbelegt ist ein Wohnmobil mit 7,43 m und 3,5 t. Jede Änderung rechnet sofort neu, ohne neuen Upload.
 
 ## Was bedeuten Grün, Gelb und Rot – und „bitte prüfen“?
 
@@ -45,14 +47,13 @@ Aus Tankgröße, Verbrauch, Reserve und Füllstand rechnet der Plan konkrete Sto
 - Tankstellen bis 3 km hinter einer Ausfahrt zählen mit. Einen Abstecher gibt es nur, wenn er sich lohnt – der Plan sagt, wie viel er spart.
 - Lange Strecken ohne Tankstelle werden gemeldet.
 
-## Wann muss ich Wasser auffüllen und entsorgen?
+## Wo bekomme ich Frischwasser und wo kann ich entsorgen?
 
-Die Karte „💧 Wasser & Entsorgung“ rechnet das wie den Tankplan – nur nach Tagen statt nach Kilometern. Im Fahrzeugprofil unter „Wasser & Toilette“ tragt ihr ein, wie viele ihr seid, wie groß Frischwasser-, Grauwassertank und Kassette sind und wie viel ihr am Tag braucht.
+Die Karte „💧 Wasser & Entsorgung“ zeigt die Stellen an eurer Strecke, bei Reisen je Etappe: 🚰 Frischwasser und 🚽 Entsorgung, mit km, Abstand zur Route und – wenn die Karte es weiß – Gebühr, Öffnungszeiten und „Wasser nur für Gäste“. Ein Klick zeigt die Stelle auf der Karte.
 
-- Der Plan nennt konkrete Stellen: wann ihr wo Frischwasser auffüllt und Grauwasser und Kassette leert, mit den Füllständen dort.
-- Er rechnet mit Fahrplan, Nächten und Aufenthalten. Steht ihr mehrere Nächte auf einem Platz mit Ver- und Entsorgung, versorgt ihr euch dort.
 - Gezählt werden Ver- und Entsorgungsstationen, öffentliche Wasserstellen und Stellplätze mit Angabe an der Strecke. Campingplätze nur am Etappenziel – ohne Angabe in der Karte als „wahrscheinlich“.
-- Kommt keine passende Stelle rechtzeitig, steht ein Hinweis da. Im Fahrplan zeigt 💧 die Halte je Etappe. In der einfachen Ansicht findet ihr die Karte unter „▾ mehr“.
+- Im Fahrplan zeigt 💧 die Zahl der Stellen je Etappe. In der einfachen Ansicht findet ihr die Karte unter „▾ mehr“.
+- Wie voll eure Tanks sind, rechnet die Seite nicht mehr aus – das wisst ihr unterwegs selbst am besten.
 
 Ob eine Station auch Kassetten annimmt, steht selten in der Karte – im Zweifel vor Ort fragen.
 

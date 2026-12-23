@@ -222,8 +222,9 @@ td.best { font-weight: 700; color: var(--accent); }
   .mapcol .map { flex: 1 1 auto; height: auto; min-height: 260px; }
   .mapcol > * { flex-shrink: 0; }
   .mapcol > .map { flex-shrink: 1; }
-  /* rechtes Dock unter der Karte (Fahrplan …) – etwa ein Drittel, per Schieber verstellbar; scrollt in sich */
-  .mapcol > .dock-right { flex: 0 0 auto; height: 33vh; height: 33dvh; overflow: auto; }
+  /* rechtes Dock unter der Karte (Fahrplan …) – seit 0.75.0 (#114) etwa 60 % der Spalte, die Karte den Rest (mind. 300 px);
+     per Schieber verstellbar, Doppelklick = dieser Standard; ohne Inhalt darunter hat die Karte die ganze Hoehe */
+  .mapcol > .dock-right { flex: 0 0 auto; height: min(56vh, 100vh - 420px); height: min(56dvh, 100dvh - 420px); overflow: auto; }
   /* Schieber zwischen Karte und Fahrplan – selbst zurechtziehen */
   .trip-split { height: 12px; margin: -6px 0; cursor: row-resize; display: flex; align-items: center; justify-content: center;
     touch-action: none; position: relative; z-index: 2; }
@@ -250,15 +251,103 @@ td.best { font-weight: 700; color: var(--accent); }
 
 
 /* ---------------------------------------------------------------- Rig-spezifisch */
-.vehicle summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; }
-.vehicle summary::-webkit-details-marker { display: none; }
-.vehicle summary h3 { margin: 0; grid-column: 1; }
-.vehicle summary .hint { grid-column: 1; margin: 0; }
-.vehicle summary::after { content: "Anpassen ▾"; grid-column: 2; grid-row: 1 / span 2; justify-self: end;
+.vehicle > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; }
+.vehicle > summary::-webkit-details-marker { display: none; }
+.vehicle > summary h3 { margin: 0; grid-column: 1; }
+.vehicle > summary .hint { grid-column: 1; margin: 0; }
+.vehicle > summary::after { content: "Anpassen ▾"; grid-column: 2; grid-row: 1 / span 2; justify-self: end;
   background: var(--chip); color: var(--ink); border-radius: 99px; padding: 5px 12px; font-size: .84rem; white-space: nowrap; }
-.vehicle summary:hover::after { background: color-mix(in srgb, var(--accent) 22%, var(--chip)); }
-.vehicle[open] summary::after { content: "Zuklappen ▴"; }
+.vehicle > summary:hover::after { background: color-mix(in srgb, var(--accent) 22%, var(--chip)); }
+.vehicle[open] > summary::after { content: "Zuklappen ▴"; }
 .form { margin-top: 10px; display: grid; gap: 10px; }
+/* Fahrzeug-Karte (#114): Womo | Gespann, Gruppen zum Aufklappen mit Werten in der Kopfzeile, Raster 4 bzw. 2 Spalten */
+.veh-kind { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; justify-self: start; padding: 3px; border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.veh-kind::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 99px; background: var(--accent); transition: transform .3s cubic-bezier(.3, 1.35, .5, 1); }
+.veh-kind:has([data-trailer="1"][aria-pressed="true"])::before { transform: translateX(100%); }
+.veh-kind button { position: relative; min-height: 32px; min-width: 96px; border: 0; border-radius: 99px; background: none; color: var(--ink); font-weight: 600; cursor: pointer; }
+.veh-kind button[aria-pressed="true"] { color: var(--accent-ink, #fff); }
+#vehicle-card .vgroups { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); min-width: 0; container-type: inline-size; }
+#vehicle-card .form > * { min-width: 0; }
+/* Stufe 2 (#114): Gruppen als abgesetzte Flaechen, Symbol + Werte in der Kopfzeile */
+#vehicle-card .vg { background: var(--chip); border-radius: 12px; }
+#vehicle-card .vg > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; }
+#vehicle-card .vg > summary::-webkit-details-marker { display: none; }
+#vehicle-card .vg > summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: 0 4px 0 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform .15s; }
+#vehicle-card .vg[open] > summary::after { transform: translateY(-2px) rotate(45deg); }
+#vehicle-card .vg > summary:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+#vehicle-card .vg > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#vehicle-card .vg > summary .k-ico { color: var(--accent); }
+#vehicle-card .vg-name { flex: none; width: 9em; font-size: .92rem; font-weight: 650; }
+#vehicle-card .vg-sum { flex: 1 1 0; min-width: 0; color: var(--muted); font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#vehicle-card .vg[open] .vg-sum { visibility: hidden; }
+#vehicle-card .vg-saved { flex: none; font-size: .8rem; color: #3f9a5f; }
+#vehicle-card .vg-saved.bad { color: var(--err); }
+#vehicle-card .vg-saved:not(:empty) ~ * { display: none; }
+#vehicle-card .vg.warn .vg-name::after { content: " ⚠"; color: var(--warn, #b45309); }
+#vehicle-card .vg-body { display: grid; gap: 10px; padding: 2px 12px 14px; }
+#vehicle-card .vg-body .hint { margin: 0; }
+/* Felder als Zeilen: Beschriftung links, Wert mit Einheit im Feld rechts; breit 2 Spalten, schmal 1 */
+#vehicle-card .form .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
+#vehicle-card .form .tiles > label { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; font-size: .88rem; color: var(--ink); }
+#vehicle-card .form .tiles > label > span { flex: none; min-width: 8.6em; justify-content: flex-end; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px 0 0; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: var(--k-r-in, 8px); background: var(--card); color: var(--muted); font-size: .82rem; }
+#vehicle-card .form .tiles > label > span:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+#vehicle-card .form .tiles > label > span:has(input.bad) { border-color: var(--err); box-shadow: 0 0 0 1px var(--err); }
+#vehicle-card .form .tiles > label > span > input { flex: 1 0 4.2em; width: 4.2em; min-width: 0; height: 100%; border: 0; outline: 0; background: none; padding: 0 2px 0 10px;
+  text-align: right; font-variant-numeric: tabular-nums; font-size: 1rem; color: var(--ink); box-shadow: none; }
+#vehicle-card .form .tiles > label > span > i { font-style: normal; white-space: nowrap; }
+#vehicle-card .form .tiles > label > span > select { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: none; padding: 0 8px; color: var(--ink); font-size: .92rem; }
+#vehicle-card .form .tiles > label > span:has(select) { width: 11em; padding: 0; }
+/* Ja/Nein als Schalter */
+#vehicle-card .chk { gap: 10px; font-size: .88rem; }
+#vehicle-card .chk input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 21px; margin: 0; border-radius: 99px; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 22%, var(--card)); transition: background .18s; }
+#vehicle-card .chk input[type=checkbox]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%); transition: transform .18s; }
+#vehicle-card .chk input[type=checkbox]:checked { background: var(--accent); }
+#vehicle-card .chk input[type=checkbox]:checked::before { transform: translateX(15px); }
+#vehicle-card .chk input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ⓘ und Blase */
+#vehicle-card .form { position: relative; }
+#vehicle-card .v-i { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: .95rem; line-height: 1; cursor: pointer; vertical-align: middle; }
+#vehicle-card .v-i:hover, #vehicle-card .v-i[aria-expanded="true"] { color: var(--accent); }
+#vehicle-card .tiles > label > .v-i { margin-left: -6px; margin-right: auto; }
+#vehicle-card .v-tip { position: absolute; z-index: 5; max-width: min(320px, 100%); padding: 9px 12px; border-radius: 10px; background: var(--ink); color: var(--bg);
+  font-size: .82rem; line-height: 1.4; box-shadow: var(--shadow); }
+/* Profil-Leiste: Auswahl, Menue „⋯“, ⓘ, rechts Womo | Gespann */
+#vehicle-card .profiles { gap: 8px 10px; }
+#vehicle-card .profiles .veh-kind { margin-left: auto; }
+#vehicle-card .v-menu { position: relative; }
+#vehicle-card .v-menu > summary { list-style: none; cursor: pointer; width: 32px; height: 30px; display: grid; place-items: center; border-radius: 99px; background: var(--chip);
+  font-weight: 700; letter-spacing: 1px; }
+#vehicle-card .v-menu > summary::-webkit-details-marker { display: none; }
+#vehicle-card .v-menu > summary:hover, #vehicle-card .v-menu[open] > summary { background: color-mix(in srgb, var(--accent) 22%, var(--chip)); }
+#vehicle-card .v-menu-list { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; display: grid; min-width: 240px; padding: 6px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+#vehicle-card .v-menu-list button { text-align: left; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; font-size: .9rem; }
+#vehicle-card .v-menu-list button:hover:not(:disabled), #vehicle-card .v-menu-list button:focus-visible { background: var(--chip); }
+#vehicle-card .v-menu-list button:disabled { color: var(--muted); cursor: default; }
+#vehicle-card .v-menu-list .danger { color: var(--err); }
+/* Steckbrief: Seitenansicht mit Masslinien */
+#vehicle-card .veh-pic svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; overflow: visible; }
+#vehicle-card .veh-pic .bd { fill: color-mix(in srgb, var(--accent) 14%, var(--card)); stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
+#vehicle-card .veh-pic .bar { stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+#vehicle-card .veh-pic .win { fill: color-mix(in srgb, var(--ink) 16%, var(--card)); }
+#vehicle-card .veh-pic .wh { fill: var(--ink); }
+#vehicle-card .veh-pic .hub { fill: var(--card); }
+#vehicle-card .veh-pic .gr { stroke: var(--line); stroke-width: 1.5; }
+#vehicle-card .veh-pic .dm { stroke: var(--accent); stroke-width: 1.3; fill: none; }
+#vehicle-card .veh-pic .dim-l { cursor: pointer; outline: none; }
+#vehicle-card .veh-pic .dim-l text { fill: var(--ink); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#vehicle-card .veh-pic .dim-l:is(:hover, :focus-visible) text { fill: var(--accent); text-decoration: underline; }
+#vehicle-card .veh-pic .dim-l.bad text { fill: var(--err); }
+@container (max-width: 560px) {
+  #vehicle-card .form .tiles { grid-template-columns: minmax(0, 1fr); }
+  #vehicle-card .vg-name { width: auto; }
+}
+
 .form fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin: 0; display: grid; gap: 6px; }
 .form legend { color: var(--muted); font-size: .82rem; padding: 0 4px; }
 .form label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; }
@@ -996,3 +1085,19 @@ dialog.intro p { margin: 0; color: var(--muted); font-size: .92rem; }
 @keyframes pl-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 196, 0, .9); } 100% { box-shadow: 0 0 0 16px rgba(255, 196, 0, 0); } }
 #pl-list li[data-pt] .nm { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .pl-hl .wp, .pl-hl .wp-pill { animation: none; box-shadow: 0 0 0 4px rgba(255, 196, 0, .9); } }
+
+/* Reisebudget im Fahrplan (Ticket #96) */
+.trip-budget { margin: -2px 0 10px; font-size: .85rem; }
+.trip-budget > summary { cursor: pointer; font-variant-numeric: tabular-nums; }
+.trip-budget .bud-head { font-weight: 600; }
+.bud-tab { margin-top: 6px; }
+.bud-tab .bud-night td:first-child { padding-left: 16px; }
+.bud-tab .bud-set { white-space: nowrap; }
+.bud-tab .bud-set select { font-size: .78rem; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.bud-tab .bud-set input { width: 70px; }
+.bud-own, .bud-opts { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; }
+.bud-own > b { width: 100%; font-weight: 600; }
+.bud-item { display: inline-flex; gap: 4px; align-items: center; }
+.bud-item input, .bud-opts input { padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.bud-item input[type="text"] { width: 140px; }
+.bud-item input[type="number"], .bud-opts input { width: 60px; text-align: right; }

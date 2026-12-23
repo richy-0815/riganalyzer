@@ -3,6 +3,16 @@
    Nutzt die Globals der jeweiligen Seite: map, $, esc, uploadFile – im Rig zusaetzlich veh. */
 (function () {
   const RIG = typeof veh !== "undefined";
+  // Reisebudget (Ticket #96): Art und Gebuehr des Platzes am Nacht-Punkt merken – reisen mit der Tour und dem Teilen-Link
+  const SITES = ["caravan_site", "camp_site", "free"];
+  function campBudget(f, kind) {
+    const o = {}, k = kind || (f && f.kind);
+    if (!RIG || !f) return o;
+    if (k === "caravan_site" || k === "camp_site") o.kind = k;
+    if (typeof f.charge === "string" && f.charge.trim()) o.charge = f.charge.trim().slice(0, 60);
+    if (typeof f.fee === "boolean") o.fee = f.fee;
+    return o;
+  }
   const pts = [];                 // {lat, lon, name, stop}
   const layer = L.layerGroup().addTo(map);
   let line = null, picking = false, lastGpx = null, lastName = "geplante-route";
@@ -189,11 +199,14 @@
     // Fahrpausen der Tour: Fahrplan (rig.js) setzt/liest sie, gespeichert wird sie mit der Reise
     pause() { return tourPause; },
     setPause(v) { tourPause = v; tourDirty(); },
+    // Reisebudget (Ticket #96): Personen, eigene Posten, Standardpreise – gespeichert und geteilt mit der Tour
+    budget() { return tourBudget; },
+    setBudget(b) { tourBudget = b && Object.keys(b).length ? b : null; tourDirty(); },
     addNight(p) {
       // nur wenn das Ergebnis gerade aus dem Planer kommt – sonst wuerde eine alte Planer-Route die GPX ersetzen
       if (!RIG || !(window.plannerResult || line) || pts.length < 2 || pts.length >= 25) return false;
       const at = CampFilter.placeNight(pts, p);
-      const np = { lat: p.lat, lon: p.lon, name: p.name || "", stop: true };
+      const np = { lat: p.lat, lon: p.lon, name: p.name || "", stop: true, ...campBudget(p, p.kind) };
       if (at.replace) pts[at.index] = { ...pts[at.index], ...np };   // Abschnitts-Modus bleibt
       else pts.splice(at.index, 0, np);
       // nicht sofort neu planen (Ticket #49): mehrere Naechte sammeln, dann einmal „Route neu planen“
@@ -211,6 +224,21 @@
       const k = Aufenthalt.nightStops(pts)[i];
       if (k === undefined || !Number.isInteger(v) || v < 0 || v > Aufenthalt.NIGHTS_MAX) return false;
       pts[k].nights = v;
+      draw();
+      return true;
+    },
+    // Platz je Etappenziel fuers Reisebudget: Art/Gebuehr laut Karte (kind/charge/fee), eure Wahl (site) und eigener Preis (price)
+    sites: () => Aufenthalt.nightStops(pts).map((k) => {
+      const p = pts[k], c = (p.camp && p.camp.flags) || {};
+      return { name: p.name || "", kind: p.kind || c.kind || (p.camp && p.camp.kind) || null, charge: p.charge ?? c.charge ?? "",
+        fee: typeof p.fee === "boolean" ? p.fee : typeof c.fee === "boolean" ? c.fee : null, site: p.site || null, price: Number.isFinite(p.price) ? p.price : null };
+    }),
+    setSite(i, v) {
+      const k = Aufenthalt.nightStops(pts)[i];
+      if (k === undefined) return false;
+      const p = pts[k];
+      if ("site" in v) { if (SITES.includes(v.site)) p.site = v.site; else delete p.site; }
+      if ("price" in v) { if (Number.isFinite(v.price) && v.price >= 0 && v.price <= 500) p.price = v.price; else delete p.price; }
       draw();
       return true;
     },
@@ -490,7 +518,7 @@
       const nm = (p) => (p.name ? p.name.split(",")[0] : "");
       const a = nm(pts[0]), b = nm(pts[pts.length - 1]);
       const name = a && b ? `${a} – ${b}` : a ? `Ab ${a}` : b ? `Nach ${b}` : "Geplante Route";
-      const reqBody = { points: pts.map(({ camp, poi, ...q }) => q), mode: $("pl-mode").value, vehicle: RIG ? veh : null, name,
+      const reqBody = { points: pts.map(({ camp, poi, kind, charge, fee, site, price, ...q }) => q), mode: $("pl-mode").value, vehicle: RIG ? veh : null, name,
         ...(preferSel ? { prefer: preferSel.value } : {}),
         ...(RIG && avoided.size ? { avoid_zones: [...avoided] } : {}), ...avoidBody(),
         ...nightsBody() };
@@ -500,7 +528,7 @@
       if (!r.ok) throw new Error(j.detail || "Planung fehlgeschlagen");
       if (j.points) {   // „Route bevorzugen“ (0.70.0): der Server hat Zwischenpunkte gesetzt oder entfernt
         pts.splice(0, pts.length, ...PlanText.mergeAuto(pts, j.points));
-        reqBody.points = pts.map(({ camp, poi, ...q }) => q);
+        reqBody.points = pts.map(({ camp, poi, kind, charge, fee, site, price, ...q }) => q);
       }
       if (j.prefer_notes && j.prefer_notes.length) varNote = j.prefer_notes.join(" · ");
       lastGpx = j.gpx; lastName = name.replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "-") || "geplante-route";
@@ -1075,7 +1103,7 @@
     if (!o || pts.length < 2 || pts.length >= 25) return;
     // camp: der Vorschlag selbst – fuer „ℹ“ in der Punktliste (Platz-Details + Karte)
     if (o.taken) return;
-    pts.splice(CampFilter.insertIndex(pts, o), 0, { lat: o.lat, lon: o.lon, name: o.name, stop: true, camp: o });
+    pts.splice(CampFilter.insertIndex(pts, o), 0, { lat: o.lat, lon: o.lon, name: o.name, stop: true, camp: o, ...campBudget(o.flags, o.kind) });
     // nicht sofort neu planen (Ticket #49): die Route bleibt, die uebrigen Vorschlaege auch – weitere Naechte
     // lassen sich gleich dazunehmen; „Route neu planen“ / der Kasten „Noch zu tun“ sagen, was fehlt
     o.taken = true;
@@ -1176,6 +1204,7 @@
      Löschen. Dazu ein Entwurf im Browser: bei Neuladen/Absturz lässt sich der ungespeicherte Stand zurückholen. */
   let tourId = null, tourName = "", tourDirtyFlag = false, tourLoading = false, draftT = 0, savedSnap = null, savedAt = "";
   let tourPause = null;   // auto | 2h20 | none (null = noch nicht gewaehlt -> Vorgabe des Browsers)
+  let tourBudget = null;  // Reisebudget-Einstellungen (Ticket #96), null = Vorgaben
   const DRAFT = "plDraft";
   const tourBar = RIG ? document.createElement("div") : null;
   if (tourBar) {
@@ -1191,12 +1220,14 @@
   }
   function tourState() {
     return { v: 1, pts: pts.map((p) => ({ ...p })), mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std", nights: nightSel ? nightSel.value : null,
-      ...(splitSel ? { split: splitSel.value } : {}), skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause };
+      ...(splitSel ? { split: splitSel.value } : {}), skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause,
+      ...(tourBudget ? { budget: tourBudget } : {}) };
   }
   function applyState(st) {
     tourLoading = true;
     pts.splice(0, pts.length, ...(st.pts || []).slice(0, 25));
     tourPause = st.pause || null;
+    tourBudget = st.budget && typeof st.budget === "object" ? st.budget : null;
     $("pl-mode").value = st.mode === "noway" ? "noway" : "fast";
     if (preferSel) preferSel.value = PlanText.PREFERS.includes(st.prefer) ? st.prefer : "std";
     if (nightSel && st.nights != null && [...nightSel.options].some((o) => o.value === String(st.nights))) nightSel.value = String(st.nights);

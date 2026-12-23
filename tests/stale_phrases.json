@@ -62,5 +62,9 @@
   {
     "text": "baut der App-Server es auf Anfrage selbst nach",
     "warum": "Seit der Trennung (13.11.2026) baut nur noch der Baurechner Kartendaten, die Apps lesen sie nur"
+  },
+  {
+    "text": "Füllständen dort",
+    "warum": "Wasserrechnung entfällt seit 0.75.0 (#114)"
   }
 ]

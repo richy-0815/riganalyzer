@@ -20,6 +20,10 @@
   <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
   <symbol id="i-veh" viewBox="0 0 24 24"><path d="M2 17V7h12v10M14 10h4l4 4v3h-2M2 17h2m5 0h6"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></symbol>
   <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 13h2a2 2 0 0 1 2 2v2a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21z"/><path d="m7 11 2 2M10 8l2 2M13 5l2 2M5.5 13.5l1 1"/></symbol>
+  <symbol id="i-weight" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M6.5 9h11l2.5 11H4z"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10 12H3.5M14 12h6.5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19 13 11"/></symbol>
   <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/></symbol>
   <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="12" r="1.8"/></symbol>
   <symbol id="i-prof" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 3-4 5 8z"/></symbol>
@@ -117,65 +121,76 @@
       <div class="form">
         <div class="profiles">
           <label>Profil <select id="v-profile"></select></label>
-          <button type="button" class="ghost small" id="v-save">Als neues Profil speichern …</button>
-          <button type="button" class="ghost small" id="v-del">Profil löschen</button>
+          <details class="v-menu" id="v-menu">
+            <summary aria-label="Profil-Aktionen" title="Profil-Aktionen">⋯</summary>
+            <div class="v-menu-list" role="menu">
+              <button type="button" role="menuitem" id="v-save">Als neues Profil speichern …</button>
+              <button type="button" role="menuitem" id="v-rename">Umbenennen …</button>
+              <button type="button" role="menuitem" id="v-reset">Auf Standardwerte zurücksetzen</button>
+              <button type="button" role="menuitem" id="v-del" class="danger">Profil löschen</button>
+            </div>
+          </details>
+          <button type="button" class="v-i" id="v-intro-i" data-tip="" aria-label="Wo werden die Werte gespeichert?">ⓘ</button>
+          <div class="veh-kind" role="group" aria-label="Womo oder Gespann">
+            <button type="button" data-trailer="0" aria-pressed="true">Womo</button><button type="button" data-trailer="1" aria-pressed="false">Gespann</button>
+            <input type="checkbox" id="v-trailer" hidden>
+          </div>
           <span class="saved" id="v-saved" aria-live="polite"></span>
         </div>
-        <p class="hint" id="v-intro">Tragt eure eigenen Maße ein – sie werden an eurem Login gespeichert und gelten in jedem Browser. Komma oder Punkt, beides geht.</p>
-        <fieldset><legend>Abmessungen</legend>
+        <p class="hint" id="v-intro" hidden>Tragt eure eigenen Maße ein – sie werden an eurem Login gespeichert und gelten in jedem Browser. Komma oder Punkt, beides geht.</p>
+        <div class="veh-pic" id="veh-pic" aria-label="Seitenansicht mit euren Maßen"></div>
+        <p class="hint warn" id="v-trailer-hint" hidden></p>
+        <div class="vgroups">
+        <details class="vg" name="vg" id="vg-dim">
+          <summary><svg class="k-ico" aria-hidden="true"><use href="#i-ruler"/></svg><b class="vg-name">Abmessungen</b><span class="vg-sum" id="vg-dim-sum"></span><span class="vg-saved" id="vg-dim-saved" aria-live="polite"></span></summary>
+          <div class="vg-body">
           <div class="tiles">
-          <label>Höhe <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1.5" data-max="5" id="v-height"> m</span></label>
-          <label>Breite (ohne Spiegel) <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="4" id="v-width"> m</span></label>
-          <label>Länge gesamt <span><input type="text" inputmode="decimal" autocomplete="off" data-min="3" data-max="25" id="v-length"> m</span></label>
-          <label>Wendekreis <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="40" id="v-turn"> m</span></label>
+          <label>Höhe <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1.5" data-max="5" id="v-height"><i>m</i></span></label>
+          <label>Breite (ohne Spiegel) <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="4" id="v-width"><i>m</i></span></label>
+          <label>Länge gesamt <span><input type="text" inputmode="decimal" autocomplete="off" data-min="3" data-max="25" id="v-length"><i>m</i></span></label>
+          <label>Wendekreis <button type="button" class="v-i" data-tip="Durchmesser laut Datenblatt; 0 = unbekannt." aria-label="Erklärung zu Wendekreis">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="40" id="v-turn"><i>m</i></span></label>
           </div>
-        </fieldset>
-        <fieldset><legend>Gewicht</legend>
+          </div>
+        </details>
+        <details class="vg" name="vg" id="vg-weight">
+          <summary><svg class="k-ico" aria-hidden="true"><use href="#i-weight"/></svg><b class="vg-name">Gewicht</b><span class="vg-sum" id="vg-weight-sum"></span><span class="vg-saved" id="vg-weight-saved" aria-live="polite"></span></summary>
+          <div class="vg-body">
           <div class="tiles">
-          <label>Gewicht gesamt <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="20" id="v-weight"> t</span></label>
-          <label>Zugfahrzeug zul. Gesamtgewicht <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="12" id="v-zgg"> t</span></label>
-          <label>Achslast <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0.5" data-max="12" id="v-axle"> t</span></label>
+          <label>Gewicht gesamt <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="20" id="v-weight"><i>t</i></span></label>
+          <label>zul. Gesamtgewicht <button type="button" class="v-i" data-tip="Das zulässige Gesamtgewicht (beim Gespann: des Zugfahrzeugs) laut Fahrzeugschein entscheidet über 3,5-t-Verbote, Maut und Tempo." aria-label="Erklärung zu zul. Gesamtgewicht">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="12" id="v-zgg"><i>t</i></span></label>
+          <label>Achslast <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0.5" data-max="12" id="v-axle"><i>t</i></span></label>
           </div>
-        </fieldset>
-        <fieldset><legend>Fahren</legend>
+          </div>
+        </details>
+        <details class="vg" name="vg" id="vg-drive">
+          <summary><svg class="k-ico" aria-hidden="true"><use href="#i-wheel"/></svg><b class="vg-name">Fahren</b><span class="vg-sum" id="vg-drive-sum"></span><span class="vg-saved" id="vg-drive-saved" aria-live="polite"></span></summary>
+          <div class="vg-body">
           <div class="tiles">
-          <label>Höchsttempo <span><input type="text" inputmode="decimal" autocomplete="off" data-min="40" data-max="130" id="v-vmax"> km/h</span></label>
+          <label>Höchsttempo <span><input type="text" inputmode="decimal" autocomplete="off" data-min="40" data-max="130" id="v-vmax"><i>km/h</i></span></label>
           </div>
-          <label class="chk"><input type="checkbox" id="v-trailer"> mit Anhänger (Gespann)</label>
-          <p class="hint warn" id="v-trailer-hint" hidden></p>
           <label class="chk" id="v-tempo100-row"><input type="checkbox" id="v-tempo100"> Tempo-100-Zulassung fürs Gespann (nur DE)</label>
-        </fieldset>
-        <fieldset><legend>Diesel</legend>
+          </div>
+        </details>
+        <details class="vg" name="vg" id="vg-fuel">
+          <summary><svg class="k-ico" aria-hidden="true"><use href="#i-fuel"/></svg><b class="vg-name">Diesel &amp; AdBlue</b><span class="vg-sum" id="vg-fuel-sum"></span><span class="vg-saved" id="vg-fuel-saved" aria-live="polite"></span></summary>
+          <div class="vg-body">
           <div class="tiles">
-          <label>Tank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="20" data-max="400" id="v-tank"> l</span></label>
-          <label>Verbrauch <span><input type="text" inputmode="decimal" autocomplete="off" data-min="3" data-max="50" id="v-cons"> l/100 km</span></label>
-          <label>Reserve (nicht unterschreiten) <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-reserve"> l</span></label>
-          <label>Füllstand beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-start"> %</span></label>
-          <label>Dieselpreis <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="5" id="v-price"> €/l</span></label>
+          <label>Tank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="20" data-max="400" id="v-tank"><i>l</i></span></label>
+          <label>Verbrauch <span><input type="text" inputmode="decimal" autocomplete="off" data-min="3" data-max="50" id="v-cons"><i>l/100 km</i></span></label>
+          <label>Reserve <button type="button" class="v-i" data-tip="Diese Menge Diesel lässt der Tankplan immer im Tank." aria-label="Erklärung zu Reserve">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-reserve"><i>l</i></span></label>
+          <label>Füllstand beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-start"><i>%</i></span></label>
+          <label>AdBlue-Tank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-adtank"><i>l</i></span></label>
+          <label>AdBlue-Verbrauch <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="5" id="v-adcons"><i>l/100 km</i></span></label>
+          <label>AdBlue beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-adstart"><i>%</i></span></label>
+          <label>Dieselpreis <button type="button" class="v-i" data-tip="Für die Kosten, wo es keine echten Preise gibt." aria-label="Erklärung zu Dieselpreis">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="5" id="v-price"><i>€/l</i></span></label>
           </div>
           <label class="chk"><input type="checkbox" id="v-truck"> Tankstellen mit Lkw-Säule bevorzugen</label>
           <label class="chk"><input type="checkbox" id="v-nomw"> Autobahn-Tankstellen meiden (meist deutlich teurer) – nur wenn nichts anderes in Reichweite ist</label>
-        </fieldset>
-        <fieldset><legend>AdBlue</legend>
-          <div class="tiles">
-          <label>Tank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-adtank"> l</span></label>
-          <label>Verbrauch <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="5" id="v-adcons"> l/100 km</span></label>
-          <label>Füllstand beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-adstart"> %</span></label>
           </div>
-        </fieldset>
-        <fieldset><legend>Wasser &amp; Toilette</legend>
-          <div class="tiles">
-          <label>Personen <span><input type="text" inputmode="decimal" autocomplete="off" data-min="1" data-max="9" id="v-persons"></span></label>
-          <label>Frischwassertank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="500" id="v-wtank"> l</span></label>
-          <label>Frischwasser je Person <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-wcons"> l/Tag</span></label>
-          <label>Füllstand beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-wstart"> %</span></label>
-          <label>Grauwassertank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="500" id="v-gtank"> l</span></label>
-          <label>Toilettenkassette <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-ktank"> l</span></label>
-          <label>Kassette je Person <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="20" id="v-kcons"> l/Tag</span></label>
-          </div>
-          <p class="hint">Sparsam unterwegs sind 10–15 l Frischwasser je Person und Tag, mit Duschen im Womo eher 25–40 l. Eine 19-l-Kassette reicht zwei Personen meist 3–4 Tage.</p>
-        </fieldset>
-        <fieldset><legend>Umweltzonen</legend>
+        </details>
+        <details class="vg" name="vg" id="vg-lez">
+          <summary><svg class="k-ico" aria-hidden="true"><use href="#i-leaf"/></svg><b class="vg-name">Umweltzonen</b><span class="vg-sum" id="vg-lez-sum"></span><span class="vg-saved" id="vg-lez-saved" aria-live="polite"></span></summary>
+          <div class="vg-body">
           <div class="tiles">
           <label>Euro-Norm <span><select id="v-euro"><option value="0">unbekannt</option><option value="1">Euro 1</option><option value="2">Euro 2</option><option value="3">Euro 3</option><option value="4">Euro 4</option><option value="5">Euro 5</option><option value="6">Euro 6 (auch 6d)</option></select></span></label>
           <label>Kraftstoff <span><select id="v-fuel"><option value="diesel">Diesel</option><option value="petrol">Benzin</option><option value="gas">Gas (LPG/CNG)</option><option value="electric">Elektro</option></select></span></label>
@@ -183,8 +198,10 @@
           <label class="chk"><input type="checkbox" id="v-critair_vignette"> Crit'Air-Vignette vorhanden</label>
           <label class="chk"><input type="checkbox" id="v-lez_registered"> in BE/NL registriert</label>
           <p class="hint lez-derive" id="v-lez-derive"></p>
-        </fieldset>
-        <button type="button" class="ghost small" id="v-reset">Dieses Profil auf Standardwerte zurücksetzen</button>
+          </div>
+        </details>
+        </div>
+        <div class="v-tip" id="v-tip" role="tooltip" hidden></div>
       </div>
     </details>
 
@@ -403,6 +420,7 @@
 <script src="/static-rig/aufenthalt.js"></script>
 <script src="/static-rig/tripsum.js"></script>
 <script src="/static-rig/tripcal.js"></script>
+<script src="/static-rig/budget.js"></script>
 <script src="/static-rig/navistatus.js"></script>
 <script src="/static/plantext.js"></script>
 <script src="/static/planner.js"></script>

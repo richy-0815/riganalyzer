@@ -1,5 +1,129 @@
 [
  {
+  "version": "0.76.1",
+  "date": "2026-12-23",
+  "app": "rig",
+  "title": "Fahrzeug-Karte: alte Reste entfernt",
+  "public": false,
+  "items": [
+   [
+    "fix",
+    "Euer Fahrzeug: Unter der zugeklappten Karte standen Reste der alten Bereiche (Gewicht bis Umweltzonen, Zurücksetzen-Knopf) – entfernt.",
+    "rig"
+   ],
+   [
+    "intern",
+    "Neuer Test tests/test_index_html_struktur.py: keine doppelten IDs, ausgeglichene <details>, alle Fahrzeugfelder in #vehicle-card.",
+    "rig"
+   ]
+  ]
+ },
+ {
+  "version": "0.76.0",
+  "date": "2026-12-23",
+  "app": "rig",
+  "title": "Fahrzeug-Karte: Seitenansicht und neue Optik",
+  "public": true,
+  "public_text": "Euer Fahrzeug zeigt oben eine Seitenansicht mit euren Maßen – ein Klick aufs Maß springt ins Feld. Felder mit Einheit, Schalter statt Häkchen, Profil-Aktionen im Menü „⋯“, neu: Profil umbenennen.",
+  "items": [
+   [
+    "neu",
+    "Euer Fahrzeug: Seitenansicht (Womo bzw. Wohnwagen + Zugfahrzeug) mit Höhe, Länge, Breite und Gewicht; ein Klick aufs Maß öffnet den Bereich und springt ins Feld, unplausible Werte rot.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Profil-Menü „⋯“: Als neues Profil speichern, Umbenennen (neu), Auf Standardwerte zurücksetzen (mit Rückfrage), Löschen.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Felder als Zeilen – Beschriftung links, Zahl rechtsbündig mit Einheit im Feld; Ja/Nein als Schalter; Bereiche als abgesetzte Flächen mit Symbol; „✓ gespeichert“ und Fehler direkt am Bereich.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Erklärungen als ⓘ statt grauer Absätze (Speicherort, zul. Gesamtgewicht, Wendekreis, Reserve, Dieselpreis); Womo | Gespann neben dem Profil.",
+    "rig"
+   ],
+   [
+    "intern",
+    "vehPic() zeichnet die SVG-Seitenansicht aus dem Profil; flashGroup/showTip/jumpField in rig.js; Ticket #114 Stufe 2.",
+    "rig"
+   ]
+  ]
+ },
+ {
+  "version": "0.75.0",
+  "date": "2026-12-23",
+  "app": "rig",
+  "title": "Fahrzeug-Karte aufgeräumt, Wasser ohne Rechnung",
+  "public": true,
+  "public_text": "Fahrzeug-Karte aufgeräumt: Womo/Gespann-Schalter, Bereiche zum Aufklappen mit euren Werten in der Kopfzeile. „Wasser & Entsorgung“ zeigt nur noch, wo es an der Strecke Wasser und Entsorgung gibt.",
+  "items": [
+   [
+    "neu",
+    "Euer Fahrzeug: Bereiche Abmessungen, Gewicht, Fahren, Diesel & AdBlue und Umweltzonen zum Aufklappen, immer nur einer offen. Jede Zeile zeigt die Werte schon zugeklappt; ⚠ und automatisch offen, wenn ein Wert fehlt oder unplausibel ist. Neues Profil: Abmessungen offen.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Womo | Gespann als Schalter unter dem Profil statt Haken in „Fahren“. Beim Gespann heißen die Felder „Gesamtgewicht Gespann“ und „Zugfahrzeug zul. Gesamtgewicht“, Tempo 100 nur beim Gespann.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Wasser & Entsorgung: keine Füllstands-Rechnung mehr (Personen, Tanks, Kassette, Verbrauch je Tag fallen aus dem Profil) – die Karte listet die Stellen an der Strecke, je Etappe, mit Gebühr, Öffnungszeiten und „nur für Gäste“. 💧 im Fahrplan zählt die Stellen, die Knapp-Warnung entfällt.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Fahrzeug-Karte: gleichmäßiges Raster mit 4 Feldern je Zeile (schmal 2), Diesel und AdBlue in einem Bereich.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Karte rechts: Mit Fahrplan darunter bekommt der Fahrplan standardmäßig etwa 60 % der Spalte. Eigene Einstellung am Schieber bleibt, Doppelklick setzt auf den neuen Standard. Ohne Fahrplan hat die Karte weiter die ganze Höhe.",
+    "rig"
+   ],
+   [
+    "intern",
+    "waterplan.js nur noch serviceOf/stations/info (planWater, autonomy, daysText weg); alte Profilfelder persons/wtank/wcons/wstart/gtank/ktank/kcons werden beim Laden entfernt. .vehicle summary-Regeln auf die direkte Kopfzeile eingegrenzt. Ticket #114 Stufe 1.",
+    "rig"
+   ]
+  ]
+ },
+ {
+  "version": "0.74.0",
+  "date": "2026-12-23",
+  "app": "rig",
+  "title": "Reisebudget im Fahrplan",
+  "public": true,
+  "public_text": "Neu im Fahrplan: das Reisebudget – Diesel, AdBlue, Maut und Übernachtungen als Spanne, gesamt, pro Tag und pro Person. Preise je Nacht aus der Karte oder von euch, dazu eigene Posten wie Fähren.",
+  "items": [
+   [
+    "neu",
+    "Fahrplan: „💶 Reisebudget“ unter der Zusammenfassung – Diesel, AdBlue, Maut & Vignetten, Übernachtungen und eigene Posten (Fähre, Eintritt …) als Spanne von–bis, gesamt, pro Tag und pro Person. Ohne Verpflegung.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Übernachtungen je Etappenziel: euer Preis, sonst die Gebühr des übernommenen Platzes laut OSM (z. B. 20 €), sonst der Standard je Platzart (Stellplatz 12–25 €, Camping 30–50 €, frei stehen 0 €). Platzart, Preis und Standardwerte lassen sich ändern.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Planer: Ein übernommener Platz merkt sich Art und Gebühr – sie bleiben in gespeicherten und geteilten Touren, ebenso Personen, eigene Posten und eure Preise.",
+    "rig"
+   ],
+   [
+    "intern",
+    "budget.js: reine Rechnung (OSM charge lesen ohne Zuschläge je Person/Strom/Kurtaxe, Art aus dem Namen raten, Maut-Spanne aus Toll.trip, CHF-Kurs fest). shares._clean_plan lässt kind/site/charge/fee/price am Nacht-Punkt und budget durch. Fahrplan behält beim Neuzeichnen Fokus und Eingabe im Budget.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.73.0",
   "date": "2026-12-23",
   "app": "rig",

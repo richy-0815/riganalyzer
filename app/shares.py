@@ -106,6 +106,32 @@ def _short_list(v, n=50):
     return [x for x in v if isinstance(x, (str, int)) and not isinstance(x, bool) and len(str(x)) <= 80][:n] if isinstance(v, list) else []
 
 
+SITE_KINDS = ("caravan_site", "camp_site")   # Art laut Karte
+SITE_CHOICE = SITE_KINDS + ("free",)       # eure Wahl im Reisebudget (Ticket #96)
+CHARGE_TXT = re.compile(r"[^<>\"'`]{1,60}")   # OSM charge nur als kurzer, harmloser Text
+
+
+def _clean_budget(b):
+    """Reisebudget-Einstellungen (Ticket #96): Personen, eigene Posten, Standardpreise je Platzart – Grenzen wie budget.js clean()."""
+    if not isinstance(b, dict):
+        return None
+    out = {}
+    if _num(b.get("persons"), 1, 20):
+        out["persons"] = int(b["persons"])
+    if isinstance(b.get("items"), list):
+        items = []
+        for x in b["items"][:20]:
+            if isinstance(x, dict):
+                items.append({"name": str(x.get("name") or "")[:60], "eur": x["eur"] if _num(x.get("eur"), 0, 100000) else None})
+        out["items"] = items
+    rates = b.get("rates") if isinstance(b.get("rates"), dict) else {}
+    r = {k: sorted(rates[k]) for k in SITE_KINDS
+         if isinstance(rates.get(k), list) and len(rates[k]) == 2 and all(_num(v, 0, 500) for v in rates[k])}
+    if r:
+        out["rates"] = r
+    return out or None
+
+
 def _clean_plan(plan):
     """Planer-Stand fuer jemand anderen (Review 12.11.2026): nur bekannte, einfache Felder – keine Platz-/Ort-Objekte,
     die der Planer per innerHTML zeigt. Fehlende Details holt der Empfaenger beim Neu-Planen selbst."""
@@ -126,6 +152,9 @@ def _clean_plan(plan):
     for k in PLAN_FLAGS + ("ferry",):
         if isinstance(plan.get(k), bool):
             out[k] = plan[k]
+    budget = _clean_budget(plan.get("budget"))
+    if budget:
+        out["budget"] = budget
     pts = []
     for p in plan.get("pts") if isinstance(plan.get("pts"), list) else []:
         if not isinstance(p, dict) or not _num(p.get("lat"), -90, 90) or not _num(p.get("lon"), -180, 180):
@@ -143,6 +172,17 @@ def _clean_plan(plan):
             q["nights"] = int(p["nights"])
         if _num(p.get("night_hours"), 0, 12):   # eigenes Tageslimit der Etappe ab hier (0 = aus)
             q["night_hours"] = int(p["night_hours"])
+        if q["stop"]:   # Reisebudget am Nacht-Punkt: Art/Gebuehr laut Karte, eure Art, eigener Preis je Nacht
+            if p.get("kind") in SITE_KINDS:
+                q["kind"] = p["kind"]
+            if p.get("site") in SITE_CHOICE:
+                q["site"] = p["site"]
+            if isinstance(p.get("charge"), str) and CHARGE_TXT.fullmatch(p["charge"].strip()):
+                q["charge"] = p["charge"].strip()
+            if isinstance(p.get("fee"), bool):
+                q["fee"] = p["fee"]
+            if _num(p.get("price"), 0, 500):
+                q["price"] = p["price"]
         pts.append(q)
     out["pts"] = pts[:trips.MAX_POINTS]
     return out

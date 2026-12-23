@@ -75,6 +75,28 @@ Eine Zeile für die ganze Reise: Fahrtage, Standtage, Kilometer und – wenn ihr
 
 Kommt eine Etappe erst nach 16:00 an, steht unter dem Fahrplan eine Warnung. Stell- und Campingplätze sind dann oft voll. Fahrt früher los, wählt ein kleineres Tageslimit oder plant eine Nacht dazwischen ein.
 
+## Was kostet unsere Reise ungefähr?
+
+Klappt im Fahrplan **💶 Reisebudget** auf. Dort steht die Reise als Spanne von–bis, gesamt, pro Tag und pro Person:
+
+- **Diesel:** Liter aus dem Tankplan mal eurem Literpreis aus dem Fahrzeugprofil, ±10 Cent je Liter und bis 5 % Mehrverbrauch.
+- **AdBlue:** euer Verbrauch mal 0,80–1,50 € je Liter, je nachdem ob Zapfsäule oder Kanister.
+- **Maut & Vignetten:** aus der Maut-Karte. Vignetten und feste Preise zählen genau, geschätzte Streckenmaut ±20 %.
+- **Übernachtungen:** Nächte je Etappenziel mal Preis je Nacht.
+- **Eigene Posten:** Fähre, Eintritt oder was ihr sonst einplant.
+
+Verpflegung, Strom und Kurtaxe sind nicht dabei, ebenso die Nächte am Ziel. Die Zahl der Personen stellt ihr unten im Budget ein.
+
+## Woher kommt der Preis je Nacht?
+
+In dieser Reihenfolge:
+
+1. **Euer Preis:** Tragt ihn beim Etappenziel ein.
+2. **Laut OSM:** Habt ihr den Platz im Planer übernommen und steht in der Karte eine Gebühr, rechnen wir damit, etwa mit 20 € bei „20 EUR“. Zuschläge je Person, für Strom oder Kurtaxe zählen nicht.
+3. **Standard je Platzart:** Stellplatz 12–25 €, Camping 30–50 €, frei stehen 0 €. Die Werte gelten für ein Womo mit 2 Personen, ihr könnt sie unten im Budget ändern.
+
+Ist die Platzart unbekannt, raten wir sie aus dem Namen oder rechnen mit 12–50 €. Ihr könnt sie je Etappenziel umstellen. Bei Touren aus dem Planer bleiben Personen, eigene Posten und eure Preise in der gespeicherten Tour, auch wenn ihr sie teilt. Bei einer hochgeladenen GPX-Datei merkt sie sich der Browser.
+
 ## Kann ich den Fahrplan in meinen Kalender übernehmen?
 
 Ja. Setzt im Fahrplan ein **Start**-Datum, dann erscheint rechts **📅 In den Kalender**. Ihr bekommt eine Kalender-Datei (.ics):

@@ -72,8 +72,6 @@ const DEFAULTS = {
   height: 2.87, width: 2.33, length: 7.43, weight: 3.5, zgg: 3.5, axle: 2.0, trailer: false, tempo100: false, vmax: 110, turn: 14.43,
   tank: 90, cons: 11.5, reserve: 15, start: 100, price: 2.14, truck: false, nomw: true,
   adtank: 20, adcons: 0.33, adstart: 100,
-  // Wasser & Toilette (0.59.0): Personen, Frischwasser (l, l je Person/Tag, % beim Start), Grauwasser (l), Kassette (l, l je Person/Tag)
-  persons: 2, wtank: 100, wcons: 15, wstart: 100, gtank: 90, ktank: 19, kcons: 2.5,
   euro: 6, fuel: "diesel", critair_vignette: false, lez_registered: false,   // Umweltzonen, Euro 0 = unbekannt, Standard Euro 6
 };
 // fruehere Standardwerte – unveraenderte Profile ziehen auf die neuen um
@@ -83,6 +81,9 @@ const OLD_DEFAULTS = [{
   adtank: 10, adcons: 0.33, adstart: 100,
 }, { ...DEFAULTS, height: 2.9, cons: 10, price: 1.75 }, { ...DEFAULTS, height: 2.9, cons: 10 }];
 const FIELDS = Object.keys(DEFAULTS);
+// Wasser & Toilette (0.59.0–0.74.x) gibt es seit 0.75.0 (#114) nicht mehr – alte Werte beim Laden wegraeumen
+const GONE = ["persons", "wtank", "wcons", "wstart", "gtank", "ktank", "kcons"];
+const cleanProfile = (p) => { const o = { ...p }; for (const k of GONE) delete o[k]; return o; };
 const COOKIE = "rig_profiles";
 const MAX_PROFILES = 8;
 
@@ -103,7 +104,7 @@ function loadStore() {
   for (const k of Object.keys(st.profiles)) {
     const p = st.profiles[k];
     const untouched = OLD_DEFAULTS.some((o) => Object.keys(o).every((f) => p[f] === undefined || p[f] === o[f]));
-    st.profiles[k] = untouched ? { ...DEFAULTS } : { ...DEFAULTS, turn: 0, ...p };   // eigene Profile: Wendekreis erst mal unbekannt
+    st.profiles[k] = untouched ? { ...DEFAULTS } : cleanProfile({ ...DEFAULTS, turn: 0, ...p });   // eigene Profile: Wendekreis erst mal unbekannt
   }
   if (!st.profiles[st.active]) st.active = Object.keys(st.profiles)[0];
   return st;
@@ -161,12 +162,14 @@ function bindVehicle() {
         el.title = ok ? "" : `Bitte eine Zahl zwischen ${show(lo)} und ${show(hi)}`;
         if (!ok) {
           const label = el.closest("label").childNodes[0].textContent.trim();
-          $("v-saved").textContent = `⚠ ${label}: bitte eine Zahl zwischen ${show(lo)} und ${show(hi)} – nicht gespeichert`;
+          flashGroup(k, `⚠ ${label}: ${show(lo)}–${show(hi)}, nicht gespeichert`, true);
+          groupSummaries();
           return;
         }
       }
       veh[k] = v;
-      saveStore();
+      saveStore(!groupOf(k));
+      if (groupOf(k)) flashGroup(k, "✓ gespeichert");
       vehSummary();
       if (LEZ_KEYS[k]) pushLezSettings();
       if (route) renderAll();
@@ -186,7 +189,7 @@ function bindVehicle() {
     if (store.profiles[name] && !confirm(`„${name}“ gibt es schon – überschreiben?`)) return;
     store.profiles[name] = { ...veh };
     store.active = name; veh = store.profiles[name];
-    saveStore(); fillInputs();
+    saveStore(); fillInputs(); openGroup("dim");
   });
   $("v-del").addEventListener("click", () => {
     if (Object.keys(store.profiles).length < 2) return;
@@ -195,20 +198,169 @@ function bindVehicle() {
     store.active = Object.keys(store.profiles)[0]; veh = store.profiles[store.active];
     saveStore(); fillInputs(); pushLezSettings(); if (route) renderAll();
   });
+  $("v-rename").addEventListener("click", () => {
+    const old = store.active;
+    const name = (prompt(`Neuer Name für „${old}“:`, old) || "").trim().slice(0, 30);
+    if (!name || name === old) return;
+    if (store.profiles[name]) { alert(`„${name}“ gibt es schon.`); return; }
+    // Reihenfolge der Profile behalten
+    store.profiles = Object.fromEntries(Object.entries(store.profiles).map(([n, p]) => [n === old ? name : n, p]));
+    store.active = name; veh = store.profiles[name];
+    saveStore(); fillInputs();
+  });
   $("v-reset").addEventListener("click", () => {
+    if (!confirm(`Profil „${store.active}“ auf die Standardwerte zurücksetzen?`)) return;
     store.profiles[store.active] = { ...DEFAULTS }; veh = store.profiles[store.active];
     saveStore(); fillInputs(); pushLezSettings(); if (route) renderAll();
   });
+  // Womo | Gespann: Umschalter fuer den (versteckten) Haken „mit Anhaenger“
+  document.querySelectorAll(".veh-kind button").forEach((b) => b.addEventListener("click", () => {
+    const cb = $("v-trailer"), on = b.dataset.trailer === "1";
+    if (cb.checked === on) return;
+    cb.checked = on; cb.dispatchEvent(new Event("change"));
+  }));
+  // Gruppen: immer nur eine offen (name="vg" macht das in neuen Browsern selbst, hier fuer aeltere)
+  document.querySelectorAll("#vehicle-card .vg").forEach((g) => g.addEventListener("toggle", () => {
+    if (g.open) document.querySelectorAll("#vehicle-card .vg[open]").forEach((o) => { if (o !== g) o.open = false; });
+  }));
+  // Profil-Menue „⋯“: nach jeder Aktion zu, auch bei Klick daneben oder Escape
+  const menu = $("v-menu");
+  menu.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { menu.open = false; }));
+  document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  // ⓘ: Erklaerung als Blase unter dem Knopf (statt grauer Absaetze)
+  $("vehicle-card").addEventListener("click", (e) => {
+    const b = e.target.closest(".v-i");
+    if (!b) return;
+    e.preventDefault();
+    showTip(b);
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".v-i, #v-tip")) hideTip(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); menu.open = false; } });
+  // Seitenansicht: Klick auf ein Mass oeffnet die Gruppe und springt ins Feld
+  $("veh-pic").addEventListener("click", (e) => jumpField(e.target.closest("[data-f]")));
+  $("veh-pic").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jumpField(e.target.closest("[data-f]")); } });
   fillInputs();
   // Erster Besuch: Karte offen lassen und auf eigene Werte hinweisen
-  if (!store.fresh) $("v-intro").textContent = "Eure Werte werden an eurem Login gespeichert – in jedem Browser gleich. RigNavi übernimmt sie mit jeder gespeicherten Tour. Komma oder Punkt, beides geht.";
-  else { $("vehicle-card").open = true; saveStore(false, true, 0); }
+  $("v-intro-i").dataset.tip = "Eure Werte werden an eurem Login gespeichert – in jedem Browser gleich. RigNavi übernimmt sie mit jeder gespeicherten Tour. Komma oder Punkt, beides geht.";
+  if (store.fresh) { $("v-intro").hidden = false; $("vehicle-card").open = true; openGroup("dim"); saveStore(false, true, 0); }
+  openWarnGroup();
+}
+/* Gruppen der Fahrzeug-Karte (#114): zu Beginn zu, Kopfzeile mit den Werten, ⚠ bei fehlenden/unplausiblen Werten */
+const VGROUPS = {
+  dim: ["height", "width", "length", "turn"], weight: ["weight", "zgg", "axle"], drive: ["vmax", "tempo100"],
+  fuel: ["tank", "cons", "reserve", "start", "adtank", "adcons", "adstart", "price", "truck", "nomw"],
+  lez: ["euro", "fuel", "critair_vignette", "lez_registered"],
+};
+const groupOf = (k) => Object.keys(VGROUPS).find((g) => VGROUPS[g].includes(k));
+// „✓ gespeichert“ / Fehler kurz in der Kopfzeile der Gruppe, in der getippt wird
+function flashGroup(k, txt, bad = false) {
+  const el = $(`vg-${groupOf(k)}-saved`);
+  if (!el) return;
+  el.textContent = txt; el.classList.toggle("bad", bad);
+  clearTimeout(el.t);
+  if (!bad) el.t = setTimeout(() => { el.textContent = ""; }, 1800);
+}
+function showTip(b) {
+  const tip = $("v-tip"), form = b.closest(".form");
+  if (!tip.hidden && b.getAttribute("aria-expanded") === "true") { hideTip(); return; }
+  hideTip();
+  tip.textContent = b.dataset.tip; tip.hidden = false;
+  b.setAttribute("aria-expanded", "true");
+  const fr = form.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const left = Math.max(0, Math.min(br.left - fr.left - 12, fr.width - tip.offsetWidth));
+  tip.style.left = `${left}px`; tip.style.top = `${br.bottom - fr.top + 6}px`;
+}
+function hideTip() {
+  const tip = $("v-tip");
+  if (!tip || tip.hidden) return;
+  tip.hidden = true;
+  document.querySelectorAll("#vehicle-card .v-i[aria-expanded]").forEach((x) => x.removeAttribute("aria-expanded"));
+}
+function jumpField(g) {
+  if (!g) return;
+  const k = g.dataset.f;
+  openGroup(groupOf(k));
+  const el = $(`v-${k}`);
+  if (el) { el.focus(); el.select(); }
+}
+/* Steckbrief (#114 Stufe 2): Seitenansicht Womo bzw. Wohnwagen + Zugfahrzeug mit Masslinien; Werte anklickbar */
+function vehPic() {
+  const box = $("veh-pic");
+  if (!box) return;
+  const bad = (k) => {
+    const el = $(`v-${k}`), v = Number(veh[k]);
+    return el && (!Number.isFinite(v) || v < parseFloat(el.dataset.min) || v > parseFloat(el.dataset.max));
+  };
+  const lab = (k, txt, x, y, anchor = "middle") => `<g class="dim-l${bad(k) ? " bad" : ""}" data-f="${k}" tabindex="0" role="button" aria-label="${txt} ändern">`
+    + `<text x="${x}" y="${y}" text-anchor="${anchor}">${txt}</text></g>`;
+  const wheel = (x) => `<circle class="wh" cx="${x}" cy="78" r="9"/><circle class="hub" cx="${x}" cy="78" r="3"/>`;
+  const body = veh.trailer
+    // Wohnwagen links (hinten), Deichsel, Zugfahrzeug (Kastenwagen) rechts – Fahrtrichtung nach rechts
+    ? `<path class="bd" d="M40 30 Q40 24 46 24 H146 Q152 24 152 30 V70 H40 Z"/><rect class="win" x="54" y="34" width="26" height="14" rx="2"/><rect class="win" x="112" y="34" width="26" height="14" rx="2"/>`
+      + `<path class="bar" d="M152 64 H176"/>${wheel(98)}`
+      + `<path class="bd" d="M176 36 Q176 32 180 32 H250 L278 54 V76 H176 Z"/><path class="win" d="M246 38 H250 L268 52 H246 Z"/><rect class="win" x="186" y="38" width="44" height="14" rx="2"/>${wheel(198)}${wheel(258)}`
+    : `<path class="bd" d="M40 28 Q40 22 46 22 H232 Q238 22 238 28 V76 H40 Z"/><path class="bd" d="M238 36 H258 L280 56 V76 H238 Z"/>`
+      + `<rect class="win" x="58" y="34" width="34" height="16" rx="2"/><rect class="win" x="122" y="34" width="56" height="16" rx="2"/><path class="win" d="M244 40 H256 L270 54 H244 Z"/>${wheel(78)}${wheel(250)}`;
+  const top = veh.trailer ? 24 : 22;
+  box.innerHTML = `<svg viewBox="-64 2 364 124" role="img" aria-label="${veh.trailer ? "Gespann" : "Wohnmobil"}: ${show(veh.height)} m hoch, ${show(veh.length)} m lang, ${show(veh.width)} m breit">`
+    + `<line class="gr" x1="20" y1="87" x2="296" y2="87"/>${body}`
+    + `<path class="dm" d="M-6 ${top} V87 M-10 ${top} H-2 M-10 87 H-2"/>${lab("height", `${show(veh.height)} m`, -14, (top + 87) / 2 + 4, "end")}`
+    + `<path class="dm" d="M40 104 H280 M40 100 V108 M280 100 V108"/>${lab("length", `${show(veh.length)} m lang`, 160, 120)}`
+    + lab("width", `${show(veh.width)} m breit`, 160, 14)
+    + lab("weight", `${show(veh.weight)} t`, 296, 120, "end")
+    + `</svg>`;
+}
+function openGroup(id) { const g = $(`vg-${id}`); if (g) g.open = true; }
+// Wert ausserhalb der Grenzen des Feldes (oder Feld gerade rot) -> Gruppe braucht Aufmerksamkeit
+function groupWarn(id) {
+  return VGROUPS[id].some((k) => {
+    const el = $(`v-${k}`);
+    if (!el || el.type === "checkbox" || el.tagName === "SELECT") return false;
+    if (el.classList.contains("bad")) return true;
+    const v = Number(veh[k]), lo = parseFloat(el.dataset.min), hi = parseFloat(el.dataset.max);
+    return !Number.isFinite(v) || v < lo || v > hi;
+  });
+}
+function openWarnGroup() {
+  if (document.querySelector("#vehicle-card .vg[open]")) return;
+  const id = Object.keys(VGROUPS).find(groupWarn);
+  if (id) { $("vehicle-card").open = true; openGroup(id); }
+}
+const EURO_TXT = (e) => (Number(e) ? `Euro ${e}` : "Euro-Norm unbekannt");
+const FUEL_TXT = { diesel: "Diesel", petrol: "Benzin", gas: "Gas", electric: "Elektro" };
+function groupSummaries() {
+  const t = (x) => `${show(x)}`;
+  const sum = {
+    dim: [`${t(veh.height)} m hoch`, `${t(veh.width)} m breit`, `${t(veh.length)} m lang`, Number(veh.turn) > 0 ? `Wendekreis ${t(veh.turn)} m` : ""],
+    weight: veh.trailer ? [`${t(veh.weight)} t Gespann`, `Zugfahrzeug ${t(veh.zgg)} t`, `Achslast ${t(veh.axle)} t`]
+      : [`${t(veh.weight)} t`, `zul. ${t(veh.zgg)} t`, `Achslast ${t(veh.axle)} t`],
+    drive: [`${t(veh.vmax)} km/h`, veh.trailer && veh.tempo100 ? "Tempo 100" : ""],
+    fuel: [`Tank ${t(veh.tank)} l`, `${t(veh.cons)} l/100 km`, `Reserve ${t(veh.reserve)} l`, `AdBlue ${t(veh.adtank)} l`,
+      veh.truck ? "Lkw-Säule" : "", veh.nomw ? "Autobahn-Tanken meiden" : ""],
+    lez: [EURO_TXT(veh.euro), FUEL_TXT[veh.fuel] || "Diesel", veh.critair_vignette ? "Crit'Air ✓" : "", veh.lez_registered ? "BE/NL" : ""],
+  };
+  for (const [id, parts] of Object.entries(sum)) {
+    const el = $(`vg-${id}-sum`);
+    if (el) el.textContent = parts.filter(Boolean).join(" · ");
+    const g = $(`vg-${id}`);
+    if (g) g.classList.toggle("warn", groupWarn(id));
+  }
+}
+// Beschriftung (erster Textknoten des label) je nach Womo/Gespann
+function setLabel(id, txt) {
+  const n = $(id) && $(id).closest("label").firstChild;
+  if (n && n.nodeType === 3) n.nodeValue = `${txt} `;
 }
 function vehSummary() {
   $("veh-sum").textContent = `${store.active}: ${show(veh.height)} m hoch · ${show(veh.width)} m breit · ${show(veh.length)} m lang · ${show(veh.weight)} t${veh.trailer ? " · Gespann" : ""}`;
   if ($("veh-pill")) $("veh-pill").textContent = `🚐 ${show(veh.height)} m · ${show(veh.length)} m · ${show(veh.weight)} t${veh.trailer ? " · mit Anhänger" : ""}`;
   // Tempo-100-Zulassung gibt es nur fuers Gespann – ohne Anhaenger ausblenden
   if ($("v-tempo100-row")) $("v-tempo100-row").style.display = veh.trailer ? "" : "none";
+  document.querySelectorAll(".veh-kind button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.trailer === "1") === !!veh.trailer)));
+  setLabel("v-weight", veh.trailer ? "Gesamtgewicht Gespann" : "Gewicht gesamt");
+  setLabel("v-zgg", veh.trailer ? "Zugfahrzeug zul. Gesamtgewicht" : "zul. Gesamtgewicht");
+  groupSummaries();
+  vehPic();
   // lang wie ein Gespann, aber ohne Anhaenger-Haken -> nachfragen (sonst fehlen Anhaenger-Sperren, -Tempo, -Maut)
   const th = $("v-trailer-hint");
   if (th) {
@@ -939,8 +1091,7 @@ function schedule() {
       red: ev.filter((x) => x.sev === "red" && x.kind !== "lez").length, amber: ev.filter((x) => x.sev === "amber" && x.kind !== "steep" && x.kind !== "lez").length,
       lez: ev.filter((x) => x.kind === "lez" && x.lez), lezNa: ev.some((x) => x.kind === "lez" && !x.lez),
       stops: tripPlan ? tripPlan.diesel.stops.filter((st) => st.stage === s.stage.n).length : 0,
-      water: waterCur ? waterCur.stops.filter((st) => st.stage === s.stage.n).length : 0,
-      waterGap: waterCur ? waterCur.gaps.some((g) => g.stage === s.stage.n) : false };
+      water: waterCur ? waterCur.stations.filter((st) => st.stage === s.stage.n).length : 0 };
     day += Math.max(nights, 0);
     return row;
   }) };
@@ -1034,8 +1185,7 @@ function renderTrip() {
       !r.red && !r.amber ? hint("alles passt", "✓") : "",
       lezFlag(r),
       r.stops ? hint(`${r.stops} Tankstopp${r.stops > 1 ? "s" : ""}`, `⛽ ${r.stops}`) : "",
-      r.water ? hint(`${r.water}× Wasser/Entsorgung (Karte „Wasser & Entsorgung“)`, `💧 ${r.water}`) : "",
-      r.waterGap ? hint("Wasser oder Entsorgung wird knapp – Karte „Wasser & Entsorgung“", "⚠️💧") : ""].filter(Boolean).join(" ");
+      r.water ? hint(`${r.water}× Wasser/Entsorgung an der Strecke (Karte „Wasser & Entsorgung“)`, `💧 ${r.water}`) : ""].filter(Boolean).join(" ");
     const full = r.s.stage.name || "";
     return `<tr class="row${stageIdx === r.i + 1 ? " sel" : ""}" data-stage="${r.i + 1}"><td class="n">${r.i + 1}</td>
       <td class="st"><span class="nm" title="${esc(full)}">${esc(shortStage(full))}</span>${sub}</td>
@@ -1052,7 +1202,8 @@ function renderTrip() {
   // Zusammenfassung oben und Warnung bei spaeter Ankunft (Ticket #92 Stufe 1) – Werte aus Tankplan und Maut, nichts neu gerechnet
   const sum = `<p class="trip-sum" id="trip-sum">${esc(TripSum.summary(rows, tripPlan ? tripPlan.liters : 0, veh.price, tollFor(combined).total))}</p>`;
   const lateTxt = TripSum.lateText(rows), late = lateTxt ? `<p class="trip-late" id="trip-late">⚠ ${esc(lateTxt)}</p>` : "";
-  box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${sum}${split}${bar}${when}${periodBox(cfg, rows, rest)}
+  const keep = budgetFocus(box);
+  box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${sum}${budgetBox(rows, nDays)}${split}${bar}${when}${periodBox(cfg, rows, rest)}
     <table class="ttab"><thead><tr><th>#</th><th>Etappe</th><th class="n">Strecke</th><th class="n">ab / an</th><th class="n">Nächte</th><th></th></tr></thead>
     <tbody>${body}<tr class="tot"><td></td><td>${rows.length} Etappen, ${rest} Standtag${rest === 1 ? "" : "e"} · ${nDays} Tage</td><td class="n">${fmt(tot.km)} km<small>${hm(tot.h)} Fahrt</small></td><td></td><td></td><td></td></tr></tbody></table>
     ${late}<div class="legend2">an <span class="arr-g">■</span> bis 15:30 <span class="arr-a">■</span> bis 16:00 <span class="arr-r">■</span> später</div>
@@ -1062,6 +1213,9 @@ function renderTrip() {
   attachTripEnd(box, cfg.end || "", cfg.date, cfg.date && rows.length ? DatePick.addDays(cfg.date, rows[rows.length - 1].day) : "");
   const ics = box.querySelector("#t-ics");
   if (ics) ics.addEventListener("click", downloadIcs);
+  const bud = box.querySelector("#trip-budget");   // auf-/zugeklappt bleibt beim Neuzeichnen
+  if (bud) bud.addEventListener("toggle", () => { budgetOpen = bud.open; });
+  if (keep) keep();
   const tEl = box.querySelector("#t-time");
   if (tEl) DatePick.attachTime(tEl, { value: cfg.time, label: "Abfahrt jeweils", onChange: (v) => {
     const c = tripCfg();
@@ -1101,6 +1255,114 @@ function downloadIcs() {
   a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar;charset=utf-8" }));
   a.download = TripCal.fileName(trip.name); document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+/* Reisebudget (Ticket #96, budget.js): Sprit + AdBlue + Maut + Übernachtungen + eigene Posten als Spanne.
+   Planer-Route: Platzart/Preis am Nacht-Punkt und Einstellungen in der Tour (speichern/teilen), sonst im Browser. */
+let budgetOpen = false, budgetSet = null;   // budgetSet: Feld, dessen Wert gerade übernommen wurde
+const viaPlanner = () => !!(plannerNights() && window.planner.sites);
+function budgetCfg() {
+  if (viaPlanner()) return Budget.clean(window.planner.budget() || {});
+  return Budget.clean(tripCfg().budget || {});
+}
+function setBudgetCfg(b) {
+  const c = Budget.clean(b);
+  if (viaPlanner()) { window.planner.setBudget(c); return; }
+  const cfg = tripCfg(); cfg.budget = c; saveTripCfg(cfg);
+}
+function tripSites() {
+  if (viaPlanner()) return window.planner.sites();
+  const own = tripCfg().sites || {};
+  return trip.stages.slice(0, -1).map((_, i) => own[i] || {});
+}
+function setTripSite(i, v) {
+  if (viaPlanner()) { window.planner.setSite(i, v); return; }
+  const cfg = tripCfg(), cur = { ...((cfg.sites || {})[i] || {}) };
+  if ("site" in v) { if (Budget.KINDS[v.site]) cur.site = v.site; else delete cur.site; }
+  if ("price" in v) { if (Number.isFinite(v.price) && v.price >= 0 && v.price <= 500) cur.price = v.price; else delete cur.price; }
+  cfg.sites = { ...(cfg.sites || {}), [i]: cur }; saveTripCfg(cfg);
+}
+function tripBudget(rows, nDays) {
+  const bc = budgetCfg(), toll = tollFor(combined);
+  const price = veh.price > 0 ? veh.price : PRICE_BASE;
+  return { bc, toll, price, guess: !(veh.price > 0), b: Budget.build({
+    rows: rows.map((r) => ({ nights: r.nights, name: r.s.stage.name || "" })), sites: tripSites(),
+    liters: tripPlan ? tripPlan.liters : 0, price, adLiters: veh.adcons > 0 ? combined.stats.km * veh.adcons / 100 : 0,
+    toll, items: bc.items || [], persons: bc.persons || 1, rates: bc.rates || null, days: nDays }) };
+}
+function budgetBox(rows, nDays) {
+  const { bc, toll, price, guess, b } = tripBudget(rows, nDays);
+  const F = Budget.fmt, rates = { ...Budget.RATES, ...(bc.rates || {}) };
+  const note = { fuel: `${fmt(tripPlan ? tripPlan.liters : 0)} l × ${fmt(price, 2)} €${guess ? " (geschätzt – euren Literpreis im Fahrzeugprofil eintragen)" : ""}`,
+    adblue: `${fmt(veh.adcons > 0 ? combined.stats.km * veh.adcons / 100 : 0)} l × ${fmt(Budget.ADBLUE[0], 2)}–${fmt(Budget.ADBLUE[1], 2)} €`,
+    toll: toll.total || "" };
+  const line = (x) => `<tr class="bud-line"><td colspan="2">${esc(x.label)}${note[x.key] ? `<small>${esc(note[x.key])}</small>` : ""}</td><td class="n">${F(x)}</td></tr>`;
+  const kindOpt = (sel) => `<option value="">Art automatisch</option>${Object.entries(Budget.KINDS).map(([k, v]) => `<option value="${k}"${sel === k ? " selected" : ""}>${v}</option>`).join("")}`;
+  const sites = tripSites();
+  const nightRows = b.nights.filter((x) => x.nights > 0).map((x) => {
+    const st = sites[x.i] || {};
+    const dest = shortStage((x.name.split("→").pop() || x.name).trim());
+    return `<tr class="bud-night"><td>${x.i + 1}. ${esc(dest)}<small>${x.nights} ${x.nights === 1 ? "Nacht" : "Nächte"} × ${F(x.per)} · ${esc(Budget.srcText(x))}</small></td>
+      <td class="bud-set"><select data-bud-site="${x.i}" aria-label="Platzart Etappenziel ${x.i + 1}">${kindOpt(st.site || "")}</select>
+        <input type="number" inputmode="decimal" min="0" max="500" step="1" data-bud-price="${x.i}" value="${Number.isFinite(st.price) ? st.price : ""}" placeholder="€/Nacht" aria-label="eigener Preis je Nacht Etappenziel ${x.i + 1}"></td>
+      <td class="n">${F(x)}</td></tr>`;
+  }).join("");
+  const body = b.lines.filter((x) => !x.own).map((x) => line(x) + (x.key === "nights" ? nightRows : "")).join("");
+  const items = (bc.items || []).map((x, k) => `<div class="bud-item"><input type="text" maxlength="60" data-bud-item-name="${k}" value="${esc(x.name || "")}" placeholder="z. B. Fähre" aria-label="Posten ${k + 1}">
+    <input type="number" inputmode="decimal" min="0" max="100000" step="1" data-bud-item-eur="${k}" value="${x.eur ?? ""}" placeholder="€" aria-label="Betrag Posten ${k + 1}"> €
+    <button type="button" class="ghost small" data-bud-del="${k}" aria-label="Posten ${k + 1} entfernen">✕</button></div>`).join("");
+  const ownSum = b.lines.filter((x) => x.own).reduce((a, x) => a + x.min, 0);
+  const rateIn = (k) => `${Budget.KINDS[k]} <input type="number" min="0" max="500" step="1" data-bud-rate="${k}" data-k="0" value="${rates[k][0]}" aria-label="${Budget.KINDS[k]} von">–<input type="number" min="0" max="500" step="1" data-bud-rate="${k}" data-k="1" value="${rates[k][1]}" aria-label="${Budget.KINDS[k]} bis"> €`;
+  const head = Budget.headline(b) || "Reisebudget";
+  return `<details class="trip-budget" id="trip-budget"${budgetOpen ? " open" : ""}><summary><span class="bud-head" id="bud-head">💶 ${esc(head)}</span> <span class="hint">ohne Verpflegung</span></summary>
+    <table class="ttab bud-tab"><tbody>${body}${ownSum ? `<tr class="bud-line"><td colspan="2">Eigene Posten</td><td class="n">${F({ min: ownSum, max: ownSum })}</td></tr>` : ""}
+      <tr class="tot"><td colspan="2">Gesamt${b.perDay ? `<small>${F(b.perDay)} pro Tag (${nDays} Tage)${b.perPerson ? ` · ${F(b.perPerson)} pro Person` : ""}</small>` : ""}</td><td class="n" id="bud-total">${F(b.total)}</td></tr></tbody></table>
+    <div class="bud-own"><b>Eigene Posten</b> ${items}<button type="button" class="ghost small" data-bud-add>＋ Posten (Fähre, Eintritt …)</button></div>
+    <div class="bud-opts"><label>Personen <input type="number" min="1" max="20" step="1" data-bud-persons value="${bc.persons || 1}"></label>
+      <span>Standard je Nacht: ${rateIn("caravan_site")} · ${rateIn("camp_site")}</span></div>
+    <p class="hint">Spannen: Diesel ±${fmt(Budget.FUEL_CT * 100)} ct/l und bis ${fmt(Budget.FUEL_CONS * 100)} % Mehrverbrauch, AdBlue je nach Zapfsäule oder Kanister, geschätzte Streckenmaut ±${fmt(Budget.TOLL_SPREAD * 100)} %, Franken zu ${fmt(Budget.CHF_EUR, 2)} €. Preis je Nacht: euer Preis, sonst die Gebühr laut OSM, sonst der Standard der Platzart (für Womo mit 2 Personen). Nächte am Ziel, Verpflegung, Strom und Kurtaxe sind nicht dabei.</p>
+  </details>`;
+}
+/** Feld im Budget, in dem gerade getippt wird: nach dem Neuzeichnen wieder dort, mit dem noch nicht übernommenen Text */
+function budgetFocus(box) {
+  const a = document.activeElement;
+  if (!a || !box.contains(a) || !a.closest("#trip-budget")) return null;
+  const attrs = [...a.attributes].filter((x) => x.name.startsWith("data-bud-") || x.name === "data-k");
+  if (!attrs.length) return null;
+  const sel = attrs.map((x) => `[${x.name}="${CSS.escape(x.value)}"]`).join(""), val = a === budgetSet ? null : a.value;
+  return () => {
+    const el = box.querySelector(`#trip-budget ${sel}`);
+    if (!el) return;
+    if (val !== null && el.tagName === "INPUT" && el.value !== val) el.value = val;   // übernommene Werte zeigt die Rechnung
+    el.focus();
+  };
+}
+function budgetChange(t) {
+  budgetSet = t;
+  const bc = budgetCfg(), num = (v) => (v === "" ? null : Number(String(v).replace(",", ".")));
+  if (t.dataset.budSite !== undefined) setTripSite(Number(t.dataset.budSite), { site: t.value || null });
+  else if (t.dataset.budPrice !== undefined) setTripSite(Number(t.dataset.budPrice), { price: num(t.value) });
+  else if (t.dataset.budPersons !== undefined) setBudgetCfg({ ...bc, persons: num(t.value) });
+  else if (t.dataset.budRate !== undefined) {
+    const k = t.dataset.budRate, r = [...((bc.rates || {})[k] || Budget.RATES[k])];
+    r[Number(t.dataset.k)] = num(t.value);
+    setBudgetCfg({ ...bc, rates: { ...(bc.rates || {}), [k]: r } });
+  } else if (t.dataset.budItemName !== undefined || t.dataset.budItemEur !== undefined) {
+    const items = [...(bc.items || [])], k = Number(t.dataset.budItemName ?? t.dataset.budItemEur);
+    items[k] = { ...items[k], ...(t.dataset.budItemName !== undefined ? { name: t.value } : { eur: num(t.value) }) };
+    setBudgetCfg({ ...bc, items });
+  } else return;
+  setTimeout(renderAll, 0);
+}
+function budgetClick(t) {
+  const bc = budgetCfg(), items = [...(bc.items || [])];
+  if (t.dataset.budAdd !== undefined) items.push({ name: "", eur: null });
+  else if (t.dataset.budDel !== undefined) items.splice(Number(t.dataset.budDel), 1);
+  else return false;
+  setBudgetCfg({ ...bc, items: items.slice(0, 20) });
+  renderAll();
+  const f = document.querySelector(`#trip-budget [data-bud-item-name="${items.length - 1}"]`);
+  if (t.dataset.budAdd !== undefined && f) f.focus();
+  return true;
 }
 function applySpread(how) {
   const cfg = tripCfg(), { rows } = schedule(), per = TripSum.period(cfg.date, cfg.end, rows);
@@ -1172,68 +1434,40 @@ function stopExtra(s) {
 
 /* ---------------------------------------------------------------- Wasser & Entsorgung (0.59.0, #57) */
 let waterCur = null;
-/** Zeitachse der Reise (Stunden ab Abfahrt am ersten Tag) und Plan; immer fuer die ganze Reise */
+/** Stellen fuer Frischwasser und Entsorgung an der Strecke (#114: nur noch wo, keine Fuellstands-Rechnung) */
 function waterPlanFor() {
   const base = combined || route;
   if (!base) return null;
-  let rows, end;
-  if (trip) {
-    const sc = schedule();
-    rows = sc.rows.map((x, k) => {
-      const b = combined.stageBounds[k];
-      return { n: x.s.stage.n, k0: b[0], km: b[1] - b[0], tDep: x.day * 24 + x.dep, tArr: x.day * 24 + x.arr };
-    });
-  } else {
-    const [hh, mm] = (tripCfg().time || "08:30").split(":").map(Number);
-    const dep = hh + (mm || 0) / 60;
-    rows = [{ n: 1, k0: 0, km: base.stats.km, tDep: dep, tArr: dep + travelHours(base) }];
-  }
-  end = rows.length ? rows[rows.length - 1].tArr : 0;
-  const t0 = rows.length ? rows[0].tDep : 0;   // ab Abfahrt rechnen
-  rows = rows.map((x) => ({ ...x, tDep: x.tDep - t0, tArr: x.tArr - t0 }));
-  end -= t0;
-  const opps = WaterPlan.opportunities(base.pois || [], rows);
-  return { ...WaterPlan.planWater({ end, opps, v: veh }), t0, end, rows, n: opps.length };
-}
-/** Zeitpunkt (Stunden ab Abfahrt) -> „Sa 29.05. ~14:20“ bzw. „Tag 3 ~14:20“ / bei einer Strecke „~14:20“ */
-function waterWhen(t) {
-  const abs = t + (waterCur ? waterCur.t0 : 0), d = Math.floor(abs / 24);
-  const clock = `~${hhmm(abs - d * 24)}`;
-  if (!trip) return clock;
-  const cfg = tripCfg();
-  return `${dayLabel(cfg.date ? new Date(cfg.date + "T00:00") : null, d)} ${clock}`;
+  const stages = trip
+    ? trip.stages.map((s, k) => { const b = combined.stageBounds[k]; return { n: s.stage.n, k0: b[0], km: b[1] - b[0] }; })
+    : [{ n: 1, k0: 0, km: base.stats.km }];
+  return { stations: WaterPlan.stations(base.pois || [], stages), stages };
 }
 function renderWater() {
   const box = $("waterplan");
   if (!box) return;
   const w = waterCur;
   if (!w) { box.innerHTML = ""; return; }
-  const a = w.autonomy, l = (x) => `${fmt(Math.max(0, x))} l`;
-  let h = `<p class="hint">Für ${fmt(veh.persons)} ${Number(veh.persons) === 1 ? "Person" : "Personen"} reicht ein voller Frischwassertank ca. <b>${WaterPlan.daysText(a.fresh)}</b>, `
-    + `der Grauwassertank ca. <b>${WaterPlan.daysText(a.grey)}</b>, die Toilettenkassette ca. <b>${WaterPlan.daysText(a.cass)}</b>.</p>`;
-  if (!w.stops.length && !w.gaps.length) {
-    h += `<div class="ok-box">Reicht für die ${trip ? "ganze Reise" : "Strecke"} ohne Ver- und Entsorgung – am Ziel noch ca. ${l(w.finish.fresh)} Frischwasser, `
-      + `Grauwasser ${l(w.finish.grey)} von ${fmt(veh.gtank)} l, Kassette ${l(w.finish.cass)} von ${fmt(veh.ktank)} l.</div>`;
-  }
-  h += w.stops.map((s, i) => {
-    const what = [s.water ? `🚰 Frischwasser auffüllen (noch ${l(s.before.fresh)})` : "",
-      s.dump ? `🚽 entleeren (Grau ${l(s.before.grey)} von ${fmt(veh.gtank)} l · Kassette ${l(s.before.cass)} von ${fmt(veh.ktank)} l)` : ""].filter(Boolean).join(" · ");
-    const kind = s.label === "Entsorgung" ? "Ver-/Entsorgungsstation" : s.kind === "caravan_site" ? "Stellplatz" : s.kind === "camp_site" ? "Campingplatz" : s.label || "Wasserstelle";
+  const KIND = (s) => (s.label === "Entsorgung" ? "Ver-/Entsorgungsstation" : s.kind === "caravan_site" ? "Stellplatz" : s.kind === "camp_site" ? "Campingplatz" : s.label || "Wasserstelle");
+  const row = (s) => {
+    const what = [s.water ? "🚰 Frischwasser" : "", s.dump ? "🚽 Entsorgung" : ""].filter(Boolean).join(" · ");
     const where = s.atStage ? "am Etappenziel, wenn ihr dort steht" : `${fmt(s.off || 0)} m abseits`;
     const prob = s.probable ? ` <span class="badge" title="Keine Angabe in der Karte – Campingplätze haben fast immer Ver- und Entsorgung">wahrscheinlich</span>` : "";
-    return `<div class="stop" data-ll="${s.lat},${s.lon}"><span class="km">km ${fmt(s.km, 1)}</span><span><b>${i + 1}. ${esc(s.name || kind)}</b>${prob}`
-      + `<small>${trip ? `Etappe ${s.stage} · ` : ""}${esc(waterWhen(s.t))} · ${esc(kind)}, ${where}</small><small>${what}</small></span></div>`;
-  }).join("");
-  const NEED = { water: "das Frischwasser geht zur Neige", dump: "Grauwasser oder Kassette sind voll", both: "Frischwasser leer und Tanks voll" };
-  for (const g of w.gaps) {
-    h += `<div class="note-box">⚠️ ${esc(waterWhen(g.at))}: ${NEED[g.what]} – ${g.km != null ? `die nächste passende Stelle kommt erst bei km ${fmt(g.km, 0)}${g.stage && trip ? ` (Etappe ${g.stage})` : ""}` : "bis zum Ziel kommt keine passende Stelle mehr"}. `
-      + `Vorher auffüllen bzw. entleeren oder einen Platz mit Ver- und Entsorgung einplanen.</div>`;
-  }
-  if (w.stops.length) h += `<p class="hint">Am Ziel: Frischwasser ca. ${l(w.finish.fresh)}, Grauwasser ${l(w.finish.grey)}, Kassette ${l(w.finish.cass)}.</p>`;
-  h += `<p class="hint">Gerechnet mit ${fmt(veh.wcons, 1)} l Frischwasser und ${fmt(veh.kcons, 1)} l Kassette je Person und Tag, auch in den Nächten am Platz; `
-    + `${Math.round(WaterPlan.GREY_SHARE * 100)} % des Frischwassers landen im Grauwassertank, ${Math.round(WaterPlan.FRESH_RESERVE * 100)} % Frischwasser bleiben als Reserve. `
-    + `Gezählt werden Ver-/Entsorgungsstationen, Frischwasser-Zapfstellen und Stellplätze mit Angabe an der Strecke sowie Campingplätze am Etappenziel. `
-    + `Ob eine Station auch Kassetten nimmt, steht selten in der Karte. Werte im Fahrzeugprofil unter „Wasser &amp; Toilette“.</p>`;
+    const more = WaterPlan.info(s);
+    return `<div class="stop" data-ll="${s.lat},${s.lon}"><span class="km">km ${fmt(s.km, 1)}</span><span><b>${esc(s.name || KIND(s))}</b>${prob}`
+      + `<small>${what} · ${esc(KIND(s))}, ${where}</small>${more ? `<small>${esc(more)}</small>` : ""}</span></div>`;
+  };
+  let h = "";
+  if (!w.stations.length) h += `<div class="note-box">An der ${trip ? "Reise" : "Strecke"} kennt die Karte keine Stelle für Frischwasser oder Entsorgung. Vor der Abfahrt auffüllen und entleeren.</div>`;
+  else if (trip) {
+    for (const st of w.stages) {
+      const list = w.stations.filter((s) => s.stage === st.n);
+      h += `<div class="w-stage"><b>Etappe ${st.n}</b> <span class="hint">${list.length ? `${list.length} ${list.length === 1 ? "Stelle" : "Stellen"}` : "keine Stelle an der Strecke"}</span></div>`;
+      h += list.map(row).join("");
+    }
+  } else h += w.stations.map(row).join("");
+  h += `<p class="hint">Gezählt werden Ver-/Entsorgungsstationen, Frischwasser-Zapfstellen und Stellplätze mit Angabe an der Strecke sowie Campingplätze am Etappenziel. `
+    + `Ob eine Station auch Kassetten nimmt, steht selten in der Karte.</p>`;
   box.innerHTML = h;
 }
 
@@ -1808,6 +2042,8 @@ $("trip").addEventListener("keydown", (e) => {
 });
 $("trip").addEventListener("click", (e) => {
   if (e.target.closest("input")) return;
+  const bb = e.target.closest("[data-bud-add], [data-bud-del]");
+  if (bb) { budgetClick(bb); return; }
   const st = e.target.closest("[data-nights-step]");
   if (st) { stepNights(st); return; }
   const sp = e.target.closest("[data-spread]");
@@ -1816,6 +2052,7 @@ $("trip").addEventListener("click", (e) => {
   if (b) selectStage(Number(b.dataset.stage));
 });
 $("trip").addEventListener("change", (e) => {
+  if (e.target.closest("#trip-budget")) { budgetChange(e.target); return; }
   const cfg = tripCfg();
   if (e.target.id === "t-pause") {
     cfg.pause = Aufenthalt.PAUSE[e.target.value] ? e.target.value : "auto";
@@ -2066,7 +2303,7 @@ fetch("/api/me/prefs").then((r) => (r.ok ? r.json() : null)).then((d) => {
   const sp = d.profiles;
   if (sp && sp.profiles && sp.profiles[sp.active] && sp.at > (store.at || 0)) {
     store.profiles = {};
-    for (const [n, p] of Object.entries(sp.profiles)) store.profiles[n] = { ...DEFAULTS, ...p };
+    for (const [n, p] of Object.entries(sp.profiles)) store.profiles[n] = cleanProfile({ ...DEFAULTS, ...p });
     store.active = sp.active; veh = store.profiles[store.active];
     saveStore(false, false, sp.at);
     fillInputs(); pushLezSettings(); if (route) renderAll();

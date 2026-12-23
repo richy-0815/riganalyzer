@@ -308,7 +308,7 @@ function campCard(p, planner = false) {
   if (!station) more.push({ href: p4nHref(p.lat, p.lon), text: "park4night ↗" });
   if (f.image && /^https:\/\//.test(f.image)) more.push({ href: f.image, text: "Foto (aus OSM) ↗" });
   const actions = [];
-  if (!station && !planner) actions.push(`<button type="button" class="campnight dc-btn" data-night="${p.lat},${p.lon}" data-name="${esc(campName(p))}">🌙 Als Übernachtung</button>`);
+  if (!station && !planner) actions.push(`<button type="button" class="campnight dc-btn" data-night="${p.lat},${p.lon}" data-name="${esc(campName(p))}" data-kind="${esc(f.kind || "")}" data-charge="${esc(f.charge || "")}" data-fee="${f.fee === true ? "1" : f.fee === false ? "0" : ""}">🌙 Als Übernachtung</button>`);
   if (!planner) actions.push(tourChip(p));   // auch als normaler Zwischenpunkt
   const chips = [campKind(p), f.stars && ("★".repeat(Math.min(5, parseInt(f.stars, 10) || 0)) || f.stars) + " (offiziell)"].filter(Boolean);
   return DetailCard.card(p, {
@@ -442,7 +442,9 @@ map.getContainer().addEventListener("click", (e) => {
   const b = e.target.closest(".campnight");
   if (!b) return;
   const [lat, lon] = b.dataset.night.split(",").map(Number);
-  if (window.planner && window.planner.addNight({ lat, lon, name: b.dataset.name })) {
+  // Art und Gebuehr reisen mit dem Nacht-Punkt ins Reisebudget (Ticket #96)
+  const fee = b.dataset.fee === "1" ? true : b.dataset.fee === "0" ? false : undefined;
+  if (window.planner && window.planner.addNight({ lat, lon, name: b.dataset.name, kind: b.dataset.kind || null, charge: b.dataset.charge || "", fee })) {
     b.disabled = true; b.textContent = "✓ als Nacht-Punkt übernommen – „Route neu planen“, wenn alle Nächte gesetzt sind";
   } else {
     b.outerHTML = `<small>Geht nur bei Routen aus dem Routenplaner – dort den Platz als Punkt setzen und „Nacht“ anhaken.</small>`;

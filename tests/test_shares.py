@@ -213,3 +213,22 @@ def test_users_cli_del_raeumt_auf(env, monkeypatch):
     shares.invite("olaf", "otto", t["id"], now=T0)
     assert users.main(["users.py", "del", "otto"]) == 0
     assert shares.outbox("olaf", now=T0) == []
+
+
+def test_plan_reisebudget_geht_mit(env):
+    # Ticket #96: Art/Gebühr/eigener Preis am Nacht-Punkt und die Budget-Einstellungen gehen mit – sauber begrenzt
+    plan = {"pts": [{"lat": 52.5, "lon": 13.4, "name": "Berlin", "stop": False, "kind": "camp_site", "price": 9},
+                    {"lat": 51.7, "lon": 14.3, "name": "Platz", "stop": True, "kind": "caravan_site", "site": "free",
+                     "charge": "20 EUR", "fee": True, "price": 18.5},
+                    {"lat": 51.8, "lon": 14.4, "name": "Böse", "stop": True, "kind": "hotel", "site": "x",
+                     "charge": "<img src=x>", "fee": "ja", "price": 9999}],
+            "budget": {"persons": 3, "items": [{"name": "Fähre", "eur": 120}, {"name": "x" * 99, "eur": -1}, "kaputt"],
+                       "rates": {"caravan_site": [25, 10], "camp_site": [1, 999], "free": [1, 2]}, "evil": 1}}
+    out = shares._clean_plan(plan)
+    assert out["pts"][0] == {"lat": 52.5, "lon": 13.4, "name": "Berlin", "stop": False}
+    assert out["pts"][1] == {"lat": 51.7, "lon": 14.3, "name": "Platz", "stop": True, "kind": "caravan_site", "site": "free",
+                             "charge": "20 EUR", "fee": True, "price": 18.5}
+    assert out["pts"][2] == {"lat": 51.8, "lon": 14.4, "name": "Böse", "stop": True}
+    assert out["budget"] == {"persons": 3, "items": [{"name": "Fähre", "eur": 120}, {"name": "x" * 60, "eur": None}],
+                             "rates": {"caravan_site": [10, 25]}}
+    assert "budget" not in shares._clean_plan({"pts": [], "budget": {"persons": 0}})
