@@ -118,6 +118,8 @@ def _clean_plan(plan):
         out["mode"] = plan["mode"]
     if isinstance(plan.get("nights"), (str, int)) and not isinstance(plan.get("nights"), bool) and len(str(plan["nights"])) <= 4:
         out["nights"] = plan["nights"]
+    if plan.get("split") in ("limit", "even", "first_long"):   # Etappen verteilen (Ticket #92)
+        out["split"] = plan["split"]
     for k in ("skip", "avoided"):
         if k in plan:
             out[k] = _short_list(plan[k])

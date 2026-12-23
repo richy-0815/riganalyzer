@@ -1006,11 +1006,21 @@
     try { localStorage.setItem("plNights", nightSel.value); } catch { /* egal */ }
     needReplan();
   });
+  // Etappen verteilen (Ticket #92): letzter Tag kuerzer (Standard) | gleichmaessig | erster Tag laenger; individuell = 🌙 je Etappe
+  const splitSel = $("pl-split");
+  const SPLITS = ["limit", "even", "first_long"];
+  try { const v = localStorage.getItem("plSplit"); if (splitSel && SPLITS.includes(v)) splitSel.value = v; } catch { /* egal */ }
+  if (splitSel) splitSel.addEventListener("change", () => {
+    try { localStorage.setItem("plSplit", splitSel.value); } catch { /* egal */ }
+    needReplan();
+  });
+  const splitMode = () => (RIG && splitSel && SPLITS.includes(splitSel.value) ? splitSel.value : "limit");
   function nightLimit() { return RIG && nightSel ? +nightSel.value || 0 : 0; }
   function nightsBody() {
     const per = RIG ? stageLimits() : [], own = per.some((v) => v !== null);
     if (!nightLimit() && !own) return {};
-    return { nights: { ...(nightLimit() ? { hours: nightLimit(), km: nightLimit() * 100 } : {}), ...(own ? { per_stage: per } : {}) } };
+    return { nights: { ...(nightLimit() ? { hours: nightLimit(), km: nightLimit() * 100 } : {}), ...(own ? { per_stage: per } : {}),
+      ...(splitMode() !== "limit" ? { split: splitMode() } : {}) } };
   }
   function clearNights() { nightLayer.clearLayers(); nightBox.hidden = true; nightBox.innerHTML = ""; }
   const KIND = { caravan_site: ["🚐", "Stellplatz"], camp_site: ["⛺", "Camping"] };
@@ -1024,7 +1034,8 @@
     nightOpts = [];
     const many = h.items.some((it) => it.day > 1) || new Set(h.items.map((it) => it.stage)).size > 1;
     const ownLim = (it) => { const s = h.stages && h.stages[it.stage - 1]; return s && s.own && s.hours ? ` (eigene Einstellung: ${s.hours} h)` : ""; };
-    nightBox.innerHTML = `<h4>🌙 Übernachtung vorschlagen <span class="muted small">${h.hours ? `nach ${h.hours} h bzw. ${h.km} km Fahrt` : "nur Etappen mit eigener Einstellung"}</span></h4>`
+    nightBox.innerHTML = `<h4>🌙 Übernachtung vorschlagen <span class="muted small">${h.hours ? `nach ${h.hours} h bzw. ${h.km} km Fahrt` : "nur Etappen mit eigener Einstellung"}${
+      h.split === "even" ? " · gleichmäßig verteilt" : h.split === "first_long" ? " · erster Tag länger" : ""}</span></h4>`
       + h.items.map((it) => {
         const head = `${many ? `Etappe ${it.stage}${it.day > 1 ? `, ${it.day}. Nacht` : ""}: ` : ""}nach ca. ${hm(it.at_min)} · ${Math.round(it.at_km)} km${ownLim(it)}`;
         if (skipNights.has(nightKey(it))) {
@@ -1180,7 +1191,7 @@
   }
   function tourState() {
     return { v: 1, pts: pts.map((p) => ({ ...p })), mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std", nights: nightSel ? nightSel.value : null,
-      skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause };
+      ...(splitSel ? { split: splitSel.value } : {}), skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause };
   }
   function applyState(st) {
     tourLoading = true;
@@ -1189,6 +1200,7 @@
     $("pl-mode").value = st.mode === "noway" ? "noway" : "fast";
     if (preferSel) preferSel.value = PlanText.PREFERS.includes(st.prefer) ? st.prefer : "std";
     if (nightSel && st.nights != null && [...nightSel.options].some((o) => o.value === String(st.nights))) nightSel.value = String(st.nights);
+    if (splitSel) splitSel.value = SPLITS.includes(st.split) ? st.split : "limit";
     avoided.clear(); (st.avoided || []).forEach((z) => avoided.add(z));
     avoidToll = st.toll === true; avoidFerry = st.ferry === true;
     if (syncHook) syncHook();

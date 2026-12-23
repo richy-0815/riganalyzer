@@ -837,8 +837,9 @@ def stay_min(v):
 
 
 def night_hints(stages, vehicle, nights):
-    """Tageslimit {"hours", "km", "per_stage"} -> Nachtplatz-Vorschlaege (nights.suggest) oder None (aus / Fehler).
-    per_stage: je Etappe eigene Stunden (km = h × 100), 0 = aus, None = globaler Wert."""
+    """Tageslimit {"hours", "km", "per_stage", "split"} -> Nachtplatz-Vorschlaege (nights.suggest) oder None (aus / Fehler).
+    per_stage: je Etappe eigene Stunden (km = h × 100), 0 = aus, None = globaler Wert.
+    split (Ticket #92): Etappen verteilen – "limit" (Standard), "even", "first_long"."""
     if not isinstance(nights, dict):
         return None
     hours, km = _num(nights.get("hours"), 2, 12, None), _num(nights.get("km"), 100, 1200, None)
@@ -857,12 +858,13 @@ def night_hints(stages, vehicle, nights):
     if not any(h is not None or k is not None for h, k, _ in eff):
         return None
     limits = [((h or 99) * 60, k or 9999) if h is not None or k is not None else None for h, k, _ in eff]
+    split = nights.get("split") if nights.get("split") in ("limit", "even", "first_long") else "limit"
     try:
         import nights as nt
         import osmdb
-        return {"hours": hours, "km": km,
+        return {"hours": hours, "km": km, "split": split,
                 "stages": [{"hours": _round(h), "km": _round(k), "own": own} for h, k, own in eff],
-                "items": nt.suggest(stages, vehicle, None, None, osmdb.get(), limits=limits, reach=_reach(vehicle))}
+                "items": nt.suggest(stages, vehicle, None, None, osmdb.get(), limits=limits, reach=_reach(vehicle), split=split)}
     except Exception as e:   # noqa: BLE001 – Vorschlaege sind Beiwerk: die Route kommt trotzdem
         log.warning("Nachtplatz-Vorschlaege fehlgeschlagen: %s", e)
         return None

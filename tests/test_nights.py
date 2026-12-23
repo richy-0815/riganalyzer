@@ -39,6 +39,25 @@ def test_km_limit_wins_on_fast_roads():
     assert len(w) == 2   # 500 + 500 + 200
 
 
+def test_split_modes_distribute_days():
+    """Ticket #92 Etappen verteilen: 13 h Fahrt, Limit 5 h -> 3 Tage; am Limit 5/5/3, gleichmaessig ~4:20 je Tag,
+    erster Tag laenger 5 h, danach je 4 h."""
+    leg, lim = [straight(1000, 780)], (300, 1000)
+    at = lambda split: [x["at_min"] for x in nights.windows(leg, *lim, split)[0]]   # noqa: E731
+    assert at("limit") == [pytest.approx(300, abs=2), pytest.approx(600, abs=2)]
+    assert at("even") == [pytest.approx(260, abs=2), pytest.approx(520, abs=2)]
+    assert at("first_long") == [pytest.approx(300, abs=2), pytest.approx(540, abs=2)]
+    assert at("quatsch") == at("limit")
+
+
+def test_split_modes_keep_short_and_two_day_stages():
+    assert nights.windows([straight(300, 200)], 300, 500, "even")[0] == []
+    # 2 Tage: erster Tag laenger = am Limit schneiden; gleichmaessig = Haelfte
+    leg = [straight(800, 480)]
+    assert [x["at_min"] for x in nights.windows(leg, 300, 1000, "first_long")[0]] == [pytest.approx(300, abs=2)]
+    assert [x["at_min"] for x in nights.windows(leg, 300, 1000, "even")[0]] == [pytest.approx(240, abs=2)]
+
+
 def test_multi_leg_profile_is_continuous():
     a, b = straight(400, 240), straight(400, 240, lat0=48.0 + 400 / 111.0)
     lat, lon, km, mins = nights._profile([a, b])
@@ -201,11 +220,26 @@ def test_plan_night_limit_2_to_12_hours(monkeypatch):
     assert h["stages"] == [{"hours": 12, "km": 1200, "own": True}, {"hours": 2, "km": 200, "own": True}]
 
 
+def test_plan_night_split_mode(monkeypatch):
+    pts = _plan_two_stages(monkeypatch)   # je Etappe 6 h
+    h = planner.plan(pts, "rig", "fast", VEH, nights={"hours": 4, "km": 400, "split": "even"})["night_hints"]
+    assert h["split"] == "even"
+    assert [it["at_min"] for it in h["items"] if it["stage"] == 1] == [pytest.approx(180, abs=3)]
+    h = planner.plan(pts, "rig", "fast", VEH, nights={"hours": 4, "km": 400, "split": "x"})["night_hints"]
+    assert h["split"] == "limit" and [it["at_min"] for it in h["items"] if it["stage"] == 1] == [pytest.approx(240, abs=3)]
+
+
 def test_shares_keep_night_hours():
     import shares
     out = shares._clean_plan({"pts": [{"lat": 48, "lon": 11, "night_hours": 2}, {"lat": 48.1, "lon": 11.1, "night_hours": 0},
                                       {"lat": 48.2, "lon": 11.2, "night_hours": "x"}, {"lat": 48.3, "lon": 11.3, "night_hours": 99}]})
     assert [p.get("night_hours") for p in out["pts"]] == [2, 0, None, None]
+
+
+def test_shares_keep_split_mode():
+    import shares
+    assert shares._clean_plan({"pts": [], "split": "even"})["split"] == "even"
+    assert "split" not in shares._clean_plan({"pts": [], "split": "<b>x</b>"})
 
 
 def test_suggest_drops_places_you_cannot_leave():

@@ -53,6 +53,22 @@ Am Start und an jedem Nacht-Punkt steht zusätzlich 🌙. Dort wählt ihr ein ei
 
 Beispiel: Ihr fahrt abends los und wollt nur 2 Stunden fahren, danach je 6. Oben 6 Stunden wählen, am Start 🌙 2 h. Dann **🔄 Route neu planen**. Die Einstellung wird mit der Tour gespeichert und geteilt.
 
+## Kann ich die Fahrzeit gleichmäßig auf die Tage verteilen?
+
+Ja. Unter **Etappen verteilen** im Planer wählt ihr, wie eine lange Etappe auf mehrere Tage aufgeteilt wird:
+
+- **letzter Tag kürzer:** jeden Tag bis zum Tageslimit, der Rest am letzten Tag.
+- **gleichmäßig:** gleich viele Tage, aber jeden Tag etwa gleich lang.
+- **erster Tag länger:** am ersten Tag das volle Limit, danach gleichmäßig.
+
+Die Übernachtungsvorschläge rücken entsprechend. Ein eigenes Limit für eine einzelne Etappe stellt ihr mit 🌙 ein.
+
+## Wir haben zwei Wochen Urlaub. Wie viele Tage bleiben zum Stehen?
+
+Setzt im Fahrplan **Start** und **Ende**. Das Ende ist der Tag, an dem ihr zurück seid oder spätestens am Ziel sein wollt. Der Fahrplan zeigt dann, wie viele Tage für Standtage frei sind.
+
+Mit einem Knopf verteilt ihr sie: gleichmäßig auf die Etappenziele oder alle an einen Ort. Reicht die Zeit nicht, steht dort, wie viele Tage fehlen. „Standtage kürzen“ nimmt sie bei den längsten Aufenthalten weg. Die Nächte stehen danach auch am Nacht-Punkt im Planer.
+
 ## Was steht oben im Fahrplan?
 
 Eine Zeile für die ganze Reise: Fahrtage, Standtage, Kilometer und – wenn ihr im Fahrzeugprofil einen Literpreis eingetragen habt – Diesel und Maut. Die Werte kommen aus dem Tankplan und der Maut-Karte, sie stimmen also mit der Kachel oben überein.

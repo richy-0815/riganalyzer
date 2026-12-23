@@ -345,6 +345,9 @@ td.best { font-weight: 700; color: var(--accent); }
 .ttab small { color: var(--muted); display: block; }
 .trip-sum { margin: 0 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .trip-late { margin: 6px 0 0; font-size: .82rem; color: var(--warn); }
+.trip-span { margin: 6px 0 8px; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.trip-span.short > span:first-child { color: var(--err); }
+.trip-span-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ttab .tot td { font-weight: 600; }
 .trip .legend2 { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 6px; }
 

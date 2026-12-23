@@ -60,15 +60,15 @@ def _profile(legs):
     return np.asarray(lat), np.asarray(lon), np.asarray(km), np.asarray(mins)
 
 
-def windows(legs, limit_min, limit_km):
-    """Tagesgrenzen einer Etappe -> [{day, i_from, i_to, i_cut, at_min, at_km}] (Indizes in das Profil) + Profil."""
-    lat, lon, km, mins = _profile(legs)
-    out = []
-    if len(km) < 2:
-        return out, (lat, lon, km, mins)
-    i0 = 0
+SPLITS = ("limit", "even", "first_long")   # Etappen verteilen (Ticket #92): letzter Tag kuerzer | gleichmaessig | erster Tag laenger
+
+
+def _cuts(km, mins, limit_min, limit_km, scale):
+    """Tagesgrenzen; scale(day) -> Anteil des Tageslimits fuer diesen Tag (1.0 = volles Limit)."""
+    out, i0 = [], 0
     for day in range(1, MAX_NIGHTS + 1):
-        prog = np.maximum((mins - mins[i0]) / limit_min, (km - km[i0]) / limit_km)
+        f = scale(day)
+        prog = np.maximum((mins - mins[i0]) / (limit_min * f), (km - km[i0]) / (limit_km * f))
         if prog[-1] <= REST_OK:
             break
         sel = np.nonzero((prog >= WIN_FROM) & (prog <= WIN_TO))[0]
@@ -79,6 +79,26 @@ def windows(legs, limit_min, limit_km):
         out.append({"day": day, "i_from": int(sel[0]), "i_to": int(sel[-1]), "i_cut": cut,
                     "at_min": round(float(mins[cut])), "at_km": round(float(km[cut]), 1)})
         i0 = cut
+    return out
+
+
+def windows(legs, limit_min, limit_km, split="limit"):
+    """Tagesgrenzen einer Etappe -> [{day, i_from, i_to, i_cut, at_min, at_km}] (Indizes in das Profil) + Profil.
+    split (Ticket #92): "limit" schneidet am Tageslimit (letzter Tag kuerzer), "even" verteilt dieselbe Zahl Tage
+    gleichmaessig, "first_long" faehrt am ersten Tag das volle Limit und teilt den Rest gleichmaessig."""
+    lat, lon, km, mins = _profile(legs)
+    if len(km) < 2:
+        return [], (lat, lon, km, mins)
+    out = _cuts(km, mins, limit_min, limit_km, lambda _d: 1.0)
+    days = len(out) + 1
+    if split in ("even", "first_long") and days > 1:
+        total = max(float(mins[-1] - mins[0]) / limit_min, float(km[-1] - km[0]) / limit_km)   # Etappe in Tageslimits
+        if split == "even":
+            f = min(total / days, 1.0)
+            out = _cuts(km, mins, limit_min, limit_km, lambda _d: f)
+        elif days > 2:                    # bei 2 Tagen ist „erster Tag laenger“ dasselbe wie am Limit schneiden
+            rest = min((total - 1.0) / (days - 1), 1.0)
+            out = _cuts(km, mins, limit_min, limit_km, lambda d: 1.0 if d == 1 else rest)
     return out, (lat, lon, km, mins)
 
 
@@ -171,11 +191,12 @@ def _usable(tg):
     return tg.get("tourism") in ("caravan_site", "camp_site")
 
 
-def suggest(stages, vehicle, limit_min, limit_km, db, limits=None, reach=None):
+def suggest(stages, vehicle, limit_min, limit_km, db, limits=None, reach=None, split="limit"):
     """stages: [[leg, …], …] mit leg = {shape, km, sec}. -> [{stage, day, at_min, at_km, lat, lon, data, options}].
     limits: je Etappe (min, km) oder None (keine Vorschlaege); ohne gilt limit_min/limit_km fuer alle.
     reach(origin, [(lat, lon)]) -> [True|False|None]: kommt das Fahrzeug von der Strecke hin UND wieder weg?
-    False faellt weg (item["dropped"] zaehlt sie), None (unbekannt) bleibt; Fehler in reach aendern nichts."""
+    False faellt weg (item["dropped"] zaehlt sie), None (unbekannt) bleibt; Fehler in reach aendern nichts.
+    split: Etappen verteilen (SPLITS, s. windows)."""
     import poi
     vehicle = vehicle or {}
     out = []
@@ -183,7 +204,7 @@ def suggest(stages, vehicle, limit_min, limit_km, db, limits=None, reach=None):
         lim = limits[s_no - 1] if limits is not None and s_no <= len(limits) else (limit_min, limit_km)
         if lim is None:
             continue
-        wins, (lat, lon, km, mins) = windows(legs, *lim)
+        wins, (lat, lon, km, mins) = windows(legs, *lim, split if split in SPLITS else "limit")
         for w in wins:
             a, b = w["i_from"], w["i_to"] + 1
             wl, wo = lat[a:b], lon[a:b]

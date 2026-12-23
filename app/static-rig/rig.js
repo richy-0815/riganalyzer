@@ -1021,7 +1021,7 @@ function renderTrip() {
   const rest = rows.slice(0, -1).reduce((a, r) => a + Math.max(r.nights - 1, 0), 0);
   const nDays = rows.length ? rows[rows.length - 1].day + 1 : 0;
   const bar = `<div class="stagebar"><button data-stage="0" aria-pressed="${stageIdx === 0}">Gesamt</button>${rows.map((r) => `<button data-stage="${r.i + 1}" aria-pressed="${stageIdx === r.i + 1}">${r.i + 1}</button>`).join("")}</div>`;
-  const when = `<div class="when"><span class="pair"><span class="lbl">Start</span> <span id="t-date"></span></span><span class="pair"><span class="lbl">Abfahrt jeweils</span> <span id="t-time"></span></span><label>Fahrpausen <select id="t-pause">${
+  const when = `<div class="when"><span class="pair"><span class="lbl">Start</span> <span id="t-date"></span></span><span class="pair"><span class="lbl">Ende</span> <span id="t-end"></span></span><span class="pair"><span class="lbl">Abfahrt jeweils</span> <span id="t-time"></span></span><label>Fahrpausen <select id="t-pause">${
     Object.entries(Aufenthalt.PAUSE).map(([k, v]) => `<option value="${k}"${(cfg.pause || "auto") === k ? " selected" : ""}>${v}</option>`).join("")}</select></label><span class="hint">${cfg.date ? "" : "ohne Datum: Tag 1, Tag 2 …"}</span></div>`;
   const body = rows.map((r) => {
     const cls = r.arr <= 15.5 ? "arr-g" : r.arr <= 16 ? "arr-a" : "arr-r";
@@ -1052,13 +1052,14 @@ function renderTrip() {
   // Zusammenfassung oben und Warnung bei spaeter Ankunft (Ticket #92 Stufe 1) – Werte aus Tankplan und Maut, nichts neu gerechnet
   const sum = `<p class="trip-sum" id="trip-sum">${esc(TripSum.summary(rows, tripPlan ? tripPlan.liters : 0, veh.price, tollFor(combined).total))}</p>`;
   const lateTxt = TripSum.lateText(rows), late = lateTxt ? `<p class="trip-late" id="trip-late">⚠ ${esc(lateTxt)}</p>` : "";
-  box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${sum}${split}${bar}${when}
+  box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${sum}${split}${bar}${when}${periodBox(cfg, rows, rest)}
     <table class="ttab"><thead><tr><th>#</th><th>Etappe</th><th class="n">Strecke</th><th class="n">ab / an</th><th class="n">Nächte</th><th></th></tr></thead>
     <tbody>${body}<tr class="tot"><td></td><td>${rows.length} Etappen, ${rest} Standtag${rest === 1 ? "" : "e"} · ${nDays} Tage</td><td class="n">${fmt(tot.km)} km<small>${hm(tot.h)} Fahrt</small></td><td></td><td></td><td></td></tr></tbody></table>
     ${late}<div class="legend2">an <span class="arr-g">■</span> bis 15:30 <span class="arr-a">■</span> bis 16:00 <span class="arr-r">■</span> später</div>
     <div class="wx-note" id="wx-note"></div>
     <p class="hint">Fahrzeit mit max. ${veh.vmax} km/h und dem Tempo der Strecke, dazu ${{ auto: "45–105 Minuten Pause je nach Länge", "2h20": "20 Minuten Pause nach je 2 Stunden Fahrt", none: "keine Pausen" }[cfg.pause] || "45–105 Minuten Pause je nach Länge"}${rows.some((r) => r.stay) ? " und die Aufenthalte (⏱) aus dem Planer" : ""}. Baustellen, Maut und Tankstopps mit Anhänger kosten oft noch mehr – die Ankunftszeiten sind der gute Fall.</p>`;
   attachTripDate(box, cfg.date);
+  attachTripEnd(box, cfg.end || "");
   const tEl = box.querySelector("#t-time");
   if (tEl) DatePick.attachTime(tEl, { value: cfg.time, label: "Abfahrt jeweils", onChange: (v) => {
     const c = tripCfg();
@@ -1067,6 +1068,46 @@ function renderTrip() {
     const b = $("t-time"); if (b) b.focus();
   } });
   scheduleWeather(rows, start);
+}
+/* Reisezeitraum (Ticket #92 Stufe 2): „Ende“ neben „Start“ -> freie bzw. fehlende Tage, Knoepfe zum Verteilen */
+function periodBox(cfg, rows, rest) {
+  if (!cfg.end) return "";
+  if (!cfg.date) return `<p class="hint trip-span" id="trip-span">Für den Reisezeitraum braucht ihr auch ein Startdatum.</p>`;
+  const per = TripSum.period(cfg.date, cfg.end, rows);
+  if (!per) return `<p class="hint trip-span" id="trip-span">Das Ende liegt vor dem Start.</p>`;
+  let acts = "";
+  if (per.free > 0 && rows.length > 1) {
+    const stops = rows.slice(0, -1), most = stops.reduce((b, r) => (r.nights > stops[b].nights ? r.i : b), 0);
+    acts = `<span class="trip-span-acts"><button type="button" class="ghost small" data-spread="even">gleichmäßig auf die Etappenziele</button>
+      <span>oder alle nach</span> <select id="t-spread-to" aria-label="Etappenziel für alle freien Tage">${stops.map((r) =>
+        `<option value="${r.i}"${r.i === most ? " selected" : ""}>${r.i + 1}. ${esc(shortStage(r.s.stage.name || ""))}</option>`).join("")}</select>
+      <button type="button" class="ghost small" data-spread="one">übernehmen</button></span>`;
+  } else if (per.free > 0) {
+    acts = `<span class="hint">Mit einem Nacht-Punkt im Planer könnt ihr die freien Tage auf Etappenziele verteilen.</span>`;
+  } else if (per.free < 0 && rest > 0) {
+    acts = `<span class="trip-span-acts"><button type="button" class="ghost small" data-spread="cut">Standtage kürzen</button></span>`;
+  }
+  return `<div class="trip-span${per.free < 0 ? " short" : ""}" id="trip-span"><span>${esc(TripSum.periodText(per))}</span> ${acts}</div>`;
+}
+function applySpread(how) {
+  const cfg = tripCfg(), { rows } = schedule(), per = TripSum.period(cfg.date, cfg.end, rows);
+  if (!per) return;
+  const sel = $("t-spread-to"), n = TripSum.spread(rows, per.free, how, sel ? Number(sel.value) : 0);
+  const pn = plannerNights();
+  n.forEach((v, i) => {   // wie „− / +“: Planer-Route -> am Nacht-Punkt, sonst im Browser
+    if (v !== rows[i].nights && !(pn && window.planner.setNights(i, v))) cfg.nights[i] = v;
+  });
+  saveTripCfg(cfg); renderAll();
+}
+function attachTripEnd(box, value) {
+  const el = box.querySelector("#t-end");
+  if (!el) return;
+  DatePick.attach(el, { value, label: "Ende der Reise (zurück bzw. spätestens am Ziel)", placeholder: "optional", onChange: (v) => {
+    const cfg = tripCfg();
+    cfg.end = v;
+    saveTripCfg(cfg); renderAll();
+    const b = $("t-end"); if (b) b.focus();
+  } });
 }
 /** Datumsknopf (datepick.js) in den Fahrplan-Kasten; Aenderung speichert und rechnet neu */
 function attachTripDate(box, value) {
@@ -1755,6 +1796,8 @@ $("trip").addEventListener("click", (e) => {
   if (e.target.closest("input")) return;
   const st = e.target.closest("[data-nights-step]");
   if (st) { stepNights(st); return; }
+  const sp = e.target.closest("[data-spread]");
+  if (sp) { applySpread(sp.dataset.spread); return; }
   const b = e.target.closest("[data-stage]");
   if (b) selectStage(Number(b.dataset.stage));
 });

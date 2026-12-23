@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.72.0",
+  "date": "2026-12-22",
+  "app": "rig",
+  "title": "Reisezeitraum und Etappen verteilen",
+  "public": true,
+  "public_text": "Neu im Fahrplan: Ende der Reise wählen – ihr seht, wie viele Tage zum Stehen bleiben, und verteilt sie mit einem Knopf. Lange Etappen lassen sich gleichmäßig auf die Tage aufteilen.",
+  "items": [
+   [
+    "neu",
+    "Fahrplan: neben „Start“ ein „Ende“. Der Fahrplan zeigt freie oder fehlende Tage und verteilt sie gleichmäßig auf die Etappenziele oder alle an einen Ort; „Standtage kürzen“, wenn die Zeit nicht reicht.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Planer: „Etappen verteilen“ – letzter Tag kürzer, gleichmäßig oder erster Tag länger. Die Übernachtungsvorschläge rücken mit.",
+    "rig"
+   ],
+   [
+    "intern",
+    "nights.windows(split) mit limit/even/first_long; /api/plan nights.split; Teilen behält split.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.71.0",
   "date": "2026-12-22",
   "app": "rig",
