@@ -747,6 +747,12 @@ const speedLine = (cc) => SpeedText.speedLine(SPEED, cc, veh);
 /* Sondermaut (Tunnel/Bruecken): Tarife aus /api/sondermaut, Treffer liefert der Server je Route (rig.special) */
 let SONDER = null;
 fetch("/api/sondermaut").then((r) => (r.ok ? r.json() : null)).then((j) => { SONDER = j; if (route) renderAll(); }).catch(() => {});
+/* Laender-Regelcheck (#93): Pflichtausruestung, Licht, Promille, Winter … je Land aus /api/countryrules,
+   gefiltert nach Fahrzeug (ueber 3,5 t, Anhaenger, Haustier aus dem Profil) und Tag der Durchfahrt (laenderregeln.js) */
+let CRULES = null;
+fetch("/api/countryrules").then((r) => (r.ok ? r.json() : null)).then((j) => { CRULES = j; if (route) renderAll(); }).catch(() => {});
+const crCtx = (date) => ({ heavy: veh.zgg > 3.5, trailer: !!veh.trailer, pet: !!veh.pet, date: date || null });
+const crOpen = new Set();   // aufgeklappte Faktenblaetter bleiben beim Neuzeichnen offen
 /* Maut der angezeigten Route: Laender + Sonderstrecken; Datum je Etappe aus dem Fahrplan (Millau: Sommer-/Nebensaison) */
 function tollFor(r) {
   const rig = (r && r.rig) || {}, cs = rig.countries || [];
@@ -766,6 +772,30 @@ const RULES = {
   CZ: (w) => ({ toll: w > 3.5 ? "Über 3,5 t: elektronische Maut (Bordgerät)." : "Bis 3,5 t: e-Vignette.", speed: "" }),
   HU: (w) => ({ toll: w > 3.5 ? "Über 3,5 t: streckenbezogene Maut HU-GO." : "Bis 3,5 t: e-Matrica.", speed: "" }),
 };
+
+/* Faktenblatt je Land in der Laender-Karte (#93): Regeln zum Fahrzeug und zum Tag, an dem ihr ins Land kommt */
+function crBlock(c, r) {
+  if (!CRULES) return "";
+  const when = stageWhen(c.stage ?? (r.stage && r.stage.n));
+  const sh = LaenderRegeln.sheet(CRULES, c.cc, crCtx(when));
+  if (!sh) return `<small class="cr-none">Für ${esc(c.name)} haben wir noch keine Länderregeln – vor der Reise selbst prüfen.</small>`;
+  const body = sh.groups.map((g) => `<div class="cr-g"><b>${esc(g.label)}</b><ul>${g.items.map((i) => `<li${i.src ? ` title="Quelle: ${esc(i.src.name)}"` : ""}>${esc(i.t)}`
+    + `${i.period ? ` <small>(gilt ${esc(i.period)})</small>` : ""}</li>`).join("")}</ul></div>`).join("");
+  const src = sh.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(" · ");
+  return `<details class="cr" data-cc="${esc(c.cc)}"${crOpen.has(c.cc) ? " open" : ""}><summary>📋 Regeln in ${esc(sh.name)} (${sh.count})</summary>${body}`
+    + `<p class="hint">${when ? `Passend zu eurem Fahrzeug und zum ${deDate(when)}` : "Passend zu eurem Fahrzeug – mit Reisedatum blenden wir Winterregeln außerhalb der Saison aus"}`
+    + `${sh.petHidden ? " · Regeln für Hund und Katze mit „🐾 Haustier dabei“" : ""}. Stand ${esc(sh.as_of.split("-").reverse().join("/"))}, ohne Gewähr – Regeln ändern sich. Quellen: ${src}</p></details>`;
+}
+document.addEventListener("toggle", (e) => {
+  const d = e.target;
+  if (d && d.classList && d.classList.contains("cr")) { if (d.open) crOpen.add(d.dataset.cc); else crOpen.delete(d.dataset.cc); }
+}, true);
+document.addEventListener("change", (e) => {
+  if (e.target.id !== "cr-pet") return;
+  veh.pet = e.target.checked;   // gehoert zum Fahrzeugprofil (auch fuer andere Browser/RigNavi gespeichert)
+  saveStore(false);
+  renderAll();
+});
 
 /* ---------------------------------------------------------------- Karte */
 // Startansicht und Grenzen: Europa (Kontinent ohne Island/Kaukasus) – weiter raus zoomen oder
@@ -1003,7 +1033,7 @@ function combine(t) {
     c.rig.ascent += r.ascent || 0; c.rig.descent += r.descent || 0;
     c.rig.elevation = c.rig.elevation && !!r.elevation;
     for (const k of r.countries || []) {
-      if (!cc[k.cc]) cc[k.cc] = { ...k, km: 0, motorway_km: 0, toll_km: 0, days: 0 };
+      if (!cc[k.cc]) cc[k.cc] = { ...k, km: 0, motorway_km: 0, toll_km: 0, days: 0, stage: n };   // stage: erste Etappe im Land (#93)
       const e = cc[k.cc];
       e.km += k.km; e.motorway_km += k.motorway_km; e.days += 1;   // jede Etappe im Land = ein Reisetag
       e.toll_km = e.toll_km == null || k.toll_km == null ? null : e.toll_km + k.toll_km;   // alte Etappe ohne Maut-km
@@ -1156,6 +1186,24 @@ function shopRow(r) {
   return t ? `<tr class="shopline"><td></td><td colspan="5"><small>${esc(t)}</small></td></tr>` : "";
 }
 
+// Etappen-Hinweis beim Grenzuebertritt (#93): „🛂 Ab hier Frankreich: Warnweste + Warndreieck · 0,5 ‰ …“
+function borderRows(r, cross) {
+  return cross.filter((x) => x.stage === r.i).map((x) => {
+    const name = (CRULES.countries[x.cc] || {}).name || CC_DE[x.cc] || x.cc;
+    const h = LaenderRegeln.entryHint(CRULES, x.cc, crCtx(stageWhen(r.s.stage.n)));
+    return `<tr class="shopline borderline"><td></td><td colspan="5"><small>🛂 Ab hier ${esc(name)}${h ? `: ${esc(h)}` : " – Regeln vor der Reise selbst prüfen"}`
+      + `${CRULES.countries[x.cc] ? ` <button type="button" class="linkbtn" data-cr-goto="${esc(x.cc)}">alle Regeln</button>` : ""}</small></td></tr>`;
+  }).join("");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-cr-goto]");
+  if (!b) return;
+  const cc = b.dataset.crGoto;
+  crOpen.add(cc);
+  const d = document.querySelector(`#rules details.cr[data-cc="${cc}"]`);
+  if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+
 function renderTrip() {
   const box = $("trip");
   if (!trip && !route) { box.hidden = true; return; }
@@ -1168,6 +1216,7 @@ function renderTrip() {
     return;
   }
   const { cfg, start, rows } = schedule();
+  const cross = CRULES ? LaenderRegeln.crossings(trip.stages.map((s) => (s.rig && s.rig.countries) || [])) : [];
   const tot = rows.reduce((a, r) => ({ km: a.km + r.km, h: a.h + r.drive }), { km: 0, h: 0 });
   const rest = rows.slice(0, -1).reduce((a, r) => a + Math.max(r.nights - 1, 0), 0);
   const nDays = rows.length ? rows[rows.length - 1].day + 1 : 0;
@@ -1194,7 +1243,7 @@ function renderTrip() {
       <td class="n"><span class="nights" role="group" aria-label="Nächte am Ziel">${r.i === rows.length - 1 ? "<b>Ziel</b>"
         : `<button type="button" data-nights-step="${r.i}" data-d="-1" aria-label="eine Nacht weniger">−</button><b>${r.nights}</b><button type="button" data-nights-step="${r.i}" data-d="1" aria-label="eine Nacht mehr">+</button>`}</span></td>
       <td class="hints">${flags}</td></tr>
-      ${shopRow(r)}
+      ${shopRow(r)}${borderRows(r, cross)}
       <tr class="wx" id="wx-${r.i}"><td></td><td colspan="5"></td></tr>`;
   }).join("");
   // eine lange Einzelstrecke wurde fuer die Pruefung in Etappen geteilt
@@ -1617,7 +1666,8 @@ function renderAll() {
   // Anhaenger/Tempo 100 nur noch an EINER Stelle (Fahrzeugprofil) – hier nur anzeigen + Sprung dorthin
   $("rules").innerHTML = `<div class="toll-veh"><span class="hint">Gerechnet für <b>${esc(store.active)}</b>${veh.zgg > 3.5 ? " (über 3,5 t)" : ""}`
     + ` · ${veh.trailer ? "mit Anhänger" : "ohne Anhänger"}${veh.trailer && veh.tempo100 ? " · Tempo-100-Zulassung" : ""}</span>`
-    + `<button type="button" class="linkbtn" data-veh-edit="v-trailer">ändern</button></div>`
+    + `<button type="button" class="linkbtn" data-veh-edit="v-trailer">ändern</button>`
+    + `<label class="cr-pet"><input type="checkbox" id="cr-pet"${veh.pet ? " checked" : ""}> 🐾 Haustier dabei</label></div>`
     + (tolls.total ? `<div class="toll-sum">Maut &amp; Vignetten: <b>${esc(tolls.total)}</b>${tolls.approx
     ? '<span class="hint"> · Streckenmaut geschätzt aus den mautpflichtigen km</span>' : ""}</div>` : "")
     + (cs.length ? cs.map((c, i) => {
@@ -1628,7 +1678,7 @@ function renderAll() {
       : c.motorway_km ? esc(rr.toll) : "Keine Autobahn/Schnellstraße auf dieser Route – Vignette bzw. Autobahnmaut entfällt in der Regel.";
     const sp = tolls.special.filter((x) => x.cc === c.cc).map((x) => `<div class="toll-special">${/Viaduc|Brücke|Autobahn/.test(x.name) ? "🌉" : "🚇"} <b>${esc(x.name)}</b> (km ${fmt(x.km)}): `
       + `<span class="toll-amt${x.exact ? " exact" : ""}">${esc(x.text)}</span> <small>${esc(x.detail)}${x.quelle ? ` · <a href="${esc(x.quelle)}" target="_blank" rel="noopener">Tarif</a>` : ""}</small></div>`).join("");
-    return `<div class="rule"><b>${esc(c.name)} · ${fmt(c.km)} km${c.motorway_km ? `, davon ${fmt(c.motorway_km)} km Autobahn/Schnellstraße` : ""}${c.toll_km ? `, ${fmt(c.toll_km)} km mautpflichtig` : ""}</b>${toll}${sp}${speedLine(c.cc) || rr.speed ? `<br><small>${esc(speedLine(c.cc) || rr.speed)}</small>` : ""}</div>`;
+    return `<div class="rule"><b>${esc(c.name)} · ${fmt(c.km)} km${c.motorway_km ? `, davon ${fmt(c.motorway_km)} km Autobahn/Schnellstraße` : ""}${c.toll_km ? `, ${fmt(c.toll_km)} km mautpflichtig` : ""}</b>${toll}${sp}${speedLine(c.cc) || rr.speed ? `<br><small>${esc(speedLine(c.cc) || rr.speed)}</small>` : ""}${crBlock(c, r)}</div>`;
   }).join("") : `<p class="hint">Länder nicht ermittelbar.</p>`) + `<p class="hint">Beträge ohne Gewähr (Stand ${Toll.TOLL.meta.stand}): Streckenmaut ist eine Schätzung je Fahrzeugklasse, Vignetten, Pauschalen und die Tunnel/Brücken mit Sondermaut sind die Preise der Betreiber (mit „ca.“: nicht amtlich bestätigt). Regeln ändern sich, vor der Reise prüfen.</p>`;
 
   $("quality-card").hidden = !r.quality;

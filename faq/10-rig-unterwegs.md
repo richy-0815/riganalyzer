@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: rig
-zuletzt_geprueft: 2026-11-22
+zuletzt_geprueft: 2026-12-23
 ---
 # Unterwegs entdecken
 
@@ -38,7 +38,7 @@ Sehenswertes und Einkehr überall, wo wir Kartendaten haben. Service zeigen wir 
 
 ## Wie nehme ich einen Ort in die Tour?
 
-Mit **➕ In die Tour** in der Liste oder im Fenster auf der Karte. Der Ort wird Zwischenpunkt, danach die Route neu planen. Mit ⏱ legt ihr fest, wie lange ihr dort bleibt.
+Mit **➕ In die Tour** in der Liste oder im Fenster auf der Karte. Der Ort wird Zwischenpunkt, danach die Route neu planen. Im aufgeklappten Punkt (›) stellt ihr ihn auf **Pause** und legt fest, wie lange ihr dort bleibt.
 
 ## Mir fehlt etwas oder die Zeiten stimmen nicht.
 

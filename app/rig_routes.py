@@ -246,6 +246,13 @@ def api_sondermaut():
                         headers={"Cache-Control": "no-cache"})
 
 
+@rig.get("/api/countryrules")
+def api_countryrules():
+    """Laender-Regelcheck (#93): Pflichtausruestung, Licht, Promille, Winter, Womo-Regeln je Land mit Quelle."""
+    return FileResponse(os.path.join(HERE, "countryrules.json"), media_type="application/json",
+                        headers={"Cache-Control": "no-cache"})
+
+
 @rig.get("/app/rignavi.apk")
 @rig.get("/app/womo-navi.apk")   # alter Name, Links bleiben gueltig
 def app_apk(request: Request):

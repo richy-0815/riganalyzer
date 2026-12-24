@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: beide
-zuletzt_geprueft: 2026-11-28
+zuletzt_geprueft: 2026-12-23
 ---
 # Planen & Analysieren
 
@@ -31,7 +31,7 @@ Analysieren könnt ihr GPX-Dateien aus ganz Europa, auch außerhalb des Planungs
 
 ## Kann ich Punkte benennen?
 
-Ja. In der Punktliste den Namen antippen oder auf ✎ – dann einen eigenen Namen eintippen, mit Enter speichern, mit Esc abbrechen. Leer lassen zeigt wieder die Koordinate.
+Ja. In der Punktliste auf ✎ tippen – oder, wo sich die Punkte aufklappen lassen, den Punkt mit › öffnen und den Namen ins Feld „Name“ tippen. Enter speichert, Esc bricht ab. Leer lassen zeigt wieder die Koordinate.
 
 Setzt ihr einen Punkt per Klick auf die Karte, schlagen wir gleich einen Ortsnamen vor, zum Beispiel „Wetzlar“ oder „bei Gießen“. Eigene Namen bleiben, auch wenn ihr den Punkt verschiebt, und stehen in euren gespeicherten Touren.
 

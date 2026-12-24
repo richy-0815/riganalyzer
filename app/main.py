@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.76.1"
+VERSION = "0.78.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -511,9 +511,9 @@ def _index(folder, files):
 
 INDEX_HTML = _index("static-ride", ["app.js", "style.css", "compare.js"])
 RIG_HTML = _index("static-rig", ["rig.js", "rig.css", "kacheln.css", "fuelplan.js", "waterplan.js", "importplan.js", "lez.js", "toll.js", "passsperre.js",
-                                 "roadworks.js", "datepick.js", "shops.js", "listsearch.js",
+                                 "laenderregeln.js", "roadworks.js", "datepick.js", "shops.js", "listsearch.js",
                                  "camps.js", "camps-filter.js", "detailcard.js", "speedtext.js", "teilen.js", "aufenthalt.js", "tripsum.js", "tripcal.js",
-                                 "budget.js", "unterwegs.js",
+                                 "budget.js", "unterwegs.js", "punktliste.js",
                                  "navistatus.js", "routeoffset.js", "einfach.js", "griff.js", "smoothzoom.js"])
 
 

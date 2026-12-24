@@ -168,6 +168,10 @@
     "title": "Routen planen",
     "items": [
      [
+      "Punktliste mit Etappen",
+      "Die Punkte gliedern sich in Etappen – je Nacht eine Gruppe mit km und Fahrzeit, zum Zuklappen. Jeder Punkt ist eine ruhige Zeile; aufgeklappt: Name, Durchfahren | Pause | Nacht, Nächte, Tageslimit ab hier, Autobahn bis hier, Details. Abschnitte ohne Autobahn stehen in der Liste, alle anderen bleiben still."
+     ],
+     [
       "Planen statt nur prüfen",
       "Start, Ziel und Zwischenpunkte auf der Karte setzen; die Route rechnet ein eigener Open-Source-Routenplaner (Valhalla) auf unserem Server."
      ],
@@ -229,15 +233,15 @@
      ],
      [
       "Punkte benennen",
-      "Namen in der Punktliste antippen oder ✎ – eigener Name statt Koordinate. Per Klick gesetzte Punkte bekommen gleich einen Ortsnamen als Vorschlag. Eigene Namen bleiben beim Verschieben und stehen in gespeicherten Touren und im Reisepaket."
+      "Punkt mit › aufklappen und den Namen ins Feld tippen – eigener Name statt Koordinate. Per Klick gesetzte Punkte bekommen gleich einen Ortsnamen als Vorschlag. Eigene Namen bleiben beim Verschieben und in gespeicherten Touren."
      ],
      [
       "Aufenthalte",
-      "An jedem Zwischenpunkt ⏱ wählen, wie lange ihr bleibt (15 Minuten bis 6 Stunden) – der Fahrplan verschiebt Ankunft, Wetter und Tankzeiten, der Übernachtungsvorschlag rechnet mit."
+      "Zwischenpunkt aufklappen, auf „Pause“ stellen und wählen, wie lange ihr bleibt (15 Minuten bis 6 Stunden) – der Fahrplan verschiebt Ankunft, Wetter und Tankzeiten, der Übernachtungsvorschlag rechnet mit."
      ],
      [
       "Mehrere Nächte",
-      "Am Nacht-Punkt mit 🛏 wählen, wie viele Nächte ihr bleibt. Der Fahrplan rechnet damit, „− / +“ im Fahrplan ändert denselben Wert. Wird mit der Tour gespeichert und geteilt."
+      "Im aufgeklappten Nacht-Punkt wählen, wie viele Nächte ihr bleibt (zugeklappt steht 🛏 mit der Zahl). Der Fahrplan rechnet damit, „− / +“ im Fahrplan ändert denselben Wert. Wird mit der Tour gespeichert und geteilt."
      ],
      [
       "Übernachtung je Etappe",
@@ -265,7 +269,7 @@
      ],
      [
       "Punkte auf der Karte finden",
-      "Fahrt mit der Maus über einen Punkt im Routenplaner – er pulsiert auf der Karte. Antippen des Namens zoomt hin, ✎ benennt um."
+      "Fahrt mit der Maus über einen Punkt im Routenplaner – er pulsiert auf der Karte. Antippen des Namens zoomt hin, › klappt die Einstellungen des Punkts auf."
      ]
     ]
    },
@@ -563,7 +567,7 @@
    },
    {
     "icon": "💶",
-    "title": "Maut & Länder",
+    "title": "Maut & Länderregeln",
     "items": [
      [
       "Je Land",
@@ -572,6 +576,18 @@
      [
       "Maut in Euro",
       "Vignetten, geschätzte Streckenmaut und Tunnel/Brücken mit Sondermaut (z. B. Millau, Mont-Blanc, Brenner) als Betrag für euer Fahrzeug – je Land, als Summe und neben dem Diesel."
+     ],
+     [
+      "Länder-Regelcheck",
+      "Je Land auf der Route ein Faktenblatt: Pflichtausrüstung mit Warnweste, Licht am Tag, Promille, Winterpflichten, Dashcam, Regeln für Wohnmobile über 3,5 t und Gespanne, Übernachten außerhalb von Plätzen, Diesel-Name an der Zapfsäule, Bezahlen und Notruf. Gefiltert nach Gewicht, Anhänger und Reisedatum, mit Stand und Quelle."
+     ],
+     [
+      "Grenzhinweis im Fahrplan",
+      "Führt eine Etappe in ein neues Land, zeigt der Fahrplan, was ab dort gilt – etwa Warnweste, Licht am Tag oder den Toter-Winkel-Aufkleber in Frankreich."
+     ],
+     [
+      "Mit Hund oder Katze",
+      "„🐾 Haustier dabei“ blendet die Einreiseregeln ein: Heimtierausweis, Tollwutimpfung, Bandwurmkur für Norwegen."
      ]
     ]
    },

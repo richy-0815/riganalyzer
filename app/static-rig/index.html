@@ -106,7 +106,7 @@
         <label class="pl-mode" title="Welche Strecke der Planer wählt – je Abschnitt änderbar unter „Andere Strecke für einen Abschnitt“">Route bevorzugen <select id="pl-prefer" autocomplete="off"><option value="std" selected>Standard</option><option value="fast">Schnellste</option><option value="short">Kürzeste</option><option value="eco">Spritsparend</option><option value="balanced">Ausgewogen</option></select></label>
         <label class="pl-mode">Übernachtung vorschlagen <select id="pl-nights"><option value="2">nach 2 h / 200 km</option><option value="3">nach 3 h / 300 km</option><option value="4">nach 4 h / 400 km</option><option value="5" selected>nach 5 h / 500 km</option><option value="6">nach 6 h / 600 km</option><option value="7">nach 7 h / 700 km</option><option value="8">nach 8 h / 800 km</option><option value="9">nach 9 h / 900 km</option><option value="10">nach 10 h / 1000 km</option><option value="11">nach 11 h / 1100 km</option><option value="12">nach 12 h / 1200 km</option><option value="0">aus</option></select></label>
         <label class="pl-mode">Etappen verteilen <select id="pl-split" title="Wie lange Etappen auf mehrere Tage aufgeteilt werden – ein eigenes Limit je Etappe stellt ihr mit 🌙 an Start und Nacht-Punkt ein"><option value="limit" selected>letzter Tag kürzer</option><option value="even">gleichmäßig</option><option value="first_long">erster Tag länger</option></select></label>
-        <p class="hint">Geplant wird mit eurem Fahrzeugprofil (Höhe, Breite, Länge, Gewicht). „Nacht“ an einem Zwischenpunkt macht daraus eine Reise mit Etappen. Mit 🌙 am Start und an Nacht-Punkten bekommt eine Etappe ihr eigenes Tageslimit. 🛏 sagt, wie viele Nächte ihr dort bleibt.</p>
+        <p class="hint">Geplant wird mit eurem Fahrzeugprofil (Höhe, Breite, Länge, Gewicht). Mit › klappt ein Punkt auf: dort wird er zur Pause oder Nacht, bekommt Nächte, ein eigenes Tageslimit für die Etappe ab hier oder einen Abschnitt ohne Autobahn. Jede Nacht beginnt eine neue Etappe.</p>
         <button type="button" class="primary" id="pl-go" disabled>Route planen</button>
         <p class="error" id="pl-err" hidden></p>
         <p class="error" id="pl-off" hidden>Der Routenplaner ist gerade nicht erreichbar.</p>
@@ -265,8 +265,8 @@
         <div class="list steep-pane" id="fuelinfo" hidden></div>
       </div>
 
-      <div class="card" id="rules-card" data-card="rules" data-result="1" data-title="Maut, Vignette & Tempo">
-        <h3><svg class="k-ico" aria-hidden="true"><use href="#i-toll"/></svg>Maut, Vignette &amp; Tempo</h3>
+      <div class="card" id="rules-card" data-card="rules" data-result="1" data-title="Maut, Tempo & Länderregeln">
+        <h3><svg class="k-ico" aria-hidden="true"><use href="#i-toll"/></svg>Maut, Tempo &amp; Länderregeln</h3>
         <div id="rules"></div>
       </div>
 
@@ -400,6 +400,7 @@
 <script src="/static-rig/lez.js"></script>
 <script src="/static-rig/toll.js"></script>
 <script src="/static-rig/passsperre.js"></script>
+<script src="/static-rig/laenderregeln.js"></script>
 <script src="/static-rig/roadworks.js"></script>
 <script src="/static-rig/datepick.js"></script>
 <script src="/static/dock.js"></script>
@@ -423,6 +424,7 @@
 <script src="/static-rig/budget.js"></script>
 <script src="/static-rig/navistatus.js"></script>
 <script src="/static/plantext.js"></script>
+<script src="/static-rig/punktliste.js"></script>
 <script src="/static/planner.js"></script>
 <script src="/static/usermenu.js"></script>
 </body>

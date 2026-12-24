@@ -249,6 +249,7 @@ def test_package_queue_limited_per_login(monkeypatch):
 
 RIG_ONLY = [("post", "/api/fuel/prices"), ("post", "/api/camps/fr"), ("post", "/api/reviews/lookup"), ("get", "/api/reviews"),
             ("post", "/api/reviews"), ("delete", "/api/reviews"), ("get", "/api/camps/photo"), ("get", "/api/speedrules"),
+            ("get", "/api/countryrules"),
             ("get", "/app/rignavi.apk"), ("post", "/api/nav/pois"), ("post", "/api/nav/incidents"), ("post", "/api/nav/ping"),
             ("post", "/api/tours"), ("get", "/api/trips"), ("get", "/api/shares")]
 

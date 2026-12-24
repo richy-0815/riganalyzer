@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: rig
-zuletzt_geprueft: 2026-12-09
+zuletzt_geprueft: 2026-12-23
 ---
 # Reisen, RigNavi & offline fahren
 
@@ -9,14 +9,14 @@ zuletzt_geprueft: 2026-12-09
 
 Zwei Wege:
 
-- **Routenplaner:** An den Übernachtungen „Nacht“ setzen.
+- **Routenplaner:** Den Punkt der Übernachtung mit › aufklappen und auf **Nacht** stellen. Jede Nacht beginnt eine neue Etappe; die Liste zeigt die Etappen mit km und Fahrzeit als eigene Gruppen, die ihr zuklappen könnt.
 - **GPX:** Mehrere Tagesetappen als eine GPX exportieren, je Tag ein Track. Viele Planer machen das von selbst.
 
 Daraus wird ein Fahrplan mit Startdatum, Abfahrt, Ankunft und Nächten am Ziel. Jede Etappe wird einzeln geprüft.
 
 ## Wie bleibe ich mehrere Nächte an einem Ort?
 
-Neben „Nacht“ steht am Nacht-Punkt 🛏. Dort wählt ihr, wie viele Nächte ihr bleibt. Im Fahrplan steht derselbe Wert unter „Nächte“. Ändert ihr ihn dort mit „− / +“, ändert er sich in der Punktliste mit. Die Nächte hängen am Ort: Fügt ihr davor einen Nacht-Punkt ein, bleiben sie richtig. Sie werden mit der Tour gespeichert und geteilt.
+Im aufgeklappten Nacht-Punkt wählt ihr unter „Nächte“, wie viele Nächte ihr bleibt; zugeklappt zeigt die Zeile 🛏 und die Zahl. Im Fahrplan steht derselbe Wert unter „Nächte“. Ändert ihr ihn dort mit „− / +“, ändert er sich in der Punktliste mit. Die Nächte hängen am Ort: Fügt ihr davor einen Nacht-Punkt ein, bleiben sie richtig. Sie werden mit der Tour gespeichert und geteilt.
 
 ## Kann ich eine fertige GPX-Tour mit meinem Fahrzeug neu planen?
 
@@ -41,7 +41,7 @@ Höchstens 25 Punkte. Die importierte Tour bleibt gestrichelt auf der Karte. Unt
 
 ## Kann ich an einem Zwischenpunkt Pause machen?
 
-Ja. Neben jedem Zwischenpunkt steht ⏱. Dort wählt ihr, wie lange ihr bleibt – von 15 Minuten bis 6 Stunden. Der Fahrplan verschiebt dann Ankunft, Wetter und Tankzeiten, und der Übernachtungsvorschlag rechnet den Aufenthalt mit.
+Ja. Den Zwischenpunkt mit › aufklappen, auf **Pause** stellen und unter „Aufenthalt“ wählen, wie lange ihr bleibt – von 15 Minuten bis 6 Stunden. Zugeklappt zeigt die Zeile ⏱ und die Dauer. Der Fahrplan verschiebt dann Ankunft, Wetter und Tankzeiten, und der Übernachtungsvorschlag rechnet den Aufenthalt mit.
 
 Fahrpausen stellt ihr im Fahrplan ein: geschätzt je nach Länge, 20 Minuten alle 2 Stunden oder ohne. Die Wahl wird mit der Tour gespeichert.
 
@@ -141,7 +141,7 @@ Ja, auf zwei Wegen:
 | Weg | So geht's |
 |---|---|
 | Aus mehreren GPX-Dateien | Erste Datei in den Planer holen, dann die nächste ablegen und **hinten anhängen** (oder **vorne anfügen**). |
-| Aus gespeicherten Touren | Eine Tour öffnen, unter **📂 Meine Touren** bei der anderen **➕ Anhängen**. |
+| Aus gespeicherten Touren | Eine Tour öffnen, unter **⋯ → 📂 Meine Touren** bei der anderen **➕ Anhängen**. |
 
 Wo die Teile zusammenstoßen, endet eine Etappe. Liegt das Ende der einen Tour nicht am Start der anderen, plant der Planer das Stück dazwischen. Insgesamt gehen bis zu 25 Punkte.
 
@@ -228,7 +228,7 @@ Unbefestigte Wege meidet der Planer immer – dafür gibt es keinen Schalter.
 
 ## Wie rechnet ihr die Maut aus?
 
-Im Block **Maut, Vignette & Tempo** steht je Land ein Betrag für euer Fahrzeugprofil, oben die Summe. Sie steht auch in der Kachel neben dem Diesel.
+Im Block **Maut, Tempo & Länderregeln** steht je Land ein Betrag für euer Fahrzeugprofil, oben die Summe. Sie steht auch in der Kachel neben dem Diesel.
 
 | Art | So rechnen wir |
 |---|---|
@@ -239,6 +239,26 @@ Im Block **Maut, Vignette & Tempo** steht je Land ein Betrag für euer Fahrzeugp
 Erkannt werden zum Beispiel Viaduc de Millau, Mont-Blanc- und Fréjus-Tunnel, Grosser St. Bernhard sowie Brenner, Tauern, Arlberg, Karawanken und Pyhrn in Österreich. Bei Millau zählt der Sommerpreis (15.06.–15.09.), wenn die Etappe laut Fahrplan in den Sommer fällt. Ohne Startdatum nehmen wir den Sommerpreis.
 
 Die Klasse kommt aus Höhe, Gewicht und Anhänger im Fahrzeugprofil. Zu jedem Tunnel steht ein Link auf den Tarif. Beträge ohne Gewähr – vor der Reise prüfen.
+
+## Welche Regeln gelten in den Ländern auf meiner Route?
+
+Im Block **Maut, Tempo & Länderregeln** klappt ihr je Land „📋 Regeln in …“ auf. Dort steht, was ihr mit Wohnmobil oder Gespann wissen müsst:
+
+- Pflichtausrüstung, z. B. Warndreieck oder die Warntafel für den Heckträger in Italien und Spanien
+- Warnweste: in jedem Land, ob sie Pflicht ist und wann ihr sie tragen müsst
+- Dashcam: ob ihr sie benutzen dürft und was dabei gilt
+- Licht am Tag und Promillegrenzen
+- Winterreifen und Schneeketten
+- Regeln über 3,5 t und fürs Gespann, z. B. der Toter-Winkel-Aufkleber in Frankreich oder der Feuerlöscher in der Schweiz
+- ob ihr außerhalb von Plätzen übernachten dürft
+- wie der Diesel an der Zapfsäule heißt, welcher Autogas-Adapter passt, wie ihr bezahlt
+- Notruf und Pannenhilfe
+
+Ihr seht nur, was zu eurem Fahrzeug passt: Regeln über 3,5 t nur bei mehr als 3,5 t, Gespann-Regeln nur mit Anhänger. Mit Reisedatum zählt der Tag, an dem ihr ins Land kommt. Winterpflichten erscheinen dann nur in der Saison. Mit dem Haken „🐾 Haustier dabei“ kommen die Einreiseregeln für Hund und Katze dazu. Der Haken gehört zum Fahrzeugprofil.
+
+Bei einer Reise mit Etappen steht im Fahrplan unter der Etappe, die in ein neues Land führt, „🛂 Ab hier …“ mit dem Wichtigsten.
+
+Die Angaben kommen von den Länderseiten des ADAC und anderen öffentlichen Quellen. Jedes Land nennt Stand und Quelle. Alles ohne Gewähr – Regeln ändern sich, vor der Reise prüfen.
 
 ## Wie plane ich ohne Autobahn?
 

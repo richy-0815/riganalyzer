@@ -7,7 +7,7 @@ zuletzt_geprueft: 2026-11-12
 
 ## Wie teile ich eine Tour mit jemandem?
 
-Unter „Mein Konto“ → „Meine Touren“ oder im Routenplaner bei einer gespeicherten Tour auf „🔗 Teilen“ tippen und den
+Unter „Mein Konto“ → „Meine Touren“ oder im Routenplaner bei einer gespeicherten Tour neben „💾 Speichern“ auf „⋯“ → „🔗 Teilen“ tippen und den
 Login-Namen eintippen. Geteilt wird nur mit Logins des RigAnalyzers – einen öffentlichen Link gibt es nicht.
 
 Der andere findet die Tour unter „Meine Touren“ → „📨 Für dich geteilt“ und nimmt sie an oder lehnt ab. Hat er eine

@@ -1,5 +1,118 @@
 [
  {
+  "version": "0.78.2",
+  "date": "2026-12-24",
+  "app": "beide",
+  "title": "Meine Touren: Hinweis beim Anhängen bleibt stehen",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Meine Touren: Die Meldung „… angehängt“ beim Zusammenhängen zweier Touren bleibt jetzt stehen und wird nicht sofort von „ungespeicherte Änderungen“ überdeckt.",
+    "both"
+   ]
+  ]
+ },
+ {
+  "version": "0.78.1",
+  "date": "2026-12-24",
+  "app": "rig",
+  "title": "Länder-Regelcheck: Dashcam und Warnweste",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Länder-Regelcheck: in jedem Land ein eigener Abschnitt Dashcam (erlaubt, mit Auflagen, abgeraten). Die Warnweste steht überall als eigene Zeile – auch dort, wo sie keine Pflicht ist.",
+    "rig"
+   ],
+   [
+    "intern",
+    "countryrules.json: Art dashcam, Quellen ADAC-Dashcam-Seite und t-online (Kroatien, Warnweste Schweden); Test verlangt je Land genau eine Dashcam- und eine Warnweste-Regel.",
+    "rig"
+   ]
+  ]
+ },
+ {
+  "version": "0.78.0",
+  "date": "2026-12-24",
+  "app": "rig",
+  "title": "Länder-Regelcheck",
+  "public": true,
+  "public_text": "Neu: Regeln je Land auf eurer Route – Ausrüstung, Licht, Promille, Winter, Übernachten, Diesel-Name. Passend zu Fahrzeug und Datum, mit Quelle. Der Fahrplan zeigt an der Grenze, was ab dort gilt.",
+  "items": [
+   [
+    "neu",
+    "Maut, Tempo & Länderregeln: je Land ein aufklappbares Faktenblatt – Pflichtausrüstung, Licht am Tag, Promille, Winter, Wohnmobil & Gespann, Übernachten, Tanken (Diesel-Name an der Zapfsäule, Autogas-Adapter), Bezahlen, Notruf. Nur Regeln, die zu Gewicht (über 3,5 t), Anhänger und dem Tag passen, an dem ihr ins Land kommt (Winterpflichten nur in der Saison). Stand und Quelle je Land.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Fahrplan: Führt eine Etappe in ein neues Land, steht darunter „🛂 Ab hier …“ mit dem Wichtigsten (z. B. Warnweste, Promille, Toter-Winkel-Aufkleber über 3,5 t).",
+    "rig"
+   ],
+   [
+    "neu",
+    "„🐾 Haustier dabei“ (gehört zum Fahrzeugprofil): zeigt die Einreiseregeln für Hund und Katze, z. B. die Bandwurmkur für Norwegen.",
+    "rig"
+   ],
+   [
+    "intern",
+    "app/countryrules.json (18 Länder, Quelle je Regel: ADAC-Länderseiten, ADAC-Übersichten, ÖAMTC, Ihr Europa, FDM), /api/countryrules, laenderregeln.js (Filter, Grenzübertritte, Pflege-Prüfung); rig.py liefert enter_km je Land; Test meldet Stände älter als 12 Monate.",
+    "rig"
+   ]
+  ]
+ },
+ {
+  "version": "0.77.1",
+  "date": "2026-12-24",
+  "app": "rig",
+  "title": "Route planen: Menü „⋯“ für Meine Touren und Teilen",
+  "public": true,
+  "items": [
+   [
+    "besser",
+    "Route planen: 📂 Meine Touren und 🔗 Teilen liegen im Menü „⋯“ neben 💾 Speichern (wie beim Fahrzeug-Profil); die Tourenliste hat eine Kopfzeile mit ✕.",
+    "rig"
+   ],
+   [
+    "intern",
+    "planner.js: #pl-topen/#pl-tshare in details#pl-tmenu (IDs unverändert), Menü-CSS mit der Fahrzeug-Karte geteilt; e2e-Helfer touren_auf(). Ticket #115 Teil 4.",
+    "rig"
+   ]
+  ],
+  "public_text": "Im Routenplaner bleiben Tourname und 💾 Speichern sichtbar. Meine Touren und Teilen liegen jetzt im Menü ⋯ daneben, die Tourenliste klappt mit ✕ zu."
+ },
+ {
+  "version": "0.77.0",
+  "date": "2026-12-23",
+  "app": "rig",
+  "title": "Route planen: Punktliste mit Etappen",
+  "public": true,
+  "public_text": "Die Punktliste im Routenplaner ist aufgeräumt: Etappen als Gruppen mit km und Fahrzeit, je Punkt eine ruhige Zeile. Mit › klappt ein Punkt auf – dort Pause oder Nacht, Nächte, Tageslimit und Autobahn.",
+  "items": [
+   [
+    "neu",
+    "Route planen: Punkte gliedern sich in Etappen (je Nacht eine Gruppe) mit km und Fahrzeit der letzten Planung; Etappen lassen sich zuklappen.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Jeder Punkt ist eine Zeile mit Zusammenfassung (🛏 Nächte, ⏱ Pause, 🌙 Tageslimit). Mit › aufklappen: Name direkt im Feld, Umschalter Durchfahren | Pause | Nacht, Nächte, Tageslimit ab hier, Autobahn bis hier, Auf der Karte zeigen, Details, Entfernen – immer nur ein Punkt offen.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Autobahn-Chips stehen nicht mehr zwischen allen Punkten, nur ein Hinweis dort, wo ein Abschnitt vom Schalter oben abweicht. Keine abgeschnittenen Auswahlfelder mehr.",
+    "rig"
+   ],
+   [
+    "intern",
+    "punktliste.js (kind/stages/stageOf/stageStats/summary, Node-Tests); planner.js rigList()/ptBody() nur für Rig, Ride-Liste unverändert; e2e-Helfer punkt_auf()/nacht(). Ticket #115.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.76.1",
   "date": "2026-12-23",
   "app": "rig",

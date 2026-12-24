@@ -79,6 +79,60 @@
   const stageLimits = () => pts.flatMap((p, i) => (i === 0 || (p.stop && i < pts.length - 1) ? [p.night_hours ?? null] : []));
   const hm = (min) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, "0")} h`;
 
+  /* Rig-Punktliste (#115): Etappen als Gruppen, je Punkt eine ruhige Zeile, Einstellungen zum Aufklappen.
+     Die Bedienelemente behalten ihre data-Attribute (data-nn, data-nh, data-stay, data-leg …), nur die Lage aendert sich. */
+  let openRow = null;                // aufgeklappter Punkt (immer nur einer)
+  const folded = new WeakSet();      // zugeklappte Etappen, Schluessel = Punkt am Etappenbeginn
+  const KINDS = [["pass", "Durchfahren"], ["pause", "Pause"], ["night", "Nacht"]];
+  function ptBody(p, i, k) {
+    const n = pts.length, rows = [];
+    rows.push(`<label class="pt-f"><span>Name</span><input type="text" class="nm-in" data-nmin="${i}" maxlength="${PlanText.NAME_MAX}" value="${esc(p.name || "")}" `
+      + `placeholder="${esc(PlanText.coords(p))}" aria-label="Name des Punkts (leer = Koordinate)" autocomplete="off"></label>`);
+    if (k !== "start" && k !== "ziel") {
+      rows.push(`<div class="pt-f"><span>Hier</span><span class="pt-seg" role="group" aria-label="Was passiert an diesem Punkt?">${
+        KINDS.map(([v, t]) => `<button type="button" data-kind="${i}" data-k="${v}" aria-pressed="${k === v}">${t}</button>`).join("")}</span></div>`);
+    }
+    if (k === "pause") rows.push(`<label class="pt-f"><span>Aufenthalt</span>${stayPick(p, i)}</label>`);
+    if (k === "night") rows.push(`<label class="pt-f"><span>Nächte</span>${nightsPick(p, i)}</label>`);
+    if (n > 1 && (k === "start" || k === "night")) rows.push(`<label class="pt-f"><span>Tageslimit ab hier</span>${nightPick(p, i)}</label>`);
+    if (i > 0) rows.push(`<div class="pt-f"><span>Autobahn bis hier</span>${AB.legChip(i, legMode(i), `Abschnitt bis ${esc(short(p))}`)}</div>`);
+    rows.push(`<div class="pt-act"><button type="button" class="ghost small" data-show="${i}">Auf der Karte zeigen</button>`
+      + `<button type="button" class="ghost small" data-ptinfo="${i}" aria-expanded="${openPt === i}">${p.camp ? "Details zum Platz" : "Details und Karte"}</button>`
+      + `<button type="button" class="ghost small danger" data-del="${i}">Entfernen</button></div>`);
+    return rows.join("");
+  }
+  function rigList() {
+    const PL = window.PunktListe, n = pts.length, top = $("pl-mode").value;
+    const st = PL.stages(pts);
+    // km/Zeit je Etappe nur, solange die Planung zu den Punkten passt
+    const fresh = !!(line && lastLegs && lastStayPts && lastStayPts.length === n && lastStayPts.every((q, k) => q.stop === !!pts[k].stop));
+    if (openRow !== null && !pts[openRow]) openRow = null;
+    if (openRow !== null) { const so = PL.stageOf(st, openRow); if (so) folded.delete(pts[so.from]); }
+    let html = "";
+    pts.forEach((p, i) => {
+      const s = PL.stageOf(st, i), hid = !!(s && folded.has(pts[s.from])), k = PL.kind(p, i, n);
+      if (s && i === s.first) {
+        const ss = fresh ? PL.stageStats(s, lastLegs) : null;
+        html += `<li class="stage-h${hid ? " folded" : ""}"><button type="button" class="st-tog" data-fold="${s.from}" aria-expanded="${!hid}">`
+          + `<b>Etappe ${s.n}</b><span class="st-route">${esc(short(pts[s.from]))} → ${esc(short(pts[s.to]))}</span></button>`
+          + `<span class="st-stat">${ss ? `${Math.round(ss.km).toLocaleString("de-DE")} km · ${hm(ss.min)}` : `${s.to - s.first + 1} Punkte`}</span></li>`;
+      }
+      const legOff = i > 0 && p.mode && p.mode !== top ? legMode(i) === "noway" : null;
+      if (legOff !== null) html += `<li class="leg dev${legOff ? " off" : ""}"${hid ? " hidden" : ""}>${AB.pic(legOff)}<span>${legOff ? "ohne" : "mit"} Autobahn bis ${esc(short(p))}</span></li>`;
+      const open = openRow === i;
+      const badge = k === "start" || k === "ziel" ? `<span class="wp-pill sm ${k}">${k === "start" ? "Start" : "Ziel"}</span>` : `<span class="wp ${p.stop ? "stop" : ""}">${i}</span>`;
+      const sum = PL.summary(p, i, n, { fmt: Aufenthalt.fmt });
+      html += `<li data-pt="${i}" class="pt k-${k}${p.stop ? " stop" : ""}${open ? " open" : ""}${drag && drag.i === i ? " dragging" : ""}"${hid ? " hidden" : ""}>`
+        + `<div class="pt-row">${n > 1 ? `<button type="button" class="grip" data-grip="${i}" title="Ziehen zum Umsortieren (oder Pfeiltasten)" aria-label="${esc(short(p))} verschieben">⠿</button>` : ""}`
+        + `${badge}<span class="nm" data-show="${i}" role="button" tabindex="0" title="${esc(short(p))} – antippen zeigt den Punkt auf der Karte">${esc(short(p))}</span>`
+        + `<span class="pt-sum" data-tog="${i}">${sum.map(esc).join(" · ")}</span>`
+        + `<button type="button" class="pt-tog" data-tog="${i}" aria-expanded="${open}" aria-controls="pt-body-${i}" aria-label="Einstellungen zu ${esc(short(p))}" title="Einstellungen"></button></div>`
+        + `<div class="pt-body" id="pt-body-${i}"${open ? "" : " hidden"}>${ptBody(p, i, k)}</div></li>`
+        + `<li class="pl-detail" data-ptdetail="${i}" hidden></li>`;
+    });
+    return html;
+  }
+
   // Marker je Punkt – die Liste links hebt „ihren“ Punkt auf der Karte hervor (showPt/hlPt)
   let ptMarkers = [], hlIdx = -1;
   function draw() {
@@ -96,7 +150,7 @@
     if (pts.length > 1 && !line) L.polyline(pts.map((p) => [p.lat, p.lon]), { color: "#888", weight: 2, dashArray: "4 6", interactive: false }).addTo(layer);
     if (line) line.addTo(layer);
     else { clearNights(); clearVariants(); }   // Route ungueltig -> ihre Alternativen auch
-    $("pl-list").innerHTML = pts.map((p, i) => (i === 0 ? "" : RIG
+    $("pl-list").innerHTML = RIG ? rigList() : pts.map((p, i) => (i === 0 ? "" : RIG
       ? `<li class="leg">${AB.legChip(i, legMode(i), `Abschnitt bis ${esc(short(p))}`)}</li>`
       : `<li class="leg"><span class="mini" role="group" aria-label="Abschnitt bis ${esc(short(p))}">${
       LEG_MODES.map((m) => `<button type="button" data-leg="${i}" data-mode="${m}" class="${legMode(i) === m ? "on" : ""}" title="${LEG_TITLE[m]}" aria-label="${LEG_TITLE[m]}" aria-pressed="${legMode(i) === m}">${AB.legLabel(m)}</button>`).join("")}</span></li>`)
@@ -135,6 +189,7 @@
     pts.splice(to, 0, p);
     [p, after, pts[to + 1]].forEach((q) => { if (q) delete q.mode; });
     pts[0].stop = false; pts[pts.length - 1].stop = false;
+    openRow = null; openPt = null;
     resetLez(); line = null; $("pl-result").hidden = true; $("pl-err").hidden = true;
     return true;
   }
@@ -182,6 +237,24 @@
       else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); finish(false); }
     });
     input.addEventListener("blur", () => finish(true));
+  }
+
+  // Rig: Name im aufgeklappten Punkt bearbeiten (statt ✎)
+  function editName(i) {
+    openRow = i; draw();
+    const inp = $("pl-list").querySelector(`[data-nmin="${i}"]`);
+    if (inp) { inp.focus(); inp.select(); }
+  }
+  if (RIG) {
+    // waehrend des Tippens keine Namensvorschlaege einzeichnen (draw() wuerde das Feld ersetzen)
+    $("pl-list").addEventListener("focusin", (e) => { const t = e.target.closest("[data-nmin]"); if (t) renaming = +t.dataset.nmin; });
+    $("pl-list").addEventListener("focusout", (e) => { if (e.target.closest("[data-nmin]")) renaming = null; });
+    $("pl-list").addEventListener("keydown", (e) => {
+      const t = e.target.closest("[data-nmin]");
+      if (!t) return;
+      if (e.key === "Enter") { e.preventDefault(); t.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); t.value = pts[+t.dataset.nmin].name || ""; t.blur(); }
+    });
   }
 
   function setPick(on) {
@@ -319,13 +392,42 @@
       return;
     }
     const d = e.target.closest("[data-del]");
-    if (d) { pts.splice(+d.dataset.del, 1); resetLez(); line = null; draw(); }
+    if (d) { pts.splice(+d.dataset.del, 1); openRow = null; openPt = null; resetLez(); line = null; draw(); return; }
+    // Rig: Punkt auf-/zuklappen, Etappe auf-/zuklappen, Durchfahren | Pause | Nacht
+    const tg = e.target.closest("[data-tog]");
+    if (tg) {
+      const i = +tg.dataset.tog;
+      openRow = openRow === i ? null : i;
+      if (openPt !== null && openPt !== openRow) openPt = null;
+      draw();
+      return;
+    }
+    const fd = e.target.closest("[data-fold]");
+    if (fd) {
+      const p = pts[+fd.dataset.fold];
+      if (folded.has(p)) folded.delete(p); else folded.add(p);
+      if (openRow !== null && folded.has(p)) { openRow = null; openPt = null; }
+      draw();
+      return;
+    }
+    const kd = e.target.closest("[data-kind]");
+    if (kd) {
+      const p = pts[+kd.dataset.kind], v = kd.dataset.k;
+      if (v === "night") { p.stop = true; delete p.stay; }
+      else {
+        if (p.stop) { delete p.night_hours; delete p.nights; }
+        p.stop = false;
+        if (v === "pause") p.stay = p.stay || 30; else delete p.stay;
+      }
+      draw(); needReplan();
+    }
   });
   $("pl-list").addEventListener("pointerdown", (e) => {
     const g = e.target.closest("[data-grip]");
     if (!g || e.button > 0) return;
     e.preventDefault();
     drag = { i: +g.dataset.grip };
+    openRow = null; openPt = null;
     draw();
   });
   document.addEventListener("pointermove", (e) => {
@@ -333,7 +435,7 @@
     e.preventDefault();
     // Ziel = Punktzeile, deren Mitte dem Zeiger am naechsten liegt
     let to = drag.i, best = Infinity;
-    $("pl-list").querySelectorAll("li[data-pt]").forEach((r) => {
+    $("pl-list").querySelectorAll("li[data-pt]:not([hidden])").forEach((r) => {
       const b = r.getBoundingClientRect(), d = Math.abs(e.clientY - (b.top + b.height / 2));
       if (d < best) { best = d; to = +r.dataset.pt; }
     });
@@ -351,7 +453,7 @@
   $("pl-list").addEventListener("keydown", (e) => {
     const sh = e.target.closest("span[data-show]");
     if (sh && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showPt(+sh.dataset.show); return; }
-    if (sh && e.key === "F2") { e.preventDefault(); startRename(+sh.dataset.show); return; }
+    if (sh && e.key === "F2") { e.preventDefault(); if (RIG) editName(+sh.dataset.show); else startRename(+sh.dataset.show); return; }
     const g = e.target.closest("[data-grip]");
     if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
@@ -361,6 +463,13 @@
     $("pl-list").querySelector(`[data-grip="${to}"]`)?.focus();
   });
   $("pl-list").addEventListener("change", (e) => {
+    const nmi = e.target.closest("[data-nmin]");   // Rig: Name im aufgeklappten Punkt
+    if (nmi) {
+      const p = pts[+nmi.dataset.nmin];
+      if (p && nmi.value !== (p.name || "")) { PlanText.rename(p, nmi.value); syncNaviName(p); }
+      renaming = null; draw();
+      return;
+    }
     const s = e.target.closest("[data-stop]");
     if (s) { const p = pts[+s.dataset.stop]; p.stop = s.checked; if (!s.checked) { delete p.night_hours; delete p.nights; } draw(); needReplan(); }   // andere Etappen
     const nn = e.target.closest("[data-nn]");   // Naechte: aendert nur den Fahrplan, nicht die Route
@@ -1202,7 +1311,7 @@
   /* ---------------------------------------------------------------- Meine Touren
      Speichern am Login auf dem Server (ohne Paketbau – das macht erst „Ans Navi schicken“), Öffnen, Kopie, frühere Stände,
      Löschen. Dazu ein Entwurf im Browser: bei Neuladen/Absturz lässt sich der ungespeicherte Stand zurückholen. */
-  let tourId = null, tourName = "", tourDirtyFlag = false, tourLoading = false, draftT = 0, savedSnap = null, savedAt = "";
+  let tourId = null, tourName = "", tourDirtyFlag = false, tourNote = false, tourLoading = false, draftT = 0, savedSnap = null, savedAt = "";
   let tourPause = null;   // auto | 2h20 | none (null = noch nicht gewaehlt -> Vorgabe des Browsers)
   let tourBudget = null;  // Reisebudget-Einstellungen (Ticket #96), null = Vorgaben
   const DRAFT = "plDraft";
@@ -1211,8 +1320,13 @@
     tourBar.className = "pl-tour";
     tourBar.innerHTML = `<input type="text" id="pl-tname" maxlength="80" placeholder="Name der Tour, z. B. Verdon 2027" autocomplete="off">
       <button type="button" class="ghost small" id="pl-tsave">💾 Speichern</button>
-      <button type="button" class="ghost small" id="pl-topen" aria-expanded="false">📂 Meine Touren</button>
-      <button type="button" class="ghost small" id="pl-tshare" title="Gespeicherte Tour mit einem anderen Login teilen">🔗 Teilen</button>
+      <details class="v-menu" id="pl-tmenu">
+        <summary aria-label="Weitere Aktionen zur Tour" title="Meine Touren, Teilen">⋯</summary>
+        <div class="v-menu-list" role="menu">
+          <button type="button" role="menuitem" id="pl-topen" aria-expanded="false" aria-controls="pl-tours">📂 Meine Touren</button>
+          <button type="button" role="menuitem" id="pl-tshare" title="Gespeicherte Tour mit einem anderen Login teilen">🔗 Teilen …</button>
+        </div>
+      </details>
       <span class="hint" id="pl-tstate"></span>
       <div class="pl-draft" id="pl-draft" hidden></div>
       <div class="pl-tours" id="pl-tours" hidden></div>`;
@@ -1241,15 +1355,16 @@
     if (pts.length) map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lon])).pad(0.15));
     tourLoading = false;
   }
-  function setTourState(text) { if (tourBar) $("pl-tstate").textContent = text; }
+  // note = ausdruecklicher Hinweis (z. B. „angehaengt“): bleibt stehen, solange die Tour ohnehin ungespeichert ist
+  function setTourState(text, note = false) { tourNote = note; if (tourBar) $("pl-tstate").textContent = text; }
   function tourDirty() {
     if (!tourBar || tourLoading) return;
     // Neu planen allein aendert nichts: nur echte Unterschiede zum gespeicherten Stand zaehlen
     if (tourId && savedSnap === JSON.stringify(tourState()) && $("pl-tname").value === tourName) {
       tourDirtyFlag = false; setTourState(savedAt); return;
     }
+    if (!(tourDirtyFlag && tourNote)) setTourState(tourId ? "ungespeicherte Änderungen" : (pts.length ? "noch nicht gespeichert" : ""));
     tourDirtyFlag = true;
-    setTourState(tourId ? "ungespeicherte Änderungen" : (pts.length ? "noch nicht gespeichert" : ""));
     clearTimeout(draftT);
     draftT = setTimeout(() => {
       try {
@@ -1362,15 +1477,16 @@
     tourDirty();
     $("pl-tours").hidden = true; $("pl-topen").setAttribute("aria-expanded", "false");
     setTourState(`✓ „${t.name}“ angehängt (${m.added} Punkt${m.added > 1 ? "e" : ""}) – „${PlanText.label(m.points[m.at - 1])}“ ist jetzt Etappen-Ende. `
-      + `Prüfen, dann „💾 Speichern“ – das schreibt in ${tourId ? "die geöffnete Tour (soll sie bleiben, vorher „Kopie“ öffnen)" : "eine neue Tour"}.`);
+      + `Prüfen, dann „💾 Speichern“ – das schreibt in ${tourId ? "die geöffnete Tour (soll sie bleiben, vorher „Kopie“ öffnen)" : "eine neue Tour"}.`, true);
     if (pts.length >= 2) $("pl-go").click();
   }
   const dt = (s) => (s ? new Date(s).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
   async function listTours() {
     const box = $("pl-tours");
-    box.innerHTML = `<p class="hint">lädt …</p>`;
+    const head = `<div class="pl-tours-h"><b>📂 Meine Touren</b><button type="button" class="pl-tclose" data-tclose aria-label="Meine Touren zuklappen" title="Zuklappen">✕</button></div>`;
+    box.innerHTML = `${head}<p class="hint">lädt …</p>`;
     const list = await fetch("/api/trips").then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    box.innerHTML = list.length ? `<ul>${list.map((t) => `<li class="${t.id === tourId ? "cur" : ""}">
+    box.innerHTML = head + (list.length ? `<ul>${list.map((t) => `<li class="${t.id === tourId ? "cur" : ""}">
         <span class="tn"><b>${esc(t.name)}</b><small>${esc(t.from || "")} → ${esc(t.to || "")} · ${t.stages} Etappe${t.stages > 1 ? "n" : ""} · ${dt(t.updated)}${t.package && t.package.state === "ready" ? ` · 📱 Paket ${(t.package.size / 1e9).toLocaleString("de-DE", { maximumFractionDigits: 1 })} GB auf dem Server` : ""}${t.analysis ? " · 📊 Analyse gespeichert" : ""}</small></span>
         <span class="ta"><button type="button" class="ghost small" data-topen="${t.id}">Öffnen</button>
         <button type="button" class="ghost small" data-tcopy="${t.id}" title="Als neue Tour kopieren">Kopie</button>
@@ -1379,7 +1495,7 @@
         ${t.package && t.package.state === "ready" ? `<button type="button" class="ghost small" data-tpkdel="${t.id}" title="Nur das Navi-Paket vom Server löschen (Platz auf dem Server) – die Tour bleibt">Paket löschen</button>` : ""}
         <button type="button" class="ghost small" data-tdel="${t.id}" title="Löschen">🗑</button></span>
         <div class="tver" data-tvbox="${t.id}" hidden></div></li>`).join("")}</ul>`
-      : `<p class="hint">Noch keine gespeicherten Touren – oben planen und „💾 Speichern“.</p>`;
+      : `<p class="hint">Noch keine gespeicherten Touren – oben planen und „💾 Speichern“.</p>`);
   }
   if (tourBar) {
     // „Im Planer öffnen“ aus „Mein Konto“ kommt als /?tour=<id> – Planer aufklappen, Tour laden, Adresse aufräumen
@@ -1402,10 +1518,16 @@
       box.hidden = !open; $("pl-topen").setAttribute("aria-expanded", String(open));
       if (open) listTours();
     });
+    // Menue „⋯“ (#115): nach jeder Aktion zu, auch bei Klick daneben oder Escape
+    const tmenu = $("pl-tmenu");
+    tmenu.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { tmenu.open = false; }));
+    document.addEventListener("click", (e) => { if (tmenu.open && !tmenu.contains(e.target)) tmenu.open = false; });
+    tmenu.addEventListener("keydown", (e) => { if (e.key === "Escape" && tmenu.open) { tmenu.open = false; tmenu.querySelector("summary").focus(); } });
     $("pl-tours").addEventListener("click", async (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.topen) openTour(b.dataset.topen);
+      if (b.hasAttribute("data-tclose")) { $("pl-tours").hidden = true; $("pl-topen").setAttribute("aria-expanded", "false"); }
+      else if (b.dataset.topen) openTour(b.dataset.topen);
       else if (b.dataset.tcopy) { await fetch(`/api/trips/${b.dataset.tcopy}/copy`, { method: "POST" }); listTours(); }
       else if (b.dataset.tappend) await appendTour(b.dataset.tappend);
       else if (b.dataset.tpkdel) {   // nur das Paket, die Tour bleibt

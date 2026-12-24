@@ -291,7 +291,8 @@ def collect(ctx, want_elevation=True, progress=lambda p, m: None):
             r = regs[k]
             part = r.split("/")[1] if r and r.count("/") >= 1 else None
             cc, name = COUNTRY.get(part, (part.upper()[:2] if part else "?", part or "unbekannt"))
-            e = countries.setdefault(cc, {"cc": cc, "name": name, "km": 0.0, "motorway_km": 0.0, "toll_km": 0.0})
+            # enter_km: erster Punkt im Land – Reihenfolge der Laender entlang der Route (Grenzhinweis im Fahrplan, #93)
+            e = countries.setdefault(cc, {"cc": cc, "name": name, "km": 0.0, "motorway_km": 0.0, "toll_km": 0.0, "enter_km": km(i)})
             e["km"] += 0.5
             if cls[i] in ("motorway", "trunk"):
                 e["motorway_km"] += 0.5
@@ -299,7 +300,8 @@ def collect(ctx, want_elevation=True, progress=lambda p, m: None):
             if ways is not None and match is not None and 0 <= match[i] < len(ways):
                 if (ways[match[i]].get("tags") or {}).get("toll") == "yes":
                     e["toll_km"] += 0.5
-    country_list = sorted(({**c, "km": round(c["km"]), "motorway_km": round(c["motorway_km"]), "toll_km": round(c["toll_km"])}
+    country_list = sorted(({**c, "km": round(c["km"]), "motorway_km": round(c["motorway_km"]), "toll_km": round(c["toll_km"]),
+                            "enter_km": round(c["enter_km"], 1)}
                            for c in countries.values()), key=lambda c: -c["km"])
 
     # ---- Sondermaut: Tunnel/Bruecken mit eigenem Tarif, Preis rechnet der Browser (toll.js)

@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "note": "Laender-Regelcheck (#93): je Land Regeln fuer Wohnmobil/Gespann, von Hand gepflegt. Jede Regel nennt ihre Quelle (src: f/t/w = ADAC-Laenderseite fahrzeug/tanken-laden/wissenswertes, sonst Schluessel aus sources). Filter: heavy (true = nur ueber 3,5 t, false = nur bis 3,5 t), trailer (nur Gespann), period (gesetzlicher Zeitraum MM-TT, wird angezeigt), relevant (nur in dieser Jahreszeit zeigen), pet (nur mit Haustier). s = Kurztext fuer den Hinweis beim Grenzuebertritt. Nur belegte Werte, Luecken bleiben leer.",
+ "adac_page": "https://www.adac.de/reise-freizeit/reiseplanung/reiseziele/{slug}/{page}/",
+ "pages": {"f": "fahrzeug", "t": "tanken-laden", "w": "wissenswertes", "e": "einreise-zoll"},
+ "kinds": {
+  "pflicht": "Pflichtausrüstung",
+  "licht": "Licht am Tag",
+  "promille": "Promille",
+  "winter": "Winter",
+  "womo": "Wohnmobil & Gespann",
+  "verkehr": "Unterwegs",
+  "dashcam": "Dashcam",
+  "stehen": "Übernachten",
+  "sprit": "Tanken",
+  "bezahlen": "Bezahlen",
+  "tiere": "Haustiere",
+  "notruf": "Notruf & Pannenhilfe"
+ },
+ "sources": {
+  "adac_winter": {"name": "ADAC: Winterreifen und Schneeketten in Europa", "url": "https://www.adac.de/verkehr/recht/verkehrsvorschriften-ausland/winterreifen-schneekette/", "as_of": "2026-10"},
+  "adac_warnweste": {"name": "ADAC: Warnweste und Warntafel im Ausland", "url": "https://www.adac.de/verkehr/recht/verkehrsvorschriften-ausland/warnweste-warntafel/", "as_of": "2026-07"},
+  "adac_promille": {"name": "ADAC: Promillegrenzen in Europa", "url": "https://www.adac.de/verkehr/recht/verkehrsvorschriften-ausland/promillegrenzen-europa/", "as_of": "2026-05"},
+  "oeamtc_winter": {"name": "ÖAMTC: Winterreifenpflicht in Österreich", "url": "https://www.oeamtc.at/thema/vorschriften-strafen/winterreifenpflicht-in-oesterreich-74581857", "as_of": "2026-12"},
+  "eu_pets": {"name": "Ihr Europa: Reisen mit Haustieren", "url": "https://europa.eu/youreurope/citizens/travel/carry/pets-and-other-animals/index_de.htm", "as_of": "2026-09"},
+  "adac_dashcam": {"name": "ADAC: Dashcam – was ist erlaubt? (mit Tabelle fürs Ausland)", "url": "https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/dashcam/", "as_of": "2026-02"},
+  "tonline_dashcam": {"name": "t-online: Dashcam im Auto – ist das erlaubt?", "url": "https://www.t-online.de/auto/recht-und-verkehr/id_100083746/dashcam-im-auto-ist-das-erlaubt-.html", "as_of": "2026-04"},
+  "tonline_warnweste": {"name": "t-online: Warnwestenpflicht in Europa (nach ACE und ADAC)", "url": "https://www.t-online.de/mobilitaet/id_70002824/warnwestenpflicht-in-europa-urlaubslaender-in-der-uebersicht.html", "as_of": "2026-04"},
+  "fdm_fuel": {"name": "FDM: Hvad hedder benzin og diesel i udlandet?", "url": "https://fdm.dk/alt-om-biler/koer-selv-ferie/trafikinformation/hvad-hedder-benzinen-udlandet", "as_of": "2025-05"}
+ },
+ "all": [
+  {"k": "tiere", "pet": true, "t": "Hund, Katze, Frettchen: EU-Heimtierausweis, Mikrochip und gültige Tollwutimpfung. Die Erstimpfung muss mindestens 21 Tage vor der Reise liegen (Tier bei der Impfung mindestens 12 Wochen alt).", "src": "eu_pets"},
+  {"k": "notruf", "t": "ADAC-Pannenhilfe im Ausland rund um die Uhr: +49 89 22 22 22.", "src": "w", "abroad": true}
+ ],
+ "countries": {
+  "DE": {
+   "name": "Deutschland", "adac": "deutschland", "as_of": "2026-12",
+   "diesel": "Diesel",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: eine im Fahrzeug mitführen (unabhängig von der Zahl der Insassen).", "src": "f", "s": "Warnweste an Bord"},
+    {"k": "pflicht", "t": "Warndreieck und Verbandkasten (DIN 13164).", "src": "f"},
+    {"k": "pflicht", "heavy": true, "t": "Über 3,5 t: zusätzlich eine Warnleuchte mitführen.", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Gespann: zwei Außenspiegel (links und rechts).", "src": "f"},
+    {"k": "licht", "t": "Keine Lichtpflicht am Tag für Autos – Abblend- oder Tagfahrlicht wird empfohlen.", "src": "f"},
+    {"k": "promille", "t": "0,5 ‰ – unter 21 Jahren und in der Probezeit absolutes Alkoholverbot.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["10-15", "04-15"], "t": "Winterreifen bei Glätte, Schnee oder Matsch (situativ, kein fester Zeitraum). Es zählt nur das Alpine-Symbol, M+S allein reicht nicht mehr.", "src": "f"},
+    {"k": "verkehr", "t": "Radarwarner verboten. Radfahrer überholen mit 1,5 m Abstand innerorts, 2 m außerorts.", "src": "f"},
+    {"k": "dashcam", "t": "Rechtlich umstritten. Nur kurz und anlassbezogen aufzeichnen (etwa bei einem Unfall) – dauerhaftes Filmen verstößt gegen den Datenschutz. Aufnahmen nie veröffentlichen.", "src": "adac_dashcam"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich verboten. Erlaubt ist eine Nacht auf einem Parkplatz, um wieder fahrtüchtig zu werden – ohne campingähnlichen Betrieb.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. ADAC-Pannenhilfe 089 20 20 4000.", "src": "w"},
+    {"k": "bezahlen", "t": "Mit Kreditkarte könnt ihr fast überall bezahlen.", "src": "t"}
+   ]
+  },
+  "AT": {
+   "name": "Österreich", "adac": "oesterreich", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: mitführen. Der Fahrer muss sie anziehen, wenn er außerorts oder auf der Autobahn nach Panne oder Unfall aussteigt.", "src": "f", "s": "Warnweste außerorts"},
+    {"k": "pflicht", "t": "Ein Satz Ersatzlampen wird empfohlen (nicht bei Xenon-/LED-Scheinwerfern).", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Anhänger über 750 kg: Unterlegkeil Pflicht. Dazu eine Sicherungsverbindung (Abreißseil) zum Zugfahrzeug.", "src": "f"},
+    {"k": "pflicht", "t": "Ladung oder Heckträger mehr als 1 m über das Heck: kennzeichnen (weiße Tafel 25 × 40 cm mit rotem Rand). Eine italienische Warntafel genügt.", "src": "adac_warnweste"},
+    {"k": "promille", "t": "0,5 ‰ – mit Probeführerschein 0,1 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "period": ["11-01", "04-15"], "t": "Winterreifen an allen Rädern bei winterlichen Verhältnissen. Schneeketten auf mindestens zwei Antriebsrädern statt Winterreifen nur bei (fast) geschlossener Schnee- oder Eisdecke.", "src": "oeamtc_winter", "s": "Winterreifen bei Schnee"},
+    {"k": "winter", "heavy": true, "period": ["11-01", "04-15"], "t": "Über 3,5 t: Lkw brauchen unabhängig vom Wetter Winterreifen an einer Antriebsachse und müssen Schneeketten mitführen. Für Wohnmobile über 3,5 t empfiehlt der ADAC dieselbe Ausrüstung.", "src": "adac_winter"},
+    {"k": "verkehr", "t": "Radarwarner verboten.", "src": "f"},
+    {"k": "dashcam", "t": "Nur mit Genehmigung der Datenschutzbehörde und nur für den privaten Gebrauch.", "src": "f", "s": "Dashcam nur mit Genehmigung"},
+    {"k": "stehen", "t": "Freies Campen fast überall verboten. Gemeinden können eigene Regeln erlassen, auf Privatgrund nur mit Erlaubnis.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ÖAMTC: +43 1 711 99 0.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) gibt es, ihr braucht einen Dish-Adapter. Reservekanister bis 10 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Kreditkarten an allen größeren Tankstellen. In kleinen Läden und auf dem Land ist Bargeld wichtig.", "src": "t"}
+   ]
+  },
+  "CH": {
+   "name": "Schweiz", "adac": "schweiz", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: Dish, teils ACME)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: keine Pflicht – beim Aussteigen nach Panne oder Unfall dringend empfohlen.", "src": "f"},
+    {"k": "pflicht", "heavy": true, "t": "Wohnmobil über 3,5 t: Feuerlöscher mit 6 kg Füllung, leicht erreichbar.", "src": "f", "s": "Feuerlöscher 6 kg"},
+    {"k": "pflicht", "trailer": true, "t": "Sicherungsverbindung des Anhängers an einer Öse oder einem Bügel befestigen.", "src": "f"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblendlicht – außerhalb von Tunneln reicht Tagfahrlicht.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,5 ‰ – für Fahranfänger 0,1 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["10-15", "04-30"], "t": "Keine allgemeine Winterreifenpflicht. Wo das Schild „Schneeketten obligatorisch“ steht, nur mit Ketten auf mindestens zwei Antriebsrädern.", "src": "f"},
+    {"k": "womo", "trailer": true, "t": "Gespanne dürfen auf dreispurigen Autobahnen die linke Spur nicht benutzen.", "src": "f"},
+    {"k": "verkehr", "t": "Radarwarner und die Blitzer-Warnung im Navi sind verboten.", "src": "f"},
+    {"k": "dashcam", "t": "Besser nicht benutzen – der ADAC rät davon ab.", "src": "f"},
+    {"k": "stehen", "t": "Nicht generell verboten, aber viele Kantone und Gemeinden schränken ein. In Naturschutzgebieten, Nationalparks und Wildruhezonen immer verboten.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub TCS: +41 22 417 27 27.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) mit Dish-, teils ACME-Adapter. Reservekanister bis 25 l zollfrei.", "src": "t"},
+    {"k": "bezahlen", "t": "Tankautomaten nehmen Scheine, Kreditkarte oder Bankkarte (Maestro/V PAY). Auf dem Land eher Bargeld.", "src": "t"}
+   ]
+  },
+  "LI": {
+   "name": "Liechtenstein", "adac": "liechtenstein", "as_of": "2026-12",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: keine Pflicht – beim Aussteigen nach Panne oder Unfall dringend empfohlen.", "src": "f"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblend- oder Tagfahrlicht.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,8 ‰.", "src": "f", "s": "0,8 ‰"},
+    {"k": "dashcam", "t": "Der ADAC nennt für Liechtenstein keine Regel. Im Zweifel nicht dauerhaft filmen und Aufnahmen nicht veröffentlichen.", "src": "adac_dashcam"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ACFL: +423 239 94 98.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) gibt es nicht.", "src": "f"},
+    {"k": "bezahlen", "t": "Währung Franken (CHF). Die meisten Tankstellen nehmen Kreditkarten.", "src": "f"}
+   ]
+  },
+  "FR": {
+   "name": "Frankreich", "adac": "frankreich", "as_of": "2026-12",
+   "diesel": "Gazole", "lpg": "GPL",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: griffbereit im Fahrzeug, vor dem Aussteigen bei Panne oder Unfall anziehen.", "src": "f", "s": "Warnweste beim Aussteigen"},
+    {"k": "pflicht", "t": "Warndreieck auf Landstraßen und innerorts.", "src": "f", "s": "Warndreieck"},
+    {"k": "pflicht", "heavy": true, "t": "Über 3,5 t: „Angles morts“-Aufkleber (toter Winkel) an beiden Seiten und am Heck – gilt auch für ausländische Wohnmobile und Gespanne.", "src": "f", "s": "Toter-Winkel-Aufkleber"},
+    {"k": "pflicht", "heavy": true, "t": "Wohnmobil über 3,5 t: Tempo-Aufkleber am Heck empfohlen (für ausländische Fahrzeuge umstritten).", "src": "f"},
+    {"k": "pflicht", "t": "Ladung oder Heckträger mehr als 1 m über das Heck: reflektierend kennzeichnen. Eine italienische Warntafel genügt.", "src": "adac_warnweste"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten drei Jahren mit Führerschein 0,2 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "period": ["11-01", "03-31"], "t": "In vielen Bergdepartements: Winterreifen (nur 3PMSF-Symbol, mind. 3,5 mm) – oder Schneeketten/Schneesocken mitführen und bei Schnee auf die Antriebsräder. Mit Ketten max. 50 km/h.", "src": "adac_winter", "s": "Winterpflicht in den Bergen"},
+    {"k": "verkehr", "t": "Radarwarner verboten, auch die Blitzer-Warnung im Navi. Telefonieren nur mit Freisprechanlage.", "src": "f"},
+    {"k": "dashcam", "t": "Erlaubt. Wollt ihr Aufnahmen nach einem Unfall als Beweis nutzen, sagt es den Beteiligten gleich vor Ort.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen verboten – vor allem auf öffentlichen Straßen, am Strand, bei Sehenswürdigkeiten und in Schutzgebieten. Auf Privatgrund nur mit Erlaubnis.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Panne auf der Autobahn: Hilfe nur über die Notrufsäule oder 112. Den Abschleppdienst schickt die Polizei, die Gebühren sind gesetzlich festgelegt und vor Ort zu zahlen.", "src": "w"},
+    {"k": "sprit", "t": "Autogas = GPL, Erdgas = GNV.", "src": "t"},
+    {"k": "bezahlen", "t": "Karte und kontaktlos sehr verbreitet, etwas Bargeld trotzdem mitnehmen.", "src": "w"},
+    {"k": "tiere", "pet": true, "t": "Bestimmte Hunderassen sind verboten oder nur mit Auflagen erlaubt. Tiere im Auto sichern.", "src": "e"}
+   ]
+  },
+  "IT": {
+   "name": "Italien", "adac": "italien", "as_of": "2026-12",
+   "diesel": "Gasolio", "lpg": "GPL (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: Pflicht für jeden, der außerorts nach Panne oder Unfall aussteigt.", "src": "f", "s": "Warnweste außerorts"},
+    {"k": "pflicht", "t": "Heckträger (auch leer) oder Ladung über das Heck: rot-weiße Warntafel 50 × 50 cm, reflektierend, aus Metall. Bei voller Breite zwei Tafeln.", "src": "f", "s": "Warntafel für Heckträger"},
+    {"k": "pflicht", "trailer": true, "t": "Anhänger: runde Tempo-Plakette (70/80 km/h) für ausländische Gespanne nicht zwingend, aber dringend empfohlen.", "src": "f"},
+    {"k": "licht", "t": "Außerorts und auf der Autobahn ganzjährig Abblend- oder Tagfahrlicht.", "src": "f", "s": "Licht außerorts"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten drei Jahren mit Führerschein und für Berufskraftfahrer 0,0 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "period": ["11-15", "04-15"], "t": "Südtirol: auf der Brennerautobahn (A22) bis Affi und in Bozen Winterreifen oder Ketten – unabhängig vom Wetter. Sonst bestimmen die Provinzen, Schilder beachten.", "src": "adac_winter", "s": "Winterpflicht in Südtirol"},
+    {"k": "winter", "period": ["10-15", "04-15"], "t": "Aostatal: Winterausrüstung Pflicht (Winterreifen oder Ketten an Bord).", "src": "adac_winter"},
+    {"k": "verkehr", "t": "ZTL-Zonen in vielen Innenstädten: Einfahrt zu bestimmten Zeiten verboten, Kameras. Radarwarner verboten.", "src": "f"},
+    {"k": "dashcam", "t": "Erlaubt, wenn sie leicht abnehmbar ist und die Aufnahmen laufend überschreibt.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen fast überall verboten, streng in Nationalparks, Naturschutzgebieten und am Strand. Auf Privatgrund nur mit Erlaubnis.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ACI: +39 06 49 981.", "src": "w"},
+    {"k": "sprit", "t": "Autogas = GPL, Erdgas = Metano. Für Autogas braucht ihr einen Dish-Adapter.", "src": "t"},
+    {"k": "bezahlen", "t": "Kreditkarten meist ja – Tankautomaten nehmen teils nur Scheine.", "src": "t"}
+   ]
+  },
+  "ES": {
+   "name": "Spanien", "adac": "spanien", "as_of": "2026-12",
+   "diesel": "Gasóleo A", "lpg": "GLP (Adapter: Euronozzle)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: mitführen und außerorts beim Aussteigen tragen.", "src": "f", "s": "Warnweste außerorts"},
+    {"k": "pflicht", "t": "Warndreieck an Bord – deutsche Fahrzeuge dürfen es weiter nutzen, die V16-Warnleuchte ist nur für in Spanien zugelassene Fahrzeuge (z. B. Mietwagen) Pflicht.", "src": "f", "s": "Warndreieck"},
+    {"k": "pflicht", "t": "Heckträger (auch eingeklappt) oder Ladung über das Heck: rot-weiße Warntafel 50 × 50 cm.", "src": "f", "s": "Warntafel für Heckträger"},
+    {"k": "pflicht", "trailer": true, "t": "Gespann über 12 m: gelbe Tafel mit rotem Rand am Heck (eine 130 × 25 cm oder zwei 50 × 25 cm). Deutsche Tafeln nach ECE 70.01 gelten.", "src": "f"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten zwei Jahren mit Führerschein 0,3 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["11-01", "03-31"], "t": "Keine allgemeine Winterreifenpflicht. Ketten sind erlaubt (max. 50 km/h), Spikes verboten. Bei Schnee auf Autobahnen Überholverbot.", "src": "f"},
+    {"k": "verkehr", "t": "Radarwarner verboten. An Pannenfahrzeugen 1,5 m Abstand und mindestens 20 km/h langsamer vorbei. Abschleppen durch Privatautos verboten.", "src": "f"},
+    {"k": "dashcam", "t": "Erlaubt, aber mit geringer Auflösung. Nicht benötigte Aufnahmen nach 5 Tagen löschen und vor fremdem Zugriff schützen.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich verboten. An der Mittelmeerküste, in Naturreservaten und Urlaubsorten streng kontrolliert, hohe Bußgelder.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclubs: RACE +34 915 94 72 75, RACC +34 900 357 357.", "src": "w"},
+    {"k": "sprit", "t": "Autogas = GLP, Adapter Euronozzle (vereinzelt Bajonett).", "src": "t"},
+    {"k": "bezahlen", "t": "An Tankstellen mit Personal klappt Kreditkarte meist. Tankautomaten nehmen deutsche Kreditkarten oft nicht (nachts, auf dem Land, am Wochenende) – Bankkarte mit Chip geht.", "src": "t"}
+   ]
+  },
+  "PT": {
+   "name": "Portugal", "adac": "portugal", "as_of": "2026-12",
+   "diesel": "Gasóleo", "lpg": "GPL (Adapter: Euronozzle)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: Der Fahrer muss sie außerorts beim Aussteigen tragen.", "src": "adac_warnweste", "s": "Warnweste außerorts"},
+    {"k": "pflicht", "t": "Ladung oder Heckträger über das Heck (max. 45 cm): rot-weiße Warntafel. Die spanische Tafel gilt auch hier.", "src": "f"},
+    {"k": "licht", "t": "Für Autos keine Lichtpflicht am Tag (nur Motorräder).", "src": "f"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten drei Jahren mit Führerschein 0,2 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "dashcam", "t": "Besser nicht benutzen – der ADAC rät wegen des Datenschutzes ab.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich verboten, auch auf Privatgelände.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ACP: +351 213 18 01 00.", "src": "w"},
+    {"k": "sprit", "t": "Autogas = GPL, Adapter Euronozzle.", "src": "t"},
+    {"k": "bezahlen", "t": "Visa und Mastercard verbreitet, kleine Läden oft nur bar.", "src": "w"}
+   ]
+  },
+  "NL": {
+   "name": "Niederlande", "adac": "niederlande", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: Bajonett)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: keine Pflicht – beim Aussteigen außerorts oder auf der Autobahn empfohlen.", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Anhänger: Sicherungsverbindung (Seil, Kette oder Abreißseil) an einer eigenen Öse.", "src": "f"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten fünf Jahren mit Führerschein 0,2 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["11-01", "03-31"], "t": "Keine Winterreifenpflicht. Schneeketten und Spikes sind verboten.", "src": "f"},
+    {"k": "verkehr", "t": "Radarwarner verboten.", "src": "f"},
+    {"k": "dashcam", "t": "Erlaubt, wenn sie leicht abnehmbar ist und die Aufnahmen laufend überschreibt.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen strikt verboten, auch auf Privatgrund. Manche Gemeinden haben eigene Übernachtungsparkplätze.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ANWB: +31 88 269 22 22.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) mit Bajonett-Adapter – an Automaten-Tankstellen meist kein LPG.", "src": "t"},
+    {"k": "bezahlen", "t": "Kreditkarte an den meisten Tankstellen, Maestro/V PAY vielfach.", "src": "t"}
+   ]
+  },
+  "BE": {
+   "name": "Belgien", "adac": "belgien", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: ACME)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: tragen, wenn ihr auf Autobahn oder Kraftfahrstraße aussteigt.", "src": "f", "s": "Warnweste auf der Autobahn"},
+    {"k": "pflicht", "t": "Ladung oder Heckträger mehr als 1 m über das Heck: rot-weiße Tafel 50 × 50 cm, nachts zusätzlich rotes Licht.", "src": "f"},
+    {"k": "promille", "t": "0,5 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["11-01", "03-31"], "t": "Keine allgemeine Winterreifenpflicht. Ketten nur bei (fast) geschlossener Schnee- oder Eisdecke.", "src": "adac_winter"},
+    {"k": "verkehr", "t": "Umweltzonen in Antwerpen, Brüssel und Gent – ausländische Fahrzeuge vorher registrieren. Radarwarner verboten.", "src": "t"},
+    {"k": "dashcam", "t": "Besser nicht benutzen – der ADAC rät davon ab.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich verboten, vor allem an der Küste und in Flandern. Auf Privatgrund nur mit ausdrücklicher Erlaubnis.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub TCB: +32 2 286 33 32.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) fast überall, Adapter ACME. Erdgas = aardgas / gaz naturel.", "src": "t"},
+    {"k": "bezahlen", "t": "An der Kasse meist Kreditkarte – Tankautomaten nehmen deutsche Kreditkarten teils nicht. Etwas Bargeld mitnehmen.", "src": "t"}
+   ]
+  },
+  "LU": {
+   "name": "Luxemburg", "adac": "luxemburg", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: ACME)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: anziehen, wenn ihr auf Autobahn oder Schnellstraße nach Panne oder Unfall aussteigt.", "src": "f", "s": "Warnweste auf der Autobahn"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten zwei Jahren mit Führerschein 0,2 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["11-01", "03-31"], "t": "Winterreifen (M+S oder Alpine) bei Schnee, Matsch, Glatteis oder Reif – ohne festen Zeitraum.", "src": "adac_winter"},
+    {"k": "womo", "trailer": true, "t": "Gespanne über 3,5 t oder über 7 m Länge: mindestens 50 m Abstand hinter einem anderen Gespann.", "src": "f", "s": "50 m Abstand"},
+    {"k": "dashcam", "t": "Besser nicht benutzen – der ADAC rät davon ab.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich nicht erlaubt.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ACL: +352 4 50 04 51.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) mit ACME-Adapter. Reservekanister bis 10 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Karte und kontaktlos sehr verbreitet.", "src": "w"}
+   ]
+  },
+  "DK": {
+   "name": "Dänemark", "adac": "daenemark", "as_of": "2026-12",
+   "lpg": "Autogas (Adapter: Bajonett oder Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: keine Pflicht – beim Aussteigen nach Panne oder Unfall dringend empfohlen.", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Abreißseil an einer Öse befestigen – über den Kugelkopf legen ist nicht erlaubt.", "src": "f"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblend- oder Tagfahrlicht.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten drei Jahren mit Führerschein 0,2 ‰. Strafen richten sich nach dem Einkommen, das Fahrzeug kann beschlagnahmt werden.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "relevant": ["11-01", "03-31"], "t": "Winterreifen bei winterlichen Verhältnissen (kein fester Zeitraum).", "src": "adac_winter"},
+    {"k": "womo", "trailer": true, "t": "Gespann 100 km/h nur nach Prüfung in einer dänischen Prüfstelle mit dänischer Plakette.", "src": "f"},
+    {"k": "verkehr", "t": "Umweltzonen in Aalborg, Aarhus, Frederiksberg, Kopenhagen und Odense – ältere Diesel dürfen nicht hinein.", "src": "t"},
+    {"k": "dashcam", "t": "Erlaubt. Wollt ihr Aufnahmen nach einem Unfall als Beweis nutzen, sagt es den Beteiligten gleich vor Ort.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich nicht erlaubt. Auf Privatgrund vorher den Eigentümer fragen.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub FDM: +45 70 13 30 40.", "src": "w"},
+    {"k": "sprit", "t": "Autogas mit Bajonett- oder Dish-Adapter. Reservekanister höchstens 10 l empfohlen, auf Fähren evtl. verboten.", "src": "t"},
+    {"k": "bezahlen", "t": "Bargeld wird selten genommen. Tankautomaten: Kreditkarte, teils Bankkarte mit PIN. MobilePay geht für Touristen nicht.", "src": "t", "s": "kaum Bargeld"}
+   ]
+  },
+  "NO": {
+   "name": "Norwegen", "adac": "norwegen", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: Bajonett)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: für ausländische Fahrzeuge keine Pflicht, nur für in Norwegen zugelassene (z. B. Mietwagen). Dringend empfohlen.", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Ungebremster Anhänger: Sicherungsseil Pflicht.", "src": "f"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblend- oder Tagfahrlicht.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,2 ‰.", "src": "f", "s": "0,2 ‰"},
+    {"k": "winter", "heavy": false, "relevant": ["10-15", "04-30"], "t": "Bis 3,5 t: keine feste Winterreifenpflicht – ohne Winterreifen bei Schnee und Eis Ketten nötig.", "src": "f"},
+    {"k": "winter", "heavy": true, "period": ["11-15", "03-31"], "t": "Über 3,5 t (auch Anhänger): Winterreifen Pflicht (Alpine, M+S oder Spikes, mind. 5 mm). Die Kettenpflicht gilt nicht für Wohnmobile von 3,5 bis 7,5 t.", "src": "f", "s": "Winterreifen über 3,5 t"},
+    {"k": "dashcam", "t": "Erlaubt, wenn sie leicht abnehmbar ist und die Aufnahmen laufend überschreibt.", "src": "f"},
+    {"k": "stehen", "t": "Mit dem Wohnmobil nur auf gekennzeichneten Flächen oder am Rand von Straßen in unbewirtschafteten Gebieten, wenn kein Schild es verbietet. Mehr als zwei Nächte am selben Ort nur mit Erlaubnis des Grundbesitzers.", "src": "f"},
+    {"k": "notruf", "t": "Polizei 112, Rettung 113, Feuerwehr 110. Partnerclub KNA: +47 21 60 49 00.", "src": "w"},
+    {"k": "sprit", "t": "Im Winter Winter- oder Polardiesel. „Avgiftsfri“ Diesel ist nur für Busse. Reservekanister bis 10 l, auf Fähren meist verboten.", "src": "t"},
+    {"k": "bezahlen", "t": "Kreditkarte mit PIN fast überall, Bargeld selten.", "src": "t", "s": "kaum Bargeld"},
+    {"k": "tiere", "pet": true, "t": "Hunde: Bandwurmbehandlung 1 bis 5 Tage (24–120 Stunden) vor der Einreise, im Heimtierausweis eingetragen.", "src": "eu_pets", "s": "Bandwurmkur für Hunde"}
+   ]
+  },
+  "SE": {
+   "name": "Schweden", "adac": "schweden", "as_of": "2026-12",
+   "diesel": "Diesel", "lpg": "LPG (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: keine genaue Regelung, also keine Pflicht – beim Aussteigen nach Panne oder Unfall trotzdem empfohlen.", "src": "tonline_warnweste"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblend- oder Tagfahrlicht – auch bei Mitternachtssonne.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,2 ‰.", "src": "f", "s": "0,2 ‰"},
+    {"k": "winter", "heavy": false, "period": ["12-01", "03-31"], "t": "Bis 3,5 t: Winterreifen (M+S, Alpine oder Spikes, mind. 3 mm) bei winterlichen Verhältnissen.", "src": "adac_winter", "s": "Winterreifen bei Schnee"},
+    {"k": "winter", "heavy": true, "period": ["11-10", "04-10"], "t": "Über 3,5 t: Winterreifen unabhängig vom Wetter, mindestens 5 mm Profil.", "src": "adac_winter", "s": "Winterreifen über 3,5 t"},
+    {"k": "verkehr", "t": "City-Maut in Stockholm und Göteborg zu bestimmten Zeiten.", "src": "t"},
+    {"k": "dashcam", "t": "Erlaubt, wenn sie leicht abnehmbar ist und die Aufnahmen laufend überschreibt.", "src": "f"},
+    {"k": "stehen", "t": "Frei übernachten darf man nur mit dem Zelt. Wohnmobile müssen auf gekennzeichneten Flächen stehen, auf Privatgrund nur mit Zustimmung.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112.", "src": "w"},
+    {"k": "sprit", "t": "RME ist reiner Rapsdiesel (100 % Rapsmethylester). Automaten-Säulen haben teils keinen Diesel, im Norden große Abstände. Reservekanister im Land bis 30 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Bargeld wird selten genommen. An Tankstellen Kreditkarte – deutsche Girokarten meist nicht. Parken per App.", "src": "t", "s": "kaum Bargeld"}
+   ]
+  },
+  "PL": {
+   "name": "Polen", "adac": "polen", "as_of": "2026-12",
+   "diesel": "Olej napędowy (ON)", "lpg": "LPG (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: für alle Insassen, die nach Panne oder Unfall aussteigen.", "src": "f", "s": "Warnweste für alle"},
+    {"k": "pflicht", "t": "Feuerlöscher für ausländische Fahrzeuge meist keine Pflicht, aber empfohlen.", "src": "f"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblend- oder Tagfahrlicht.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,2 ‰.", "src": "f", "s": "0,2 ‰"},
+    {"k": "winter", "relevant": ["11-01", "03-31"], "t": "Keine allgemeine Winterreifenpflicht. Ketten bei Schnee und Eis erlaubt, Spikes verboten.", "src": "f"},
+    {"k": "dashcam", "t": "Erlaubt, wenn sie leicht abnehmbar ist und die Aufnahmen laufend überschreibt.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich verboten, vor allem an der Küste und in Nationalparks (häufig kontrolliert).", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub PZM: +48 22 542 01 00.", "src": "w"},
+    {"k": "sprit", "t": "Autogas mit Dish-Adapter. Reservekanister bis 20 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Karte an den meisten Tankstellen, auf dem Land Bargeld wichtig.", "src": "t"}
+   ]
+  },
+  "CZ": {
+   "name": "Tschechien", "adac": "tschechien", "as_of": "2026-12",
+   "diesel": "Nafta", "lpg": "LPG (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: Der Fahrer muss sie innerorts und außerorts beim Aussteigen tragen.", "src": "adac_warnweste", "s": "Warnweste"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblend- oder Tagfahrlicht.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,0 ‰ – absolutes Alkoholverbot.", "src": "f", "s": "0,0 ‰"},
+    {"k": "winter", "heavy": false, "period": ["11-01", "03-31"], "t": "Bis 3,5 t: Winterreifen (M+S) auf allen Achsen bei Schnee, Eis, Matsch oder unter 4 °C, mind. 4 mm.", "src": "f", "s": "Winterreifen bei Schnee"},
+    {"k": "winter", "heavy": true, "period": ["11-01", "03-31"], "t": "Über 3,5 t: Winterreifen (M+S) auf der Antriebsachse bei winterlichen Verhältnissen, mind. 6 mm.", "src": "f", "s": "Winterreifen bei Schnee"},
+    {"k": "verkehr", "t": "Autogas- und Erdgasfahrzeuge dürfen nicht in Tiefgaragen und Parkhäuser.", "src": "f"},
+    {"k": "dashcam", "t": "Erlaubt, aber mit geringer Auflösung. Nicht benötigte Aufnahmen nach 5 Tagen löschen und vor fremdem Zugriff schützen.", "src": "f"},
+    {"k": "stehen", "t": "Freies Campen nicht erlaubt, auf Privatgrund nur mit Erlaubnis.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub ÚAMK: +420 261 194 123.", "src": "w"},
+    {"k": "sprit", "t": "Autogas (LPG) fast überall, Dish-Adapter. Reservekanister bis 10 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Tankautomaten nehmen Scheine oder Kreditkarte. Auf dem Land Bargeld wichtig.", "src": "t"}
+   ]
+  },
+  "SI": {
+   "name": "Slowenien", "adac": "slowenien", "as_of": "2026-12",
+   "diesel": "Dizel", "lpg": "Avtoplin / UNP (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: anziehen, wenn ihr auf Autobahn oder Schnellstraße nach Panne oder Unfall aussteigt.", "src": "f", "s": "Warnweste auf der Autobahn"},
+    {"k": "pflicht", "t": "Ersatzlampen empfohlen.", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Ungebremster Anhänger: Sicherungsseil oder Kette, gebremster: Abreißseil.", "src": "f"},
+    {"k": "licht", "t": "Ganzjährig auf allen Straßen Abblendlicht (Tagfahrlicht reicht).", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,5 ‰ – in den ersten zwei Jahren und unter 21 Jahren 0,0 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "winter", "heavy": false, "period": ["11-15", "03-15"], "t": "Bis 3,5 t: Winterreifen (mind. 3 mm) – oder Sommerreifen und Ketten an Bord. Auch außerhalb des Zeitraums bei Schnee. Spikes verboten.", "src": "f", "s": "Winterausrüstung"},
+    {"k": "winter", "heavy": true, "period": ["11-15", "03-15"], "t": "Über 3,5 t: Winterreifen mindestens an den Antriebsrädern – oder Sommerreifen und Ketten an Bord.", "src": "f", "s": "Winterausrüstung"},
+    {"k": "verkehr", "t": "Radarwarner verboten. Beim Rückwärtsfahren Warnblinker.", "src": "f"},
+    {"k": "dashcam", "t": "Keine konkrete gesetzliche Regel. Für den privaten Gebrauch wohl zulässig, wenn ihr den Datenschutz beachtet.", "src": "adac_dashcam"},
+    {"k": "stehen", "t": "Freies Campen grundsätzlich verboten, in Nationalparks streng kontrolliert.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub AMZS: +386 1 5305 300.", "src": "w"},
+    {"k": "sprit", "t": "Autogas = Avtoplin, Plin oder UNP, Dish-Adapter. Reservekanister bis 10 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Kreditkarte und Girokarte an den meisten Tankstellen.", "src": "t"}
+   ]
+  },
+  "HR": {
+   "name": "Kroatien", "adac": "kroatien", "as_of": "2026-12",
+   "diesel": "Dizel / Eurodizel", "lpg": "Plin (Adapter: Dish)",
+   "rules": [
+    {"k": "pflicht", "t": "Warnweste: mitführen und außerorts beim Aussteigen anziehen.", "src": "f", "s": "Warnweste außerorts"},
+    {"k": "pflicht", "t": "Ersatzlampen empfohlen.", "src": "f"},
+    {"k": "pflicht", "trailer": true, "t": "Gespann: ein zweites Warndreieck mitführen.", "src": "f", "s": "zweites Warndreieck"},
+    {"k": "licht", "period": ["11-01", "03-31"], "t": "Abblendlicht am Tag auf allen Straßen.", "src": "f", "s": "Licht am Tag"},
+    {"k": "promille", "t": "0,5 ‰ – unter 25 Jahren 0,0 ‰.", "src": "f", "s": "0,5 ‰"},
+    {"k": "promille", "heavy": true, "t": "Fahrer von Fahrzeugen über 3,5 t: 0,0 ‰.", "src": "f", "s": "0,0 ‰ über 3,5 t"},
+    {"k": "winter", "period": ["11-15", "04-15"], "t": "Auf den Winterstrecken (Autobahnen A1–A6 und viele Staatsstraßen): Winterausrüstung Pflicht. In Lika und Gorski Kotar Ketten mitführen und bei Schnee aufziehen. Spikes verboten.", "src": "f", "s": "Winterausrüstung"},
+    {"k": "dashcam", "t": "Erlaubt, wenn ihr die Datenschutzregeln einhaltet.", "src": "tonline_dashcam"},
+    {"k": "stehen", "t": "Freies Campen überall verboten, an der Küste und in Nationalparks streng kontrolliert, hohe Bußgelder.", "src": "f"},
+    {"k": "notruf", "t": "Notruf 112. Partnerclub HAK: +385 1 66 11 999.", "src": "w"},
+    {"k": "sprit", "t": "Autogas = plin, Dish-Adapter. Reservekanister bis 10 l.", "src": "t"},
+    {"k": "bezahlen", "t": "Karte in Städten meist möglich, sonst Bargeld wichtig. Parkautomaten: bar oder per SMS.", "src": "w"}
+   ]
+  }
+ }
+}
