@@ -3,3 +3,5 @@ __pycache__/
 .env
 app/faq/
 .superpowers/
+/valhalla/
+/docker-compose.yml

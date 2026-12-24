@@ -1,3 +1,17 @@
+# go-pmtiles: schneidet den Kartenstreifen fuer RigNavi-Reisepakete aus dem Protomaps-Build. Je Prozessor eine Datei
+# (sha256 aus dem GitHub-Release); Docker laedt nur die passende (TARGETARCH setzt BuildKit selbst).
+ARG PMTILES_VERSION=1.31.2
+FROM scratch AS pmtiles-arm64
+ARG PMTILES_VERSION
+ADD --checksum=sha256:f8bd47e7ea866863489cad588fbaf2f31f42e5821f7a03f009b3769f05801cb1 \
+    https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/go-pmtiles_${PMTILES_VERSION}_Linux_arm64.tar.gz /pmtiles.tgz
+FROM scratch AS pmtiles-amd64
+ARG PMTILES_VERSION
+ADD --checksum=sha256:3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f \
+    https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz /pmtiles.tgz
+# hadolint ignore=DL3006
+FROM pmtiles-${TARGETARCH} AS pmtiles
+
 # Basis-Image per Digest festgenagelt: ein Build nimmt nie ungefragt ein anderes Image.
 # Auffrischen (Sicherheitsupdates von Debian/Python): tools/update-deps.sh – setzt Digest UND requirements.lock neu.
 FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f
@@ -18,12 +32,7 @@ RUN apt-get update \
 COPY requirements.lock .
 RUN pip install --no-cache-dir --require-hashes --no-deps -r requirements.lock
 
-# go-pmtiles: schneidet den Kartenstreifen fuer RigNavi-Reisepakete aus dem Protomaps-Build
-# (Release ohne Pruefsummen-Datei -> sha256 beim Festlegen der Version selbst ermittelt)
-ARG PMTILES_VERSION=1.31.2
-ARG PMTILES_SHA256=f8bd47e7ea866863489cad588fbaf2f31f42e5821f7a03f009b3769f05801cb1
-ADD --checksum=sha256:${PMTILES_SHA256} \
-    https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/go-pmtiles_${PMTILES_VERSION}_Linux_arm64.tar.gz /tmp/pmtiles.tgz
+COPY --from=pmtiles /pmtiles.tgz /tmp/pmtiles.tgz
 RUN tar -xzf /tmp/pmtiles.tgz -C /usr/local/bin pmtiles && rm /tmp/pmtiles.tgz && pmtiles version
 
 # Offline-Kartenstil (tools/navistyle.sh)

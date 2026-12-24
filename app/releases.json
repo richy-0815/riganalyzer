@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.79.2",
+  "date": "2026-12-24",
+  "app": "beide",
+  "title": "Anleitung für den eigenen Server",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Eigener Server: Der Container baut fehlende OSM-Daten wieder selbst (Aufruf von build_db.py fehlte). Neu im Repo: ROUTING.md, werkzeuge/valhalla-bauen.sh, docker-compose.beispiel.yml; das Image lässt sich auch auf x86 bauen.",
+    "both"
+   ]
+  ]
+ },
+ {
   "version": "0.79.1",
   "date": "2026-12-24",
   "app": "beide",

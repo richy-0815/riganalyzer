@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.79.1"
+VERSION = "0.79.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -2931,6 +2931,11 @@ def _region_due(region, legacy=None):
     return region not in (legacy if legacy is not None else _legacy_regions())
 
 
+def _build_cmd(region):
+    """Befehl fuer den Bau einer Region (eigene Funktion: bis 0.79.1 fehlte build_db.py, der Bau scheiterte immer)."""
+    return ["nice", "-n", "10", sys.executable, os.path.join(HERE, "build_db.py"), region_file(region), region]
+
+
 def _maintain_db():
     """Haelt je Region eine DB-Datei aktuell (erster Start, dann alle OSM_MAX_AGE_DAYS).
     Jede Region wird fuer sich gebaut und atomar ersetzt: ein Neustart des Containers
@@ -2948,8 +2953,8 @@ def _maintain_db():
             db_state.update(building=region, started=time.time())
             log.info("Baue OSM-DB fuer %s ...", region)
             try:
-                r = subprocess.run(["nice", "-n", "10", sys.executable,  # noqa: S603,S607 – feste Argumente, Region aus der Konfiguration os.path.join(HERE, "build_db.py"),
-                                    region_file(region), region], capture_output=True, text=True, timeout=6 * 3600)
+                r = subprocess.run(_build_cmd(region), capture_output=True, text=True,  # noqa: S603 – feste Argumente
+                                   timeout=6 * 3600)
                 if r.returncode != 0:
                     db_state["last_error"] = f"{region}: " + (r.stderr or r.stdout)[-500:]
                     log.error("OSM-DB-Build %s fehlgeschlagen: %s", region, db_state["last_error"])

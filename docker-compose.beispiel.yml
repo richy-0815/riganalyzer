@@ -1,0 +1,35 @@
+# Beispiel fuer einen eigenen RigAnalyzer mit Routenplaner. Anleitung: ROUTING.md
+services:
+  riganalyzer:
+    build: .
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      RA_APP: rig
+      PUBLIC_RIG: https://rig.example.org
+      VALHALLA_URL: http://valhalla:8002
+      VALHALLA_TAR: /valhalla-data/valhalla_tiles.tar
+      OSM_REGIONS: europe/liechtenstein
+      PLAN_AREA: Liechtenstein
+      PLAN_COUNTRIES: li
+      PLAN_VIEWBOX: "9.4,47.3,9.7,47.0"
+      MAIL_OFF: "1"
+      REPORT: "0"
+    volumes:
+      - daten:/data
+      - ./valhalla:/valhalla-data:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - valhalla
+
+  valhalla:
+    image: ghcr.io/valhalla/valhalla:3.9.1
+    restart: unless-stopped
+    user: "65534:65534"
+    command: ["valhalla_service", "/valhalla/valhalla.json", "2"]
+    volumes:
+      - ./valhalla:/valhalla:ro
+
+volumes:
+  daten:

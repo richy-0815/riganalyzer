@@ -156,6 +156,8 @@ uvicorn main:app --port 8765
 
 **Betrieb in Produktion:** Container `rideanalyzer` (uvicorn :8000) hinter einem Reverse-Proxy.
 
+**Eigener Server mit Routenplaner:** [`ROUTING.md`](ROUTING.md) führt durch Routing-Daten, Compose-Datei, Login und HTTPS – auch als Grundlage für die Navi-Apps RigNavi.
+
 ---
 
 ## 👤 Registrierung &amp; Admin
