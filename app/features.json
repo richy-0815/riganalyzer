@@ -168,6 +168,10 @@
     "title": "Routen planen",
     "items": [
      [
+      "Diese Reise",
+      "Eine Zeile im Planer für das, was sich je Reise ändert: Diesel und AdBlue beim Start und ein Schätzpreis für Diesel. Gespeichert und geteilt mit der Tour; Vorgabe ist das Fahrzeugprofil, auf Wunsch wird die Tour zur neuen Vorgabe."
+     ],
+     [
       "Punktliste mit Etappen",
       "Die Punkte gliedern sich in Etappen – je Nacht eine Gruppe mit km und Fahrzeit, zum Zuklappen. Jeder Punkt ist eine ruhige Zeile; aufgeklappt: Name, Durchfahren | Pause | Nacht, Nächte, Tageslimit ab hier, Autobahn bis hier, Details. Abschnitte ohne Autobahn stehen in der Liste, alle anderen bleiben still."
      ],
@@ -369,7 +373,7 @@
      ],
      [
       "Tank & AdBlue",
-      "Tankgröße, Verbrauch, Reserve, Füllstand beim Start, Dieselpreis; dazu AdBlue-Tank, -Verbrauch und -Füllstand."
+      "Tankgröße, Verbrauch, Reserve; dazu AdBlue-Tank und -Verbrauch. Füllstände und Schätzpreis stehen je Tour unter „Diese Reise“ im Planer."
      ],
      [
       "Umweltzonen-Angaben",

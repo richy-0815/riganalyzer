@@ -100,6 +100,19 @@
           <span class="hint" id="pl-import-st">Start, Ziel, Etappen und Zwischenpunkte der importierten Tour – danach mit eurem Fahrzeug neu planen.</span>
           <div class="pl-import-pick" id="pl-import-pick" hidden></div></div>
         <p class="hint" id="pl-empty">Noch keine Punkte: Ort suchen oder „Punkte auf der Karte setzen“ und in die Karte klicken. Der erste Punkt ist der Start, der letzte das Ziel; Punkte lassen sich auf der Karte verschieben und in der Liste mit ⠿ umsortieren.</p>
+        <div class="pl-reise" id="pl-reise">
+          <button type="button" class="pl-reise-sum" id="pl-reise-sum" aria-expanded="false" aria-controls="pl-reise-edit">
+            <svg class="k-ico" aria-hidden="true"><use href="#i-fuel"/></svg><b>Diese Reise</b><span id="pl-reise-txt"></span><span class="pl-reise-own" id="pl-reise-own" hidden>eigene Werte</span><i aria-hidden="true">✎</i></button>
+          <div class="pl-reise-edit" id="pl-reise-edit" hidden>
+            <label>Diesel beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-r="start" aria-label="Diesel beim Start in Prozent"><i>%</i></span></label>
+            <label>AdBlue beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-r="adstart" aria-label="AdBlue beim Start in Prozent"><i>%</i></span></label>
+            <label>Schätzpreis Diesel <span><input type="text" inputmode="decimal" autocomplete="off" data-r="price" aria-label="Schätzpreis Diesel in Euro je Liter"><i>€/l</i></span></label>
+            <p class="hint">Gilt nur für diese Tour und wird mit ihr gespeichert. Der Schätzpreis zählt nur dort, wo es keine echten Preise gibt.</p>
+            <div class="pl-reise-act"><button type="button" class="linkbtn" id="pl-reise-def">Als Vorgabe fürs Fahrzeug merken</button>
+              <button type="button" class="linkbtn" id="pl-reise-reset" hidden>Vorgabe des Fahrzeugs nehmen</button>
+              <span class="hint" id="pl-reise-st" aria-live="polite"></span></div>
+          </div>
+        </div>
         <ol class="pl-list" id="pl-list"></ol>
         <div class="pl-mode ab-top"><span id="pl-ab-lbl">Autobahn</span> <button type="button" class="ab-chip" id="pl-ab" role="checkbox" aria-checked="true" aria-labelledby="pl-ab-lbl pl-ab" title="Autobahn auf allen Abschnitten erlauben oder meiden"></button>
           <select id="pl-mode" autocomplete="off" hidden aria-hidden="true" tabindex="-1"><option value="fast">Autobahn erlaubt</option><option value="noway">Autobahn meiden</option></select></div>
@@ -177,12 +190,9 @@
           <div class="tiles">
           <label>Tank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="20" data-max="400" id="v-tank"><i>l</i></span></label>
           <label>Verbrauch <span><input type="text" inputmode="decimal" autocomplete="off" data-min="3" data-max="50" id="v-cons"><i>l/100 km</i></span></label>
-          <label>Reserve <button type="button" class="v-i" data-tip="Diese Menge Diesel lässt der Tankplan immer im Tank." aria-label="Erklärung zu Reserve">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-reserve"><i>l</i></span></label>
-          <label>Füllstand beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-start"><i>%</i></span></label>
           <label>AdBlue-Tank <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-adtank"><i>l</i></span></label>
           <label>AdBlue-Verbrauch <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="5" id="v-adcons"><i>l/100 km</i></span></label>
-          <label>AdBlue beim Start <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-adstart"><i>%</i></span></label>
-          <label>Dieselpreis <button type="button" class="v-i" data-tip="Für die Kosten, wo es keine echten Preise gibt." aria-label="Erklärung zu Dieselpreis">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="5" id="v-price"><i>€/l</i></span></label>
+          <label>Reserve <button type="button" class="v-i" data-tip="Diese Menge Diesel lässt der Tankplan immer im Tank." aria-label="Erklärung zu Reserve">ⓘ</button> <span><input type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="100" id="v-reserve"><i>l</i></span></label>
           </div>
           <label class="chk"><input type="checkbox" id="v-truck"> Tankstellen mit Lkw-Säule bevorzugen</label>
           <label class="chk"><input type="checkbox" id="v-nomw"> Autobahn-Tankstellen meiden (meist deutlich teurer) – nur wenn nichts anderes in Reichweite ist</label>
@@ -407,6 +417,7 @@
 <script src="/static/queuetext.js"></script>
 <script src="/static-rig/routeoffset.js"></script>
 <script src="/static-rig/smoothzoom.js"></script>
+<script src="/static-rig/reisezeile.js"></script>
 <script src="/static-rig/rig.js"></script>
 <script src="/static-rig/camps-filter.js"></script>
 <script src="/static-rig/detailcard.js"></script>

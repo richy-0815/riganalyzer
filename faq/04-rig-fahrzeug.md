@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: rig
-zuletzt_geprueft: 2026-12-23
+zuletzt_geprueft: 2026-12-24
 ---
 # Fahrzeug, Umweltzonen, Tankplan, Wasser & Entsorgung
 
@@ -14,10 +14,18 @@ Im Fahrzeugprofil tragt ihr ein, was für die Prüfung zählt. Oben wählt ihr *
 | Abmessungen | Höhe, Breite, Länge, Wendekreis |
 | Gewicht | Gesamtgewicht, zulässiges Gesamtgewicht (beim Gespann: des Zugfahrzeugs), Achslast |
 | Fahren | Höchsttempo, beim Gespann die Tempo-100-Zulassung |
-| Diesel & AdBlue | Tankgröße, Verbrauch, Reserve, Füllstand beim Start, Dieselpreis; AdBlue-Tank, -Verbrauch und -Füllstand |
+| Diesel & AdBlue | Tankgröße, Verbrauch, Reserve; AdBlue-Tank und -Verbrauch |
 | Umweltzonen | Euro-Norm, Kraftstoff, Crit'Air-Vignette, Registrierung für Belgien/Niederlande |
 
 Das Profil wird an eurem Login gespeichert und gilt in jedem Browser. Mehrere Fahrzeuge (z. B. „Womo“ und „Womo + Hänger“) gehen als eigene Profile – anlegen, umbenennen, zurücksetzen und löschen im Menü „⋯“ neben dem Profil. Die Seitenansicht oben zeigt eure Maße; ein Klick auf ein Maß springt ins passende Feld. Vorbelegt ist ein Wohnmobil mit 7,43 m und 3,5 t. Jede Änderung rechnet sofort neu, ohne neuen Upload.
+
+## Wo trage ich Füllstand und Dieselpreis ein?
+
+Im Routenplaner in der Zeile **Diese Reise**: Diesel und AdBlue beim Start in Prozent und ein Schätzpreis für Diesel. Ein Klick auf die Zeile klappt die Felder auf. Die Werte gehören zur Tour – sie werden mit ihr gespeichert und geteilt. Weicht eine Tour vom Fahrzeug ab, steht „eigene Werte“ daneben.
+
+- Vorgabe für jede neue Tour sind die Werte eures Fahrzeugprofils. **Als Vorgabe fürs Fahrzeug merken** macht die Werte dieser Tour zur neuen Vorgabe.
+- **Vorgabe des Fahrzeugs nehmen** setzt die Tour wieder auf die Werte des Profils zurück.
+- Der Schätzpreis zählt nur dort, wo es keine echten Preise gibt (siehe unten).
 
 ## Was bedeuten Grün, Gelb und Rot – und „bitte prüfen“?
 
@@ -41,7 +49,7 @@ Je Zone auf der Route gibt es ein Urteil für euer Fahrzeug: **erlaubt**, **nich
 
 ## Wie entsteht der Tankplan?
 
-Aus Tankgröße, Verbrauch, Reserve und Füllstand rechnet der Plan konkrete Stopps: welche Tankstelle, nach wie vielen Kilometern, mit wie viel Litern ihr ankommt und wie viel ihr tankt. AdBlue läuft mit. Bei Reisen mit Etappen läuft der Tank über alle Etappen weiter.
+Aus Tankgröße, Verbrauch, Reserve und dem Füllstand unter „Diese Reise“ rechnet der Plan konkrete Stopps: welche Tankstelle, nach wie vielen Kilometern, mit wie viel Litern ihr ankommt und wie viel ihr tankt. AdBlue läuft mit. Bei Reisen mit Etappen läuft der Tank über alle Etappen weiter.
 
 - Teure Raststätten direkt an der Autobahn nimmt der Plan nur, wenn nichts anderes in Reichweite liegt.
 - Tankstellen bis 3 km hinter einer Ausfahrt zählen mit. Einen Abstecher gibt es nur, wenn er sich lohnt – der Plan sagt, wie viel er spart.
@@ -63,7 +71,7 @@ Ob eine Station auch Kassetten annimmt, steht selten in der Karte – im Zweifel
 |---|---|
 | Deutschland, Frankreich, Spanien, Italien, Dänemark | echte, aktuelle Preise je Tankstelle |
 | Norwegen, Schweden | amtlicher Landesschnitt |
-| sonst | euer Dieselpreis aus dem Profil bzw. der EU-Schnitt, mit Auf- und Abschlägen je Art der Tankstelle |
+| sonst | euer Schätzpreis aus „Diese Reise“ bzw. der EU-Schnitt, mit Auf- und Abschlägen je Art der Tankstelle |
 
 In Frankreich, Spanien und Italien fragt der Plan alle Tankstellen an der Strecke ab, nicht nur die rund um die Stopps – so findet er günstigere Stopps, und die übrigen Schätzungen richten sich nach den echten Preisen in der Nähe. In Frankreich kommen aus den amtlichen Daten auch **Lkw-Säule**, **24 h** (Automat), **Gasflaschen**, **Womo-Platz** (Ver- und Entsorgung) und Autobahn-Lage dazu. Tankstellen, an denen Diesel gerade ausverkauft ist, plant er nicht ein.
 

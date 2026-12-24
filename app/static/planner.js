@@ -3,6 +3,8 @@
    Nutzt die Globals der jeweiligen Seite: map, $, esc, uploadFile – im Rig zusaetzlich veh. */
 (function () {
   const RIG = typeof veh !== "undefined";
+  // Fahrzeug fuer den Server: Profil + Werte dieser Reise (#114 Stufe 3), Format unveraendert
+  const vehOut = () => (RIG && tourReise ? { ...veh, ...tourReise } : RIG ? veh : null);
   // Reisebudget (Ticket #96): Art und Gebuehr des Platzes am Nacht-Punkt merken – reisen mit der Tour und dem Teilen-Link
   const SITES = ["caravan_site", "camp_site", "free"];
   function campBudget(f, kind) {
@@ -275,6 +277,9 @@
     // Reisebudget (Ticket #96): Personen, eigene Posten, Standardpreise – gespeichert und geteilt mit der Tour
     budget() { return tourBudget; },
     setBudget(b) { tourBudget = b && Object.keys(b).length ? b : null; tourDirty(); },
+    // „Diese Reise“ (#114 Stufe 3): Füllstände beim Start und Schätzpreis – gespeichert und geteilt mit der Tour
+    reise() { return tourReise; },
+    setReise(r) { tourReise = r && Object.keys(r).length ? r : null; tourDirty(); },
     addNight(p) {
       // nur wenn das Ergebnis gerade aus dem Planer kommt – sonst wuerde eine alte Planer-Route die GPX ersetzen
       if (!RIG || !(window.plannerResult || line) || pts.length < 2 || pts.length >= 25) return false;
@@ -627,7 +632,7 @@
       const nm = (p) => (p.name ? p.name.split(",")[0] : "");
       const a = nm(pts[0]), b = nm(pts[pts.length - 1]);
       const name = a && b ? `${a} – ${b}` : a ? `Ab ${a}` : b ? `Nach ${b}` : "Geplante Route";
-      const reqBody = { points: pts.map(({ camp, poi, kind, charge, fee, site, price, ...q }) => q), mode: $("pl-mode").value, vehicle: RIG ? veh : null, name,
+      const reqBody = { points: pts.map(({ camp, poi, kind, charge, fee, site, price, ...q }) => q), mode: $("pl-mode").value, vehicle: vehOut(), name,
         ...(preferSel ? { prefer: preferSel.value } : {}),
         ...(RIG && avoided.size ? { avoid_zones: [...avoided] } : {}), ...avoidBody(),
         ...nightsBody() };
@@ -956,7 +961,7 @@
     naviBtn.disabled = true; st.textContent = "wird geschickt …";
     try {
       const r = await fetch("/api/trips", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: naviId, name: naviName, vehicle: veh, mode: naviMode, prefer: naviPrefer, stops: naviPts, ...avoidBody(),
+        body: JSON.stringify({ id: naviId, name: naviName, vehicle: vehOut(), mode: naviMode, prefer: naviPrefer, stops: naviPts, ...avoidBody(),
           pause: tourPause || undefined }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || "Schicken fehlgeschlagen");
@@ -1314,6 +1319,7 @@
   let tourId = null, tourName = "", tourDirtyFlag = false, tourNote = false, tourLoading = false, draftT = 0, savedSnap = null, savedAt = "";
   let tourPause = null;   // auto | 2h20 | none (null = noch nicht gewaehlt -> Vorgabe des Browsers)
   let tourBudget = null;  // Reisebudget-Einstellungen (Ticket #96), null = Vorgaben
+  let tourReise = null;   // „Diese Reise“ (#114): Füllstände/Schätzpreis, nur Abweichungen vom Fahrzeugprofil
   const DRAFT = "plDraft";
   const tourBar = RIG ? document.createElement("div") : null;
   if (tourBar) {
@@ -1330,18 +1336,20 @@
       <span class="hint" id="pl-tstate"></span>
       <div class="pl-draft" id="pl-draft" hidden></div>
       <div class="pl-tours" id="pl-tours" hidden></div>`;
-    $("pl-list").before(tourBar);
+    ($("pl-reise") || $("pl-list")).before(tourBar);
   }
   function tourState() {
     return { v: 1, pts: pts.map((p) => ({ ...p })), mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std", nights: nightSel ? nightSel.value : null,
       ...(splitSel ? { split: splitSel.value } : {}), skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause,
-      ...(tourBudget ? { budget: tourBudget } : {}) };
+      ...(tourBudget ? { budget: tourBudget } : {}), ...(tourReise ? { reise: tourReise } : {}) };
   }
   function applyState(st) {
     tourLoading = true;
     pts.splice(0, pts.length, ...(st.pts || []).slice(0, 25));
     tourPause = st.pause || null;
     tourBudget = st.budget && typeof st.budget === "object" ? st.budget : null;
+    tourReise = st.reise && typeof st.reise === "object" && Object.keys(st.reise).length ? st.reise : null;
+    if (RIG) document.dispatchEvent(new CustomEvent("planner:reise"));
     $("pl-mode").value = st.mode === "noway" ? "noway" : "fast";
     if (preferSel) preferSel.value = PlanText.PREFERS.includes(st.prefer) ? st.prefer : "std";
     if (nightSel && st.nights != null && [...nightSel.options].some((o) => o.value === String(st.nights))) nightSel.value = String(st.nights);
@@ -1397,7 +1405,7 @@
     setTourState("speichert …");
     try {
       const r = await fetch("/api/tours", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: asNew ? null : tourId, name, vehicle: veh, mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std",
+        body: JSON.stringify({ id: asNew ? null : tourId, name, vehicle: vehOut(), mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std",
           stops: tourStops(), plan: tourState(),
           pause: tourPause || undefined }) });
       const j = await r.json();

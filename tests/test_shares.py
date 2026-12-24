@@ -232,3 +232,11 @@ def test_plan_reisebudget_geht_mit(env):
     assert out["budget"] == {"persons": 3, "items": [{"name": "Fähre", "eur": 120}, {"name": "x" * 60, "eur": None}],
                              "rates": {"caravan_site": [10, 25]}}
     assert "budget" not in shares._clean_plan({"pts": [], "budget": {"persons": 0}})
+
+
+def test_plan_diese_reise_geht_mit(env):
+    # #114 Stufe 3: Füllstände und Schätzpreis der Tour gehen mit – nur bekannte Felder in den Grenzen
+    out = shares._clean_plan({"pts": [], "reise": {"start": 40, "adstart": 100.5, "price": 2.09, "tank": 300, "x": "<b>"}})
+    assert out["reise"] == {"start": 40, "price": 2.09}
+    assert "reise" not in shares._clean_plan({"pts": [], "reise": {"start": True, "price": 0.1}})
+    assert "reise" not in shares._clean_plan({"pts": [], "reise": "kaputt"})

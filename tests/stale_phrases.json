@@ -66,5 +66,13 @@
   {
     "text": "Füllständen dort",
     "warum": "Wasserrechnung entfällt seit 0.75.0 (#114)"
+  },
+  {
+    "text": "Literpreis im Fahrzeugprofil",
+    "warum": "Füllstände und Schätzpreis stehen seit 0.79.0 unter „Diese Reise“ im Planer (#114 Stufe 3)"
+  },
+  {
+    "text": "Dieselpreis aus dem Profil",
+    "warum": "Schätzpreis steht seit 0.79.0 unter „Diese Reise“ im Planer (#114 Stufe 3)"
   }
 ]

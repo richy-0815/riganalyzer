@@ -132,6 +132,16 @@ def _clean_budget(b):
     return out or None
 
 
+REISE = {"start": (0, 100), "adstart": (0, 100), "price": (0.5, 5)}   # wie static-rig/reisezeile.js FIELDS
+
+
+def _clean_reise(r):
+    """„Diese Reise“ (#114 Stufe 3): Füllstände beim Start und Schätzpreis – nur Zahlen in den Grenzen."""
+    if not isinstance(r, dict):
+        return None
+    return {k: r[k] for k, (lo, hi) in REISE.items() if _num(r.get(k), lo, hi)} or None
+
+
 def _clean_plan(plan):
     """Planer-Stand fuer jemand anderen (Review 12.11.2026): nur bekannte, einfache Felder – keine Platz-/Ort-Objekte,
     die der Planer per innerHTML zeigt. Fehlende Details holt der Empfaenger beim Neu-Planen selbst."""
@@ -155,6 +165,9 @@ def _clean_plan(plan):
     budget = _clean_budget(plan.get("budget"))
     if budget:
         out["budget"] = budget
+    reise = _clean_reise(plan.get("reise"))
+    if reise:
+        out["reise"] = reise
     pts = []
     for p in plan.get("pts") if isinstance(plan.get("pts"), list) else []:
         if not isinstance(p, dict) or not _num(p.get("lat"), -90, 90) or not _num(p.get("lon"), -180, 180):

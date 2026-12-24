@@ -248,7 +248,7 @@ function bindVehicle() {
 /* Gruppen der Fahrzeug-Karte (#114): zu Beginn zu, Kopfzeile mit den Werten, ⚠ bei fehlenden/unplausiblen Werten */
 const VGROUPS = {
   dim: ["height", "width", "length", "turn"], weight: ["weight", "zgg", "axle"], drive: ["vmax", "tempo100"],
-  fuel: ["tank", "cons", "reserve", "start", "adtank", "adcons", "adstart", "price", "truck", "nomw"],
+  fuel: ["tank", "cons", "reserve", "adtank", "adcons", "truck", "nomw"],   // Füllstände + Preis: „Diese Reise“ im Planer
   lez: ["euro", "fuel", "critair_vignette", "lez_registered"],
 };
 const groupOf = (k) => Object.keys(VGROUPS).find((g) => VGROUPS[g].includes(k));
@@ -368,6 +368,7 @@ function vehSummary() {
     th.textContent = `${show(veh.length)} m lang, aber „mit Anhänger“ ist nicht angehakt. Fahrt ihr mit Hänger? Dann anhaken – sonst prüft die Seite keine Anhänger-Verbote, kein Gespann-Tempo und keine Gespann-Maut.`;
   }
   if ($("v-lez-derive")) $("v-lez-derive").textContent = lezDeriveText(veh);
+  renderReise();
 }
 
 /* ---------------------------------------------------------------- Umweltzonen */
@@ -712,7 +713,56 @@ const { isMw, isDetour } = FuelPlan;
 const planTank = FuelPlan.planTank;
 const PRICE_BASE = 1.85;   // ohne eigenen Preis im Profil
 
+/* „Diese Reise“ (#114 Stufe 3): Füllstände beim Start und Schätzpreis je Tour (window.planner), Vorgabe = Profil */
+function reiseOwn() { return ReiseZeile.clean(window.planner && window.planner.reise ? window.planner.reise() : null); }
+function tripVeh() { return { ...veh, ...reiseOwn() }; }
+function renderReise() {
+  const box = $("pl-reise");
+  if (!box) return;
+  const own = reiseOwn(), vals = ReiseZeile.values(veh, own), n = Object.keys(own).length;
+  $("pl-reise-txt").textContent = ReiseZeile.summary(vals, { adblue: veh.adtank > 0 });
+  $("pl-reise-own").hidden = !n;
+  $("pl-reise-reset").hidden = !n;
+  box.querySelectorAll("[data-r]").forEach((el) => {
+    if (document.activeElement !== el) { el.value = show(vals[el.dataset.r]); el.classList.remove("bad"); }
+  });
+  box.querySelector('[data-r="adstart"]').closest("label").hidden = !(veh.adtank > 0);
+}
+function setReise(own, msg = "") {
+  if (!window.planner || !window.planner.setReise) return;
+  window.planner.setReise(ReiseZeile.diff(own, veh));
+  renderReise();
+  $("pl-reise-st").textContent = msg;
+  clearTimeout(setReise.t); if (msg) setReise.t = setTimeout(() => { $("pl-reise-st").textContent = ""; }, 2500);
+  if (route) renderAll();
+}
+if ($("pl-reise")) {
+  $("pl-reise-sum").addEventListener("click", () => {
+    const ed = $("pl-reise-edit"), open = ed.hidden;
+    ed.hidden = !open; $("pl-reise-sum").setAttribute("aria-expanded", String(open));
+  });
+  $("pl-reise").querySelectorAll("[data-r]").forEach((el) => {
+    const k = el.dataset.r, f = ReiseZeile.FIELDS[k];
+    el.addEventListener("input", () => {
+      const v = ReiseZeile.parse(k, el.value);
+      el.classList.toggle("bad", v == null);
+      el.title = v == null ? `Bitte eine Zahl zwischen ${show(f.min)} und ${show(f.max)}` : "";
+      if (v != null) setReise({ ...reiseOwn(), [k]: v }, "✓ für diese Tour");
+    });
+    el.addEventListener("blur", () => renderReise());
+  });
+  $("pl-reise-def").addEventListener("click", () => {
+    Object.assign(veh, ReiseZeile.values(veh, reiseOwn()));
+    saveStore(false);
+    setReise({}, `✓ Vorgabe im Profil „${store.active}“`);
+  });
+  $("pl-reise-reset").addEventListener("click", () => setReise({}, "✓ Vorgabe des Fahrzeugs"));
+  // Tour geladen/Entwurf zurückgeholt: Zeile neu füllen
+  document.addEventListener("planner:reise", () => renderReise());
+}
+
 function fuelPlan(r, startOverride = null) {
+  const veh = tripVeh();   // Füllstände und Schätzpreis dieser Reise
   const total = r.stats.km;
   const stations = stationsOf(r);
   const diesel = planTank({
@@ -1249,7 +1299,7 @@ function renderTrip() {
   // eine lange Einzelstrecke wurde fuer die Pruefung in Etappen geteilt
   const split = trip.split ? `<p class="hint split-note">✂ Die Strecke ist ${fmt(trip.split.km)} km lang – für die Prüfung in ${trip.split.parts} Etappen geteilt (je höchstens ${fmt(trip.split.stage_km)} km), wo möglich an einem Ort. Nächte am Etappenziel stellt ihr unter „Nächte“ ein.</p>` : "";
   // Zusammenfassung oben und Warnung bei spaeter Ankunft (Ticket #92 Stufe 1) – Werte aus Tankplan und Maut, nichts neu gerechnet
-  const sum = `<p class="trip-sum" id="trip-sum">${esc(TripSum.summary(rows, tripPlan ? tripPlan.liters : 0, veh.price, tollFor(combined).total))}</p>`;
+  const sum = `<p class="trip-sum" id="trip-sum">${esc(TripSum.summary(rows, tripPlan ? tripPlan.liters : 0, tripVeh().price, tollFor(combined).total))}</p>`;
   const lateTxt = TripSum.lateText(rows), late = lateTxt ? `<p class="trip-late" id="trip-late">⚠ ${esc(lateTxt)}</p>` : "";
   const keep = budgetFocus(box);
   box.innerHTML = `<h3>${ico("cal")}Fahrplan</h3>${sum}${budgetBox(rows, nDays)}${split}${bar}${when}${periodBox(cfg, rows, rest)}
@@ -1331,9 +1381,9 @@ function setTripSite(i, v) {
   cfg.sites = { ...(cfg.sites || {}), [i]: cur }; saveTripCfg(cfg);
 }
 function tripBudget(rows, nDays) {
-  const bc = budgetCfg(), toll = tollFor(combined);
-  const price = veh.price > 0 ? veh.price : PRICE_BASE;
-  return { bc, toll, price, guess: !(veh.price > 0), b: Budget.build({
+  const bc = budgetCfg(), toll = tollFor(combined), own = tripVeh().price;
+  const price = own > 0 ? own : PRICE_BASE;
+  return { bc, toll, price, guess: !(own > 0), b: Budget.build({
     rows: rows.map((r) => ({ nights: r.nights, name: r.s.stage.name || "" })), sites: tripSites(),
     liters: tripPlan ? tripPlan.liters : 0, price, adLiters: veh.adcons > 0 ? combined.stats.km * veh.adcons / 100 : 0,
     toll, items: bc.items || [], persons: bc.persons || 1, rates: bc.rates || null, days: nDays }) };
@@ -1341,7 +1391,7 @@ function tripBudget(rows, nDays) {
 function budgetBox(rows, nDays) {
   const { bc, toll, price, guess, b } = tripBudget(rows, nDays);
   const F = Budget.fmt, rates = { ...Budget.RATES, ...(bc.rates || {}) };
-  const note = { fuel: `${fmt(tripPlan ? tripPlan.liters : 0)} l × ${fmt(price, 2)} €${guess ? " (geschätzt – euren Literpreis im Fahrzeugprofil eintragen)" : ""}`,
+  const note = { fuel: `${fmt(tripPlan ? tripPlan.liters : 0)} l × ${fmt(price, 2)} €${guess ? " (geschätzt – Schätzpreis unter „Diese Reise“ im Planer eintragen)" : ""}`,
     adblue: `${fmt(veh.adcons > 0 ? combined.stats.km * veh.adcons / 100 : 0)} l × ${fmt(Budget.ADBLUE[0], 2)}–${fmt(Budget.ADBLUE[1], 2)} €`,
     toll: toll.total || "" };
   const line = (x) => `<tr class="bud-line"><td colspan="2">${esc(x.label)}${note[x.key] ? `<small>${esc(note[x.key])}</small>` : ""}</td><td class="n">${F(x)}</td></tr>`;
@@ -1585,7 +1635,7 @@ function renderAll() {
     [`${fmt(r.stats.km, 0)} km`, "Länge"],
     [hm(hours), `Fahrzeit bei max. ${veh.vmax} km/h`],
     // gleiche Rechnung wie die Zusammenfassung im Fahrplan (tripsum.js, Ticket #92)
-    [`${fmt(plan.liters, 0)} l`, ((c) => (veh.price > 0 ? c : ["Diesel", ...c]).join(" · "))(TripSum.costParts(plan.liters, veh.price, tollTotal))],
+    [`${fmt(plan.liters, 0)} l`, ((c, p) => (p > 0 ? c : ["Diesel", ...c]).join(" · "))(TripSum.costParts(plan.liters, tripVeh().price, tollTotal), tripVeh().price)],
     [String(plan.diesel.stops.length), plan.diesel.stops.length === 1 ? "Tankstopp" : "Tankstopps"],
     [rig.ascent != null ? `${fmt(rig.ascent)} hm` : "–", "bergauf"],
     [String(issues.filter((i) => i.sev === "red" && i.kind !== "lez").length), "Stellen passen nicht"],
@@ -1630,7 +1680,7 @@ function renderAll() {
   let info = `<p class="hint">${near.length} Tankstellen bis 500 m an der Strecke, davon ${ad} mit AdBlue und ${tr} mit Lkw-Säule (laut Karte – oft unvollständig)`
     + (mw ? ` · ${mw} direkt an der Autobahn${veh.nomw ? (mwStops ? `, ${mwStops} davon im Plan, weil nichts anderes in Reichweite war` : " – im Plan gemieden") : ""}` : "")
     + (det ? ` · dazu ${det} bis 3 km hinter Autobahn-Ausfahrten, dort ist es oft günstiger` : "") + `.</p>`
-  info += `<p class="hint">${liveInfo ? `Echte Dieselpreise für ${liveInfo.n} Tankstellen (${Object.entries(liveInfo.per).map(([c, k]) => `${CC_DE[c] || c} ${k}`).join(", ")}) – ${esc(liveInfo.source)}; die übrigen sind geschätzt` : "Preise sind geschätzt"}: euer Literpreis aus dem Fahrzeugprofil (${fmt(veh.price || PRICE_BASE, 2)} €) mit Auf- und Abschlägen je Art – Raststätte +${fmt(FuelPlan.DELTA.rast, 2)} €, Marke/Autohof +${fmt(Math.min(FuelPlan.DELTA.marke, FuelPlan.DELTA.autohof), 2)}–${fmt(Math.max(FuelPlan.DELTA.marke, FuelPlan.DELTA.autohof), 2)} €, freie/Supermarkt ${fmt(FuelPlan.DELTA.discount, 2)} €. Ein Abstecher zählt nur, wenn er Sprit und Zeit (15 €/h) wieder hereinholt.</p>`;
+  info += `<p class="hint">${liveInfo ? `Echte Dieselpreise für ${liveInfo.n} Tankstellen (${Object.entries(liveInfo.per).map(([c, k]) => `${CC_DE[c] || c} ${k}`).join(", ")}) – ${esc(liveInfo.source)}; die übrigen sind geschätzt` : "Preise sind geschätzt"}: euer Schätzpreis aus „Diese Reise“ (${fmt(tripVeh().price || PRICE_BASE, 2)} €) mit Auf- und Abschlägen je Art – Raststätte +${fmt(FuelPlan.DELTA.rast, 2)} €, Marke/Autohof +${fmt(Math.min(FuelPlan.DELTA.marke, FuelPlan.DELTA.autohof), 2)}–${fmt(Math.max(FuelPlan.DELTA.marke, FuelPlan.DELTA.autohof), 2)} €, freie/Supermarkt ${fmt(FuelPlan.DELTA.discount, 2)} €. Ein Abstecher zählt nur, wenn er Sprit und Zeit (15 €/h) wieder hereinholt.</p>`;
   const avgCc = Object.keys(liveAvg);
   if (avgCc.length) info += `<p class="hint">Ohne freie Preise je Tankstelle (${avgCc.map((c) => CC_DE[c] || c).join(", ")}) rechnet der Plan statt mit eurem Profilpreis mit dem amtlichen Landesschnitt für Diesel: `
     + avgCc.map((c) => `${CC_DE[c] || c} ${fmt(liveAvg[c], 2)} €/l`).join(", ")

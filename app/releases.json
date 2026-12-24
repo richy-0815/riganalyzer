@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.79.0",
+  "date": "2026-12-24",
+  "app": "rig",
+  "title": "Route planen: Zeile „Diese Reise“",
+  "public": true,
+  "public_text": "Füllstand von Diesel und AdBlue beim Start und der Schätzpreis für Diesel stehen jetzt im Routenplaner unter „Diese Reise“ und werden mit der Tour gespeichert. Euer Fahrzeugprofil bleibt die Vorgabe.",
+  "items": [
+   [
+    "neu",
+    "Route planen: Zeile „Diese Reise“ mit Diesel und AdBlue beim Start und Schätzpreis Diesel – gespeichert und geteilt mit der Tour, „eigene Werte“ bei Abweichung vom Fahrzeug; „Als Vorgabe fürs Fahrzeug merken“ und „Vorgabe des Fahrzeugs nehmen“.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Fahrzeug-Karte: Füllstände und Dieselpreis sind aus „Diesel & AdBlue“ in den Planer gewandert; die Felder stehen paarweise (Diesel, AdBlue, Reserve).",
+    "rig"
+   ],
+   [
+    "intern",
+    "reisezeile.js (clean/values/diff/parse/summary, Node-Tests); planner.js plan.reise + window.planner.reise()/setReise(), Fahrzeug an den Server = Profil + Reisewerte; shares._clean_reise; e2e test_diese_reise_geht_mit_der_tour. Ticket #114 Stufe 3.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.78.2",
   "date": "2026-12-24",
   "app": "beide",

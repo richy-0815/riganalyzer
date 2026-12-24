@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: rig
-zuletzt_geprueft: 2026-12-23
+zuletzt_geprueft: 2026-12-24
 ---
 # Reisen, RigNavi & offline fahren
 
@@ -71,7 +71,7 @@ Mit einem Knopf verteilt ihr sie: gleichmäßig auf die Etappenziele oder alle a
 
 ## Was steht oben im Fahrplan?
 
-Eine Zeile für die ganze Reise: Fahrtage, Standtage, Kilometer und – wenn ihr im Fahrzeugprofil einen Literpreis eingetragen habt – Diesel und Maut. Die Werte kommen aus dem Tankplan und der Maut-Karte, sie stimmen also mit der Kachel oben überein.
+Eine Zeile für die ganze Reise: Fahrtage, Standtage, Kilometer, Diesel (mit eurem Schätzpreis aus „Diese Reise“ im Planer) und Maut. Die Werte kommen aus dem Tankplan und der Maut-Karte, sie stimmen also mit der Kachel oben überein.
 
 Kommt eine Etappe erst nach 16:00 an, steht unter dem Fahrplan eine Warnung. Stell- und Campingplätze sind dann oft voll. Fahrt früher los, wählt ein kleineres Tageslimit oder plant eine Nacht dazwischen ein.
 
@@ -79,7 +79,7 @@ Kommt eine Etappe erst nach 16:00 an, steht unter dem Fahrplan eine Warnung. Ste
 
 Klappt im Fahrplan **💶 Reisebudget** auf. Dort steht die Reise als Spanne von–bis, gesamt, pro Tag und pro Person:
 
-- **Diesel:** Liter aus dem Tankplan mal eurem Literpreis aus dem Fahrzeugprofil, ±10 Cent je Liter und bis 5 % Mehrverbrauch.
+- **Diesel:** Liter aus dem Tankplan mal eurem Schätzpreis aus „Diese Reise“ im Planer, ±10 Cent je Liter und bis 5 % Mehrverbrauch.
 - **AdBlue:** euer Verbrauch mal 0,80–1,50 € je Liter, je nachdem ob Zapfsäule oder Kanister.
 - **Maut & Vignetten:** aus der Maut-Karte. Vignetten und feste Preise zählen genau, geschätzte Streckenmaut ±20 %.
 - **Übernachtungen:** Nächte je Etappenziel mal Preis je Nacht.
@@ -209,7 +209,7 @@ Sie ist zum Vergleichen gedacht, nicht zum Abrechnen, rechnet also etwa ±10 %. 
 - **Höhenmeter bergauf** aus einem Höhenmodell der Strecke.
 - **Ortsdurchfahrten:** Sehr langsame Strecken mit vielen Ampeln und Anfahren kosten einen Zuschlag.
 
-Gerechnet wird ohne KI und ohne Daten von außen. Euro rechnet mit dem Dieselpreis aus eurem Profil.
+Gerechnet wird ohne KI und ohne Daten von außen. Euro rechnet mit eurem Schätzpreis aus „Diese Reise“.
 
 Tippt ihr eine Variante an (in der Liste oder auf der Karte), wird sie übernommen und neu geplant. Nur dieser Abschnitt ändert sich, Hinweg, Nacht-Punkte und Aufenthalte bleiben. Bei einer anderen Strecke stehen danach ein bis drei Zwischenpunkte in der Liste, so bleibt sie beim Speichern und in RigNavi erhalten. Andere Strecken führen eher über kleinere Straßen: Ob euer Fahrzeug überall durchpasst, prüft erst die Analyse.
 

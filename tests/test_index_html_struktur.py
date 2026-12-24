@@ -56,5 +56,16 @@ class _Eltern(HTMLParser):
 def test_fahrzeugfelder_liegen_in_der_fahrzeugkarte():
     p = _Eltern()
     p.feed(_html("static-rig"))
-    for fid in ("v-height", "v-weight", "v-zgg", "v-axle", "v-vmax", "v-cons", "v-price", "v-euro", "v-reset", "vg-lez", "veh-pic"):
+    for fid in ("v-height", "v-weight", "v-zgg", "v-axle", "v-vmax", "v-cons", "v-adcons", "v-euro", "v-reset", "vg-lez", "veh-pic"):
         assert "vehicle-card" in p.chain.get(fid, []), f"{fid} liegt nicht in #vehicle-card"
+
+
+def test_diese_reise_liegt_im_planer():
+    # #114 Stufe 3: Füllstände und Schätzpreis stehen je Tour im Planer, nicht mehr im Fahrzeugprofil
+    html = _html("static-rig")
+    p = _Eltern()
+    p.feed(html)
+    for fid in ("pl-reise", "pl-reise-sum", "pl-reise-edit", "pl-reise-def", "pl-reise-reset"):
+        assert "planner-card" in p.chain.get(fid, []), f"{fid} liegt nicht in #planner-card"
+    for gone in ('id="v-start"', 'id="v-adstart"', 'id="v-price"'):
+        assert gone not in html

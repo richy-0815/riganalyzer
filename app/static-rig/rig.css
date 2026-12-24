@@ -756,6 +756,30 @@ dialog.revdlg::backdrop { background: rgba(0,0,0,.45); }
 .pl-night.skipped .hd { opacity: .8; }
 .pl-gmaps { background: var(--card); color: var(--ink) !important; padding: 3px 8px; border-radius: 8px; font-size: .75rem; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 
+/* „Diese Reise“ im Planer (#114 Stufe 3): Füllstände + Schätzpreis je Tour */
+.pl-reise { margin: 0 0 10px; border-radius: 12px; background: var(--chip); }
+.pl-reise-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: 100%; padding: 8px 12px; border: 0; border-radius: 12px;
+  background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pl-reise-sum:hover, .pl-reise-sum:focus-visible { background: color-mix(in srgb, var(--accent) 14%, var(--chip)); }
+.pl-reise-sum b { font-weight: 600; }
+.pl-reise-sum .k-ico { color: var(--accent); }
+.pl-reise-sum #pl-reise-txt { flex: 1 1 14em; min-width: 0; color: var(--muted); font-size: .9rem; }
+.pl-reise-sum > i { font-style: normal; opacity: .7; }
+.pl-reise-own { font-size: .75rem; padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.pl-reise-own[hidden] { display: none; }
+.pl-reise-edit { display: grid; gap: 8px; padding: 2px 12px 12px; }
+.pl-reise-edit[hidden], .pl-reise-edit label[hidden] { display: none; }
+.pl-reise-edit label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.pl-reise-edit label > span { display: flex; align-items: center; gap: 4px; flex: none; min-width: 8.6em; height: 34px; padding: 0 10px 0 0; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); font-size: .85rem; }
+.pl-reise-edit label > span:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.pl-reise-edit label > span:has(input.bad) { border-color: var(--err); box-shadow: 0 0 0 1px var(--err); }
+.pl-reise-edit label > span > input { flex: 1 0 4.2em; width: 4.2em; min-width: 0; height: 100%; border: 0; outline: 0; background: none; padding: 0 2px 0 10px;
+  color: var(--ink); font: inherit; font-size: .95rem; text-align: right; }
+.pl-reise-edit label > span > i { font-style: normal; white-space: nowrap; }
+.pl-reise-edit .hint { margin: 0; }
+.pl-reise-act { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+
 /* Meine Touren */
 .pl-tour { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 10px; }
 .pl-tour #pl-tname { flex: 1 1 140px; min-width: 0; font: inherit; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line);
