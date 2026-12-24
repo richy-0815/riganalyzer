@@ -403,14 +403,17 @@ def _refs(legs):
     return km
 
 
-def _ask(locs, costing, opts, excl, alternates=0):
-    """Eine Valhalla-Anfrage -> [{km, minutes, shape, refs}] (Hauptroute zuerst, dann Alternativen) oder []."""
+def _ask(locs, costing, opts, excl, alternates=0, exclude_locations=None):
+    """Eine Valhalla-Anfrage -> [{km, minutes, shape, refs}] (Hauptroute zuerst, dann Alternativen) oder [].
+    exclude_locations (0.81.0, Umfahren): [{lat, lon}] – Valhalla meidet die Kanten an diesen Punkten."""
     req = {"locations": locs, "costing": costing, "costing_options": {costing: opts}, "units": "kilometers",
            "language": "de-DE", "directions_type": "maneuvers"}
     if alternates:
         req["alternates"] = alternates
     if excl:
         req["exclude_polygons"] = excl
+    if exclude_locations:
+        req["exclude_locations"] = exclude_locations
     try:
         r = httpx.post(f"{VALHALLA_URL}/route", json=req, timeout=180)
         data = r.json() if r.status_code == 200 else {}
@@ -651,6 +654,94 @@ PREFER_LABEL = {"fast": "Schnellste", "short": "Kürzeste", "eco": "Spritsparend
 PREFER_SUPERLATIV = {"fast": "schnellste", "short": "kürzeste", "eco": "sparsamste", "balanced": "ausgewogenste"}
 PREFER_CACHE = 300        # gemerkte Entscheidungen (je Abschnitt 5–30 s Rechnen) – Neuplanen ohne Aenderung geht sofort
 _prefer_cache = {}
+
+
+DETOUR_TOUCH_M = 30       # Umfahren (0.81.0): so nah an der Stelle zaehlt als „faehrt drueber“
+DETOUR_END_M = 200        # … liegt die Stelle so nah am Start/Ende des Abschnitts, gibt es keinen Umweg
+DETOUR_ON_M = 100         # … und so weit darf die bisherige Planung von ihr weg sein (sonst ist die Tour veraltet)
+DETOUR_VIA_TOL = 0.05     # km: jedes Stueck des Umwegs, das so weit von der alten Strecke abweicht, bekommt einen Punkt
+
+
+def _seg_dist_m(p, a, b):
+    """Abstand (m) des Punkts p zur Strecke a–b, (lat, lon), flach genaehert – fuer kurze Stuecke genau genug."""
+    import math
+    kx = 111320 * math.cos(math.radians(p[0]))
+    ax, ay, bx, by = (a[1] - p[1]) * kx, (a[0] - p[0]) * 110540, (b[1] - p[1]) * kx, (b[0] - p[0]) * 110540
+    dx, dy = bx - ax, by - ay
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / (dx * dx + dy * dy)))
+    return math.hypot(ax + t * dx, ay + t * dy)
+
+
+def _touch_m(shape, p):
+    """Kleinster Abstand (m) einer Strecke zum Punkt p."""
+    if len(shape) < 2:
+        return _hav(shape[0], p) * 1000 if shape else float("inf")
+    return min(_seg_dist_m(p, a, b) for a, b in zip(shape, shape[1:]))
+
+
+def _rebuild_avoiding(cand, main, sub, costing, opts, excl, spot):
+    """Umweg mit Zwischenpunkten nachbauen, die ihn auch OHNE exclude_locations halten: anders als _rebuild (1 km
+    Toleranz) zaehlt hier jede Abweichung ab DETOUR_VIA_TOL – ein Umweg um eine Bruecke weicht oft nur wenige hundert
+    Meter ab. Punkte nach Abweichung, einer mehr je Runde, bis die Strecke die Stelle nicht mehr beruehrt.
+    -> (order, km, minutes, shape) oder None (order wie bei _rebuild)."""
+    cands = sorted(_vias_for(cand["shape"], main["shape"], DETOUR_VIA_TOL), key=lambda x: -x[3])
+    shape = cand["shape"]
+    for n in range(1, min(VIA_MAX, len(cands)) + 1):
+        vias = [{"lat": la, "lon": lo, "heading": hd, "_at": _pos(shape, (la, lo))} for la, lo, hd, _ in cands[:n]]
+        inner = [{**p, "_at": _pos(shape, (_num(p.get("lat"), -90, 90, 0), _num(p.get("lon"), -180, 180, 0))), "_keep": k}
+                 for k, p in enumerate(sub[1:-1], 1)]
+        pts = [sub[0], *sorted(vias + inner, key=lambda x: x["_at"]), sub[-1]]
+        res = _ask(_locs(pts, list(range(len(pts)))), costing, opts, excl)
+        if not res:
+            return None
+        got = res[0]
+        if _touch_m(got["shape"], spot) >= DETOUR_TOUCH_M:
+            order = [{"keep": p["_keep"]} if "_keep" in p else {"lat": round(p["lat"], 6), "lon": round(p["lon"], 6), "heading": p["heading"]}
+                     for p in pts[1:-1]]
+            return order, got["km"], got["minutes"], got["shape"]
+    return None
+
+
+def detour(points, leg_to, spot, vehicle=None, mode="fast", avoid_zones=None, avoid=None):
+    """Rote Stelle umfahren (0.81.0, nur Rig): den Abschnitt, in dem die Strecke zu Punkt leg_to liegt, ohne die
+    Stelle planen (exclude_locations) und mit Zwischenpunkten nachbauen. -> {"ok": True, section, km, minutes, dkm,
+    dmin, coords, apply: {section, order}} (apply wie bei Abschnitts-Varianten) oder {"ok": False, "reason"}."""
+    pts = [p for p in points or [] if isinstance(p, dict)]
+    if not 2 <= len(pts) <= MAX_POINTS:
+        raise PlanError(f"Zwei bis {MAX_POINTS} Punkte.")
+    lat = _num((spot or {}).get("lat"), -90, 90, None)
+    lon = _num((spot or {}).get("lon"), -180, 180, None)
+    if lat is None or lon is None:
+        raise PlanError("Ungültige Stelle.")
+    sec = next(((a, b) for a, b in sections(pts) if isinstance(leg_to, int) and a < leg_to <= b), None)
+    if sec is None:
+        raise PlanError("Abschnitt nicht gefunden.")
+    a, b = sec
+    sub = [dict(p) for p in pts[a:b + 1]]
+    p0 = (_num(sub[0].get("lat"), -90, 90, 0), _num(sub[0].get("lon"), -180, 180, 0))
+    p1 = (_num(sub[-1].get("lat"), -90, 90, 0), _num(sub[-1].get("lon"), -180, 180, 0))
+    if min(_hav(p0, (lat, lon)), _hav(p1, (lat, lon))) * 1000 < DETOUR_END_M:
+        return {"ok": False, "reason": "Die Stelle liegt direkt am Start oder Ziel dieses Abschnitts."}
+    legs = [(p.get("mode") or mode) for p in sub[1:]]
+    sec_mode = "noway" if all(m == "noway" for m in legs) else "fast"
+    costing, opts = _rig_costing(vehicle or {}, sec_mode == "noway", avoid)
+    excl, _ = _avoid(avoid_zones, p0, p1)
+    locs = _locs(sub, list(range(len(sub))))
+    main = (_ask(locs, costing, opts, excl) or [None])[0]
+    if not main:
+        raise PlanError("Planung gerade nicht möglich.")
+    if _touch_m(main["shape"], (lat, lon)) > DETOUR_ON_M:
+        return {"ok": False, "reason": "Die Stelle liegt nicht mehr auf der geplanten Strecke – erst neu planen."}
+    cand = (_ask(locs, costing, opts, excl, exclude_locations=[{"lat": lat, "lon": lon}]) or [None])[0]
+    if not cand or _touch_m(cand["shape"], (lat, lon)) < DETOUR_TOUCH_M:
+        return {"ok": False, "reason": "Kein Umweg gefunden."}
+    rb = _rebuild_avoiding(cand, main, sub, costing, opts, excl, (lat, lon))
+    if not rb:
+        return {"ok": False, "reason": "Kein Umweg gefunden."}
+    order, km, minutes, shape = rb
+    return {"ok": True, "section": [a, b], "km": km, "minutes": minutes, "dkm": round(km - main["km"], 1),
+            "dmin": minutes - main["minutes"], "coords": [[round(x, 5), round(y, 5)] for x, y in _thin(shape, VARIANT_SHAPE)],
+            "apply": {"section": [a, b], "order": order}}
 
 
 def prefer_of(p, trip_prefer="std"):

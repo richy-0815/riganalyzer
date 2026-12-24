@@ -341,6 +341,38 @@
       $("pl-go").click();
       return true;
     },
+    // Umfahren (0.81.0): rote Stelle der Analyse -> Umweg fuer ihren Abschnitt (/api/plan/detour), Linie gestrichelt
+    async detour(spot) {
+      if (!line || !varBody || !lastLegs) return { ok: false, reason: "Nur bei einer geplanten Route." };
+      if (!staleHint.hidden || $("pl-go").disabled) return { ok: false, reason: "Erst die Route neu planen." };
+      const legTo = PlanText.legAt(line.getLatLngs().map((p) => [p.lat, p.lng]), lastLegs, spot.lat, spot.lon);
+      const gpx = lastGpx, { points, vehicle, mode, avoid_zones, avoid } = varBody;
+      let r, j;
+      try {
+        r = await fetch("/api/plan/detour", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ points, vehicle, mode, avoid_zones, avoid, leg_to: legTo, spot: { lat: spot.lat, lon: spot.lon } }) });
+        j = await r.json();
+      } catch { return { ok: false, reason: "Umweg gerade nicht verfügbar." }; }
+      if (!r.ok) return { ok: false, reason: j.detail || "Umweg gerade nicht verfügbar." };
+      if (gpx !== lastGpx) return { ok: false, reason: "Erst die Route neu planen." };
+      detourLayer.clearLayers();
+      if (j.ok) L.polyline(j.coords, { color: "#f08c00", weight: 6, opacity: 0.8, dashArray: "8 8", interactive: false }).addTo(detourLayer);
+      return { ...j, gpx };
+    },
+    applyDetour(res, title) {
+      if (!res || !res.ok || !res.apply || res.gpx !== lastGpx || !staleHint.hidden || $("pl-go").disabled) return false;
+      const before = pts.length, next = PlanText.applyVariant(pts, res.apply, `Umfahren: ${String(title || "Engstelle").slice(0, 40)}`);
+      if (next.length > 25) return false;
+      pts.splice(0, pts.length, ...next);
+      const n = pts.length - before;
+      varNote = `✓ Umfahren übernommen – dafür ${n === 1 ? "steht ein Zwischenpunkt" : `stehen ${n} Zwischenpunkte`} in der Liste. `
+        + "So bleibt die Strecke beim Speichern und in RigNavi erhalten.";
+      detourLayer.clearLayers();
+      line = null; draw();
+      $("pl-go").click();
+      return true;
+    },
+    clearDetour() { detourLayer.clearLayers(); },
     // nach jeder Analyse einer Planer-Route: Schalter an -> neue „no“-Zonen meiden (hoechstens 2x automatisch)
     lezAnalyzed(ids) {
       const fresh = (ids || []).filter((id) => !avoided.has(id));
@@ -699,6 +731,7 @@
      eine Valhalla-Alternative als Zwischenpunkt an der Stelle groesster Abweichung, damit Speichern und RigNavi genau
      sie fahren – und plant neu. */
   varLayer = L.layerGroup().addTo(map);
+  const detourLayer = L.layerGroup().addTo(map);   // Umfahren (0.81.0): vorgeschlagener Umweg einer roten Stelle
   // Faerbung „Etappen“: die grauen Baender liegen breit auf Hin- und Rueckweg – dort ausblenden (Ticket #49), Liste bleibt
   function syncVarLayer() {
     const off = RIG && $("layer") && $("layer").value === "stage";

@@ -10,6 +10,7 @@ set -euo pipefail
 VERSION="${VALHALLA_VERSION:-3.9.1}"
 IMAGE="ghcr.io/valhalla/valhalla:$VERSION"
 THREADS="${THREADS:-3}"
+HIER="$(cd "$(dirname "$0")" && pwd)"
 
 [ $# -gt 0 ] || { echo "Aufruf: $0 REGION [REGION …]   (Namen wie auf https://download.geofabrik.de, z. B. europe/liechtenstein)"; exit 1; }
 for r in "$@"; do
@@ -55,6 +56,14 @@ else
   cp "$ZIEL/auszuege/$(basename "${dateien[0]}")" "$BAU/gebiet.osm.pbf"
 fi
 
+echo "== graph.lua anpassen (Gesamtgewichts-Schilder wie 3,5 t zaehlen als Gewichtsgrenze)"
+curl -fsL --retry 3 -o "$BAU/graph.orig.lua" "https://raw.githubusercontent.com/valhalla/valhalla/$VERSION/lua/graph.lua" \
+  || { echo "FEHLER: graph.lua fuer Valhalla $VERSION nicht ladbar"; exit 1; }
+if ! docker run --rm -v "$HIER:/werkzeuge:ro" -v "$BAU:/data" "$IMAGE" \
+    python3 /werkzeuge/valhalla_lua.py /data/graph.orig.lua /data/graph.lua; then
+  echo "FEHLER: graph.lua passt nicht zu Valhalla $VERSION (werkzeuge/valhalla_lua.py), der bisherige Stand bleibt."; exit 1
+fi
+
 echo "== Routing-Daten bauen ($IMAGE, $THREADS Threads)"
 if ! docker run --rm -e THREADS="$THREADS" -v "$BAU:/data" "$IMAGE" bash -c '
   set -e
@@ -69,6 +78,7 @@ for k in ("auto", "truck", "motorcycle", "motor_scooter"):
     c["service_limits"][k]["max_locations"] = 25
 c["service_limits"]["max_exclude_polygons_length"] = 1000000
 c["service_limits"]["max_exclude_polygons_vertices"] = 100000
+c["mjolnir"]["graph_lua_name"] = "/valhalla/graph.lua"   # gepatcht (maxweightrating), nur fuer den Bau – sed -> /data
 json.dump(c, open("valhalla.json", "w"), indent=2)
 PY
   sed "s#/valhalla/#/data/#g" valhalla.json > bau.json

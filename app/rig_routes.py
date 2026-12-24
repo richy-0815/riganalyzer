@@ -20,6 +20,7 @@ import events
 import mailer
 import osmdb
 import package
+import planner
 import shares
 import traffic
 import trips
@@ -39,6 +40,22 @@ def _count_download(user, rng, fp):
         usage.add(user, "rig", dl_bytes=_range_len(rng, os.path.getsize(fp)))
     except OSError:
         pass
+
+
+@rig.post("/api/plan/detour")
+async def api_plan_detour(request: Request):
+    """Rote Stelle umfahren (0.81.0): Abschnitt ohne die Stelle planen, siehe planner.detour."""
+    body = await request.json()
+    t0 = time.monotonic()
+    try:
+        res = await asyncio.to_thread(planner.detour, body.get("points"), body.get("leg_to"), body.get("spot"),
+                                      body.get("vehicle"), body.get("mode", "fast"), body.get("avoid_zones"), body.get("avoid"))
+    except planner.PlanError as e:
+        raise HTTPException(422, str(e)) from None
+    access.info("%s Umfahren fuer %d Punkte -> %s", who(request), len(body.get("points") or []),
+                f"{res['dkm']:+} km" if res.get("ok") else res.get("reason"))
+    usage.add(request.state.user, "rig", plans=1, plan_sec=round(time.monotonic() - t0, 1))
+    return res
 
 
 @rig.post("/api/fuel/prices")

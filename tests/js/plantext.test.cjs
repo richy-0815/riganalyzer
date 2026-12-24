@@ -92,3 +92,15 @@ test("0.70.0: mergeAuto – eigene Punkte bleiben dieselben Objekte, automatisch
   assert.strictEqual(P.mergeAuto(pts, [{ name: "S" }]), pts);   // passt nicht -> unveraendert
   assert.deepStrictEqual(P.PREFERS, ["std", "fast", "short", "eco", "balanced"]);
 });
+
+test("0.81.0 Umfahren: legAt findet das Teilstück der Planung über die Lage auf der Linie", () => {
+  // Linie nach Osten auf 48° N: 0,01° Länge ≈ 0,744 km; Legs 10 km (bis Punkt 1) und 20 km (bis Punkt 3)
+  const line = [];
+  for (let i = 0; i <= 40; i++) line.push([48, 10 + i * 0.01]);
+  const legs = [{ km: 10, min: 8, to: 1 }, { km: 20, min: 15, to: 3 }];
+  assert.strictEqual(P.legAt(line, legs, 48.0005, 10.07), 1);   // ~5,2 km
+  assert.strictEqual(P.legAt(line, legs, 48, 10.34), 3);        // ~25 km
+  assert.strictEqual(P.legAt(line, legs, 48, 10.6), 3);         // hinter dem Ende: letztes Leg
+  assert.strictEqual(P.legAt(line, [], 48, 10.07), null);
+  assert.strictEqual(P.legAt([], legs, 48, 10.07), null);
+});

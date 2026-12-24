@@ -373,6 +373,9 @@ td.best { font-weight: 700; color: var(--accent); }
 .issue:hover { background: var(--chip); }
 .issue .km { color: var(--muted); font-variant-numeric: tabular-nums; }
 .issue small { color: var(--muted); display: block; }
+/* Umfahren (0.81.0): Knopf / Umweg unter einer roten Stelle */
+.detour { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.detour.hint { display: block; }
 .sev { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .sev.red { background: var(--err); } .sev.amber { background: var(--warn); } .sev.info { background: var(--na); }
 .sev.green { background: #3f9a5f; }

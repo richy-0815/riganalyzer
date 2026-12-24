@@ -1055,6 +1055,8 @@ function legend() {
 
 /* ---------------------------------------------------------------- Panel */
 let route = null;
+const detours = new Map();   // Umfahren (0.81.0): Ergebnis je rote Stelle, s. detourHtml
+let detourFor = null;
 let importSnap = null, importText = null, showingImport = false;
 let trip = null, combined = null, stageIdx = 0, tripPlan = null;
 const STAGE_COLORS = ["#2f6fbf", "#e8590c", "#2f9e44", "#ae3ec9", "#1098ad", "#f08c00", "#c2255c", "#5c940d", "#4263eb", "#d6336c", "#0ca678", "#7048e8"];
@@ -1610,9 +1612,50 @@ function rwItems(r) {
   return b ? rwData.filter((w) => w.stage === n).map((w) => ({ ...w, km: w.km - b[0] })) : [];
 }
 
+/* Umfahren (0.81.0): Knopf an jeder roten Stelle einer Planer-Route -> Umweg zeigen, erst auf Wunsch uebernehmen.
+   Ergebnis je Stelle (lat,lon) bis zur naechsten Analyse. */
+const canDetour = (i) => i.sev === "red" && i.kind !== "lez" && Number.isFinite(i.lat) && Number.isFinite(i.lon)
+  && !!(window.plannerResult && window.planner && window.planner.detour);
+function detourHtml(i) {
+  if (!canDetour(i)) return "";
+  const k = `${i.lat},${i.lon}`, st = detours.get(k);
+  if (!st || st.busy) {
+    return `<span class="detour"><button type="button" class="ghost small detour-btn" data-spot="${k}" data-title="${esc(i.title)}"${st ? " disabled" : ""}>${st ? "suche Umweg …" : "Umfahren"}</button></span>`;
+  }
+  if (!st.ok) return `<span class="detour hint">${esc(st.reason || "Kein Umweg gefunden.")}</span>`;
+  const km = `${st.dkm > 0 ? "+" : st.dkm < 0 ? "−" : "±"}${fmt(Math.abs(st.dkm), 1)} km`;
+  return `<span class="detour"><b>${st.dkm < 0 ? "Andere Strecke" : "Umweg"} ${km}, ${PlanText.signedTime(st.dmin)}</b> `
+    + `<button type="button" class="small detour-ok" data-spot="${k}">Übernehmen</button> `
+    + `<button type="button" class="ghost small detour-no" data-spot="${k}">Verwerfen</button></span>`;
+}
+async function onDetourClick(e) {
+  const b = e.target.closest(".detour-btn, .detour-ok, .detour-no");
+  if (!b) return;
+  e.stopPropagation();
+  const k = b.dataset.spot, [lat, lon] = k.split(",").map(Number), base = detourFor;
+  if (b.classList.contains("detour-btn")) {
+    detours.set(k, { busy: true });
+    renderAll();
+    const res = await window.planner.detour({ lat, lon });
+    if (detourFor !== base) return;   // inzwischen neu analysiert
+    detours.set(k, { ...res, title: b.dataset.title });
+  } else if (b.classList.contains("detour-ok")) {
+    const st = detours.get(k);
+    detours.set(k, { ok: false, reason: window.planner.applyDetour(st, st && st.title)
+      ? "Umweg übernommen – Analyse aktualisieren." : "Erst die Route neu planen." });
+  } else {
+    detours.delete(k);
+    window.planner.clearDetour();
+  }
+  renderAll();
+}
+$("verdict").addEventListener("click", onDetourClick, true);
+$("list").addEventListener("click", onDetourClick, true);
+
 function renderAll() {
   const r = route;
   if (!r) return;
+  if (detourFor !== r) { detourFor = r; detours.clear(); }
   $("result").hidden = false;
   const issues = evaluate(r);
   if (trip) tripPlan = fuelPlan(combined);
@@ -1658,7 +1701,7 @@ function renderAll() {
   const steepCount = amber.length - amberNoSteep.length;
   const shown = [...red, ...amberNoSteep].slice(0, 12);
   v.innerHTML = `<h3>${head}</h3><p>Geprüft gegen ${fmt(veh.height, 2)} m Höhe, ${fmt(veh.width, 2)} m Breite, ${fmt(veh.length, 1)} m Länge, ${fmt(veh.weight, 1)} t${veh.trailer ? ", mit Anhänger" : ""}. Grundlage: OpenStreetMap – fehlende Schilder sind möglich.</p>`
-    + shown.map((i) => `<div class="issue" data-ll="${i.lat},${i.lon}"${i.tip ? ` title="${esc(i.tip)}"` : ""}><span class="km">km ${fmt(i.km0, 1)}</span><span><span class="sev ${i.sev}"></span>${esc(i.title)}<small>${esc(i.detail)}${i.link ? ` · <a href="${esc(i.link)}" target="_blank" rel="noopener">aktuellen Status prüfen</a>` : ""}</small></span></div>`).join("")
+    + shown.map((i) => `<div class="issue" data-ll="${i.lat},${i.lon}"${i.tip ? ` title="${esc(i.tip)}"` : ""}><span class="km">km ${fmt(i.km0, 1)}</span><span><span class="sev ${i.sev}"></span>${esc(i.title)}<small>${esc(i.detail)}${i.link ? ` · <a href="${esc(i.link)}" target="_blank" rel="noopener">aktuellen Status prüfen</a>` : ""}</small>${detourHtml(i)}</span></div>`).join("")
     + (steepCount ? `<p class="hint" style="margin-top:8px">Dazu ${steepCount} steile Abschnitt${steepCount > 1 ? "e" : ""} – siehe „Steigungen &amp; Gefälle“.</p>` : "")
     + (red.length + amberNoSteep.length > shown.length ? `<p class="hint">… weitere im Reiter „Engstellen &amp; Hinweise“.</p>` : "")
     + lezBlock(issues);
@@ -1774,7 +1817,7 @@ function renderList(issues, plan) {
   $("list").hidden = tab === "steep" || tab === "fuelinfo";
   let items = [];
   if (tab === "issues") {
-    items = issues.map((i) => [i.km0, `<span class="sev ${i.sev}"></span>${esc(i.title)}`, i.detail, i.lat, i.lon, i.tip]);
+    items = issues.map((i) => [i.km0, `<span class="sev ${i.sev}"></span>${esc(i.title)}`, i.detail, i.lat, i.lon, i.tip, null, detourHtml(i)]);
     for (const n of r.notes || []) items.push([n.km, `<span class="sev info"></span>${esc(n.label)}`, n.text, n.lat, n.lon]);
     items.sort((a, b) => a[0] - b[0]);
   }
@@ -1797,7 +1840,7 @@ function renderList(issues, plan) {
   }
   // chip = „➕ In die Tour“ (shops.js), dann drei Spalten wie in „Einkaufen“
   $("list").innerHTML = items.length
-    ? items.map(([km, t, s, la, lo, tip, chip]) => `<li data-ll="${la},${lo}"${tip ? ` title="${esc(tip)}"` : ""}${chip ? ' class="shoprow"' : ""}><span class="km">km ${fmt(km, 1)}</span><span>${t}<small>${esc(s)}</small></span>${chip || ""}</li>`).join("")
+    ? items.map(([km, t, s, la, lo, tip, chip, extra]) => `<li data-ll="${la},${lo}"${tip ? ` title="${esc(tip)}"` : ""}${chip ? ' class="shoprow"' : ""}><span class="km">km ${fmt(km, 1)}</span><span>${t}<small>${esc(s)}</small>${extra || ""}</span>${chip || ""}</li>`).join("")
     : `<li class="empty">${tab === "issues" ? "Keine Engstellen oder Hinweise – sieht gut aus." : "Nichts gefunden."}</li>`;
 }
 

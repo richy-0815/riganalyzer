@@ -39,6 +39,19 @@ Das Fazit **Passt die Route?** vergleicht jede Engstelle mit euren Maßen:
 
 „Prüfen“ heißt: Die Seite rät nicht. Ein Tunnel ohne Höhenangabe oder eine Zone mit unklarer Regel wird gemeldet statt verschwiegen. Ein Klick auf einen Eintrag zeigt die Stelle auf der Karte. Schilder vor Ort gehen immer vor.
 
+## Die Route führt über eine rote Stelle – wie komme ich drumherum?
+
+Die Planung meidet schon alles, was sie aus der Karte kennt: Höhe, Breite, Länge, Gewicht und Verbote für euer Fahrzeug. Manche Schilder stehen aber anders in der Karte. Ein Beispiel ist das zulässige Gesamtgewicht, etwa das 3,5-t-Schild in Frankreich. Solche Stellen findet erst die Prüfung.
+
+An jeder roten Stelle einer geplanten Route steht deshalb **Umfahren**:
+
+- Rig rechnet den Abschnitt ohne diese Stelle neu und zeigt den Umweg, z. B. „Umweg +6 km, +8 min“, gestrichelt auf der Karte.
+- **Übernehmen** setzt den Umweg als Zwischenpunkt in eure Tour. Die Route wird neu geplant, danach die Analyse aktualisieren.
+- **Verwerfen** lässt alles, wie es war.
+- Liegt die Stelle direkt am Start oder Ziel eines Abschnitts, gibt es keinen Umweg. Dann einen anderen Platz wählen.
+
+Gesamtgewichts-Schilder meidet die Planung ab dem nächsten Karten-Update auch selbst, in RigNavi offline ebenso. Bei hochgeladenen GPX-Dateien gibt es den Knopf nicht: erst in den Planer holen und neu planen.
+
 ## Wie funktionieren die Umweltzonen?
 
 Je Zone auf der Route gibt es ein Urteil für euer Fahrzeug: **erlaubt**, **nicht erlaubt** oder **bitte prüfen**. Es ergibt sich aus Euro-Norm, Kraftstoff und Plakette bzw. Crit'Air. Neue Logins starten mit Euro 6 Diesel – bitte an euer Fahrzeug anpassen.

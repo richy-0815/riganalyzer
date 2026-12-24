@@ -72,8 +72,26 @@
     return k === own.length && out.every(Boolean) ? out : pts;   // passt nicht zusammen -> nichts aendern
   }
 
+  /* Umfahren (0.81.0): in welchem Teilstueck der Planung liegt eine Stelle? Naechster Punkt der Linie [[lat, lon]],
+     km bis dorthin entlang der Linie, dann das Leg ({km, to}) dazu -> dessen to (Punkt-Index) oder null. */
+  function legAt(line, legs, lat, lon) {
+    if (!line || line.length < 1 || !legs || !legs.length) return null;
+    const kx = Math.cos((lat * Math.PI) / 180);
+    const d2 = (p) => ((p[0] - lat) * 111.2) ** 2 + ((p[1] - lon) * 111.2 * kx) ** 2;
+    let best = 0;
+    for (let i = 1; i < line.length; i++) if (d2(line[i]) < d2(line[best])) best = i;
+    let km = 0;
+    for (let i = 1; i <= best; i++) {
+      const a = line[i - 1], b = line[i], k = Math.cos((a[0] * Math.PI) / 180);
+      km += Math.hypot((b[0] - a[0]) * 111.2, (b[1] - a[1]) * 111.2 * k);
+    }
+    let sum = 0;
+    for (const l of legs) { sum += l.km; if (km <= sum) return l.to; }
+    return legs[legs.length - 1].to;
+  }
+
   const api = { hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant,
-    PREFERS, PREFER_LABEL, mergeAuto };
+    PREFERS, PREFER_LABEL, mergeAuto, legAt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PlanText = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,5 +1,25 @@
 [
  {
+  "version": "0.81.0",
+  "date": "2026-12-24",
+  "app": "rig",
+  "title": "Rote Stellen umfahren",
+  "public": true,
+  "public_text": "An jeder Stelle, an der ihr laut Karte nicht durchkommt, steht jetzt „Umfahren“: Rig zeigt den Umweg mit Mehr-Kilometern und -Minuten und übernimmt ihn erst auf euren Wunsch als Zwischenpunkt.",
+  "items": [
+   [
+    "neu",
+    "Rote Stellen im Fazit und unter „Engstellen & Hinweise“: Knopf „Umfahren“ plant den Abschnitt ohne die Stelle, zeigt den Umweg auf der Karte und mit „Übernehmen“ als Zwischenpunkt in der Tour (bleibt beim Speichern und in RigNavi)",
+    "rig"
+   ],
+   [
+    "besser",
+    "Gesamtgewichts-Schilder (z. B. 3,5 t in Frankreich) meidet schon die Planung – ab dem nächsten Karten-Update auch in RigNavi offline; das Bauskript für den eigenen Server macht es genauso",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.79.2",
   "date": "2026-12-24",
   "app": "beide",

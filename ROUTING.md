@@ -49,6 +49,8 @@ Umgebungsvariablen für das Skript:
 - `THREADS`: gleichzeitige Arbeitsschritte, Standard 3. Mehr geht schneller, braucht aber mehr Arbeitsspeicher.
 - `VALHALLA_VERSION`: andere Version. Sie muss zur Version in der Compose-Datei passen.
 
+Das Skript lädt außerdem die Datei `graph.lua` von Valhalla und passt sie an: Schilder mit zulässigem Gesamtgewicht (zum Beispiel 3,5 t in Frankreich) gelten dann als Gewichtsgrenze, und schwere Fahrzeuge werden um sie herumgeplant.
+
 **Auf einem anderen Rechner gebaut?** Kopiere `valhalla_tiles.tar`, `admins.sqlite` und `valhalla.json` in den Ordner `valhalla/` auf dem Server.
 
 ## 3. Compose-Datei anpassen
