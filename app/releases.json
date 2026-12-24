@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.79.1",
+  "date": "2026-12-24",
+  "app": "beide",
+  "title": "README: Screencast Berlin – Barcelona",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "README: Screencast Berlin – Barcelona (60 s) – GPX reinziehen, Engstelle, Tankplan, Fahrplan; alle sechs Bilder neu (Stand 0.79.0), Beispieltour jetzt Berlin – Barcelona.",
+    "both"
+   ]
+  ]
+ },
+ {
   "version": "0.79.0",
   "date": "2026-12-24",
   "app": "rig",

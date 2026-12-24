@@ -31,6 +31,17 @@
 
 ---
 
+## 🎬 In 60 Sekunden: Berlin → Barcelona
+
+GPX reinziehen → Karte und Kennzahlen → Engstelle in Rothenburg (2,85 m Durchfahrt, das Womo ist 2,87 m hoch) → Tankplan → Fahrplan mit Etappen und Tankstopps.
+
+<p align="center">
+  <a href="docs/screenshots/berlin-barcelona.mp4"><img src="docs/screenshots/berlin-barcelona.gif" alt="Screencast: Wohnmobil-Tour Berlin – Barcelona im RigAnalyzer prüfen" width="900"></a><br>
+  <sub>▶ <a href="docs/screenshots/berlin-barcelona.mp4">Als Video in Full HD ansehen (MP4, 60 s, ohne Ton)</a> · Analyse im Zeitraffer</sub>
+</p>
+
+---
+
 ## ✨ Features
 
 |   | RigAnalyzer 🚐 | RideAnalyzer 🏍️ |
@@ -53,17 +64,17 @@
 
 ## 📸 Tour-Analyse im Detail
 
-Beispiel: **Provence & Katalonien 2027** (Wetzlar → Barcelona → Verdon → Wetzlar, 7 Etappen, 3.011 km). Links die Kennzahlen und Warnungen, rechts die Etappen auf der Karte, darunter der Fahrplan mit Wetter, Pausen, Tank- und Wasserstopps.
+Beispiel: **Berlin – Barcelona** (über Rothenburg ob der Tauber, Colmar und Valence, 4 Etappen, 1.888 km) – dieselbe Tour wie im Video. Links die Kennzahlen und Warnungen, rechts die Etappen auf der Karte, darunter der Fahrplan mit Wetter, Pausen, Tank- und Wasserstopps.
 
 <p align="center">
-  <img src="docs/screenshots/route-overview.jpg" alt="Tour-Analyse: Provence &amp; Katalonien 2027" width="900">
+  <img src="docs/screenshots/route-overview.jpg" alt="Tour-Analyse: Berlin – Barcelona" width="900">
 </p>
 
 **Was pro Tour geprüft wird (Auszug aus der echten Analyse):**
 
 - 🛣️ Länge, Fahrzeit bei max. 110 km/h, Höhenmeter
 - ⛽ Dieselverbrauch &amp; Maut-Kalkulation, Zahl der Tankstopps
-- ⚠️ *„Passt – aber N Stellen wird es knapp oder ist zu prüfen"* – kilometergenaue Hinweise (z. B. „Nur Anlieger/Zufahrt frei", „Einspurig mit Gegenverkehr")
+- ⚠️ *„Stellen, an denen ihr laut Karte nicht durchkommt“* und solche, die knapp oder zu prüfen sind – kilometergenau (z. B. „Zu niedrig: 2,85 m“, „Baustelle: Fahrstreifen verengt“)
 - 🗺️ Etappen E1…En mit eigener Farbe auf Leaflet-Karte
 - 📋 Fahrplan: Letzter Einkauf vor dem Ziel, Nächte, Pausen (Vorschlag 45–105 min), Wetter mit Böen und Frostwarnung
 
@@ -81,7 +92,7 @@ Jeder Login speichert ein oder mehrere Fahrzeugprofile mit **Abmessungen, Gewich
 
 ## 🗺️ Eigener Routenplaner
 
-Statt eine fertige GPX hochzuladen, kannst du Start, Ziel und Zwischenpunkte direkt im Browser setzen. Der Planer berücksichtigt **Autobahn-Toggle, Umweltzonen, Maut, Fähren** und schlägt Übernachtungen nach `5 h / 500 km` vor.
+Statt eine fertige GPX hochzuladen, kannst du Start, Ziel und Zwischenpunkte direkt im Browser setzen. Der Planer berücksichtigt **Autobahn-Toggle, Umweltzonen, Maut, Fähren** und schlägt Übernachtungen vor (z. B. nach `4 h / 400 km`).
 
 <p align="center">
   <img src="docs/screenshots/routenplaner.jpg" alt="Routenplaner mit Zwischenpunkten, Übernachtungs-Vorschlag" width="900">
