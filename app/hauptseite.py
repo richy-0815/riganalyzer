@@ -20,6 +20,7 @@ SEITEN = os.path.join(HERE, "seiten")
 BILDER = os.path.join(HERE, "static-rig", "web")
 BASE = os.environ.get("PUBLIC_RIG", "https://riganalyzer.petrick.top").rstrip("/")
 NAME = "RigAnalyzer"
+GOOGLE = "1WEpHZK8cRCL9isRMyJyJUlkWm2CydCKIZCXaoCFZCQ"   # Nachweis fuer die Google Search Console (oeffentlich, kein Geheimnis)
 CSS = "/static-rig/hauptseite.css"
 FONT = "/static/vendor/inter/inter-4.1-var-latin.woff2"
 SLUGS = ("fahrzeug", "passt-es-durch", "tankplan", "maut-und-laenderregeln", "stellplaetze", "wetter", "steigungen",
@@ -85,7 +86,8 @@ def shell(request: Request, *, title, description, path, body, cls=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
-<link rel="canonical" href="{e(url)}">
+<link rel="canonical" href="{e(url)}">{f"""
+<meta name="google-site-verification" content="{GOOGLE}">""" if path == "/" else ""}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:locale" content="de_DE">

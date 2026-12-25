@@ -244,3 +244,13 @@ def test_formularseiten_folgen_dem_geraet_nur_rig(client):
     for path in ("/login", "/registrieren", "/passwort-vergessen"):
         assert "data-theme-auto" in client(RIG).get(path).text, path
         assert "data-theme-auto" not in client(RIDE).get(path).text, path
+
+
+def test_google_nachweis_nur_auf_der_hauptseite(client):
+    """Search Console (0.88.1) liest den Nachweis ohne Anmeldung auf „/“; verschwindet er, verliert richy den Zugriff."""
+    tag = f'<meta name="google-site-verification" content="{hauptseite.GOOGLE}">'
+    assert re.fullmatch(r"[\w-]{43}", hauptseite.GOOGLE)
+    head = client(RIG).get("/").text.split("</head>")[0]
+    assert head.count(tag) == 1
+    assert "google-site-verification" not in client(RIG).get("/faq").text
+    assert "google-site-verification" not in client(RIDE).get("/login").text

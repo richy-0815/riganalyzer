@@ -1,5 +1,19 @@
 [
  {
+  "version": "0.88.1",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Nachweis für die Google-Suche",
+  "public": false,
+  "items": [
+   [
+    "intern",
+    "Hauptseite von RigAnalyzer: Nachweis für die Google Search Console",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.88.0",
   "date": "2026-12-25",
   "app": "beide",
