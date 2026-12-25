@@ -250,13 +250,15 @@ Im Block **Maut, Tempo & Länderregeln** klappt ihr je Land „📋 Regeln in �
 - Licht am Tag und Promillegrenzen
 - Winterreifen und Schneeketten
 - Regeln über 3,5 t und fürs Gespann, z. B. der Toter-Winkel-Aufkleber in Frankreich oder der Feuerlöscher in der Schweiz
+- Lkw-Überholverbot und Fahrverbote über 3,5 t: wo sie für Wohnmobile gelten und wo nicht
 - ob ihr außerhalb von Plätzen übernachten dürft
+- Einbruchschutz: bekannte Tricks in Spanien, Frankreich und Italien
 - wie der Diesel an der Zapfsäule heißt, welcher Autogas-Adapter passt, wie ihr bezahlt
 - Notruf und Pannenhilfe
 
 Ihr seht nur, was zu eurem Fahrzeug passt: Regeln über 3,5 t nur bei mehr als 3,5 t, Gespann-Regeln nur mit Anhänger. Mit Reisedatum zählt der Tag, an dem ihr ins Land kommt. Winterpflichten erscheinen dann nur in der Saison. Mit dem Haken „🐾 Haustier dabei“ kommen die Einreiseregeln für Hund und Katze dazu. Der Haken gehört zum Fahrzeugprofil.
 
-Bei einer Reise mit Etappen steht im Fahrplan unter der Etappe, die in ein neues Land führt, „🛂 Ab hier …“ mit dem Wichtigsten.
+Bei einer Reise mit Etappen steht im Fahrplan unter der Etappe, die in ein neues Land führt, „🛂 Ab hier …“ mit dem Wichtigsten. RigNavi zeigt denselben Hinweis beim Fahren über die Grenze, auch offline (Android ab 0.27.0, iPad ab 0.9.0).
 
 Die Angaben kommen von den Länderseiten des ADAC und anderen öffentlichen Quellen. Jedes Land nennt Stand und Quelle. Alles ohne Gewähr – Regeln ändern sich, vor der Reise prüfen.
 

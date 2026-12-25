@@ -79,6 +79,19 @@ def test_heavy_and_winter_examples():
     assert any("Sonn- und Feiertagsfahrverbot" in r["t"] and r["src"] == "adac_sonntag" for r in d["DE"]["rules"])
 
 
+def test_ticket_116_rest():
+    """#116: wo das Lkw-Ueberholverbot nicht fuer Womos gilt, Fahrverbote AT/CH nur ueber 3,5 t, Einbruchschutz, AdBlue."""
+    d = _data()
+    c = d["countries"]
+    for cc in ("AT", "FR", "IT", "DK", "NO", "SE", "CH"):
+        assert any(r.get("heavy") is True and "Überholverbot" in r["t"] and "s" not in r for r in c[cc]["rules"]), cc
+    for cc in ("AT", "CH"):
+        assert any(r.get("heavy") is True and "achtfahrverbot" in r["t"] for r in c[cc]["rules"]), cc
+    for cc in ("ES", "FR", "IT"):
+        assert sum(r["k"] == "sicherheit" for r in c[cc]["rules"]) == 1, cc
+    assert any(r["k"] == "sprit" and "AUS 32" in r["t"] for r in d["all"])
+
+
 def test_api_requires_login(env):  # noqa: F811 – Fixture (Import oben)
     assert env.get("/api/countryrules", headers={"user-agent": "okhttp/5"}).status_code == 401
     r = env.get("/api/countryrules", headers=basic("olaf"))

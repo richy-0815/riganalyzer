@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.83.0",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Länder-Regelcheck: Einbruchschutz und Fahrverbote",
+  "public": true,
+  "public_text": "Der Länder-Regelcheck nennt jetzt bekannte Einbruch-Tricks in Spanien, Frankreich und Italien und sagt für mehr Länder, ob Lkw-Überholverbot und Fahrverbote für Wohnmobile über 3,5 t gelten.",
+  "items": [
+   [
+    "neu",
+    "Länder-Regelcheck: Gruppe „Einbruchschutz“ für Spanien, Frankreich und Italien (Quelle ADAC)",
+    "rig"
+   ],
+   [
+    "besser",
+    "Lkw-Überholverbot: gilt in Österreich, Frankreich, Italien, Dänemark, Norwegen und Schweden nicht für Wohnmobile über 3,5 t. Dazu die Fahrverbote in Österreich und der Schweiz und der Hinweis zu AdBlue (AUS 32, Lkw-Säulen).",
+    "rig"
+   ],
+   [
+    "neu",
+    "RigNavi ab 0.27.0 und RigNavi iPad ab 0.9.0: Beim Fahren über die Grenze erscheint kurz, was im neuen Land gilt – auch offline.",
+    "rig"
+   ],
+   [
+    "intern",
+    "countryrules.json: neue Art „sicherheit“, Quellen at_stvo, lawch_sonntag, adac_einbruch, adac_adblue. Die Apps haben eine Kopie an Bord und frischen sie über /api/countryrules auf (#116).",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.82.0",
   "date": "2026-12-25",
   "app": "rig",

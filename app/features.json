@@ -294,6 +294,10 @@
       "Vor dem Losfahren: Route auf der Karte, Kilometer, Fahrzeit, Ankunft."
      ],
      [
+      "Hinweis an der Grenze",
+      "Fahrt ihr in ein neues Land, zeigt RigNavi kurz, was dort gilt: Warnweste, Licht am Tag, Promille, Winterpflicht – passend zu Gewicht, Anhänger und Jahreszeit, auch offline. Ab Version 0.27.0, auf dem iPad ab 0.9.0."
+     ],
+     [
       "Staus & Sperrungen",
       "Aktuelle Meldungen der deutschen Autobahnen auf eurer Route und in Fahrtrichtung, mit Verzögerung in Minuten. Kostenlos, ohne Konto."
      ],
@@ -591,7 +595,7 @@
      ],
      [
       "Länder-Regelcheck",
-      "Je Land auf der Route ein Faktenblatt: Pflichtausrüstung mit Warnweste, Licht am Tag, Promille, Winterpflichten, Dashcam, Regeln für Wohnmobile über 3,5 t und Gespanne, Übernachten außerhalb von Plätzen, Diesel-Name an der Zapfsäule, Bezahlen und Notruf. Gefiltert nach Gewicht, Anhänger und Reisedatum, mit Stand und Quelle."
+      "Je Land auf der Route ein Faktenblatt: Pflichtausrüstung mit Warnweste, Licht am Tag, Promille, Winterpflichten, Dashcam, Regeln für Wohnmobile über 3,5 t und Gespanne, Übernachten außerhalb von Plätzen, Überhol- und Fahrverbote, Einbruchschutz in Spanien, Frankreich und Italien, Diesel-Name an der Zapfsäule, Bezahlen und Notruf. Gefiltert nach Gewicht, Anhänger und Reisedatum, mit Stand und Quelle."
      ],
      [
       "Grenzhinweis im Fahrplan",
