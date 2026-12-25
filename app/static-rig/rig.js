@@ -802,6 +802,27 @@ fetch("/api/sondermaut").then((r) => (r.ok ? r.json() : null)).then((j) => { SON
 let CRULES = null;
 fetch("/api/countryrules").then((r) => (r.ok ? r.json() : null)).then((j) => { CRULES = j; if (route) renderAll(); }).catch(() => {});
 const crCtx = (date) => ({ heavy: veh.zgg > 3.5, trailer: !!veh.trailer, pet: !!veh.pet, date: date || null });
+let ccDiff = null;   // Vergleich zur gezeigten Route, festgehalten beim Eintreffen der Analyse (takeTitle) – Neuplanen aendert ihn nicht
+/* Laender meiden (0.84.0, #95): Knopf je Land in der Laender-Karte und Vergleich mit der Route davor */
+function avoidCountryHtml(c, cs) {
+  const pl = window.planner;
+  if (cs.length < 2 || !/^[A-Z]{2}$/.test(c.cc || "") || !pl || !pl.avoidCountry || !window.plannerResult) return "";
+  if (pl.avoidedCountries().includes(c.cc)) return `<p class="hint">${esc(c.name)} liegt noch auf der Route: Analyse aktualisieren, Fähre durch die Gewässer oder kein anderer Weg (Hinweis im Planer).</p>`;
+  return `<div class="cc-avoid"><button type="button" class="ghost small" data-avoid-cc="${esc(c.cc)}" data-name="${esc(c.name)}">🚫 ohne ${esc(c.name)} neu planen</button></div>`;
+}
+function countryCompareHtml() {
+  const d = window.plannerResult ? ccDiff : null;
+  if (!d) return "";
+  const now = tollFor(combined || route);
+  const toll = d.toll ? { eur: now.eur - d.toll.eur, chf: now.chf - d.toll.chf } : null;
+  return `<div class="cc-diff" id="cc-diff">🚫 ${esc(PlanText.countryDiff({ ...d, toll }))}</div>`;
+}
+$("rules").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-avoid-cc]");
+  if (!b || !window.planner) return;
+  const t = tollFor(combined || route);
+  if (window.planner.avoidCountry(b.dataset.avoidCc, b.dataset.name, { eur: t.eur, chf: t.chf })) { b.disabled = true; b.textContent = "plane neu …"; }
+});
 const crOpen = new Set();   // aufgeklappte Faktenblaetter bleiben beim Neuzeichnen offen
 /* Maut der angezeigten Route: Laender + Sonderstrecken; Datum je Etappe aus dem Fahrplan (Millau: Sommer-/Nebensaison) */
 function tollFor(r) {
@@ -1786,6 +1807,7 @@ function renderAll() {
     + `<label class="cr-pet"><input type="checkbox" id="cr-pet"${veh.pet ? " checked" : ""}> 🐾 Haustier dabei</label></div>`
     + (tolls.total ? `<div class="toll-sum">Maut &amp; Vignetten: <b>${esc(tolls.total)}</b>${tolls.approx
     ? '<span class="hint"> · Streckenmaut geschätzt aus den mautpflichtigen km</span>' : ""}</div>` : "")
+    + countryCompareHtml()
     + (cs.length ? cs.map((c, i) => {
     const f = RULES[c.cc];
     const rr = f ? f(veh.zgg, veh.trailer) : { toll: "Maut-/Vignettenregeln vor der Reise prüfen.", speed: "" };
@@ -1794,7 +1816,7 @@ function renderAll() {
       : c.motorway_km ? esc(rr.toll) : "Keine Autobahn/Schnellstraße auf dieser Route – Vignette bzw. Autobahnmaut entfällt in der Regel.";
     const sp = tolls.special.filter((x) => x.cc === c.cc).map((x) => `<div class="toll-special">${/Viaduc|Brücke|Autobahn/.test(x.name) ? "🌉" : "🚇"} <b>${esc(x.name)}</b> (km ${fmt(x.km)}): `
       + `<span class="toll-amt${x.exact ? " exact" : ""}">${esc(x.text)}</span> <small>${esc(x.detail)}${x.quelle ? ` · <a href="${esc(x.quelle)}" target="_blank" rel="noopener">Tarif</a>` : ""}</small></div>`).join("");
-    return `<div class="rule"><b>${esc(c.name)} · ${fmt(c.km)} km${c.motorway_km ? `, davon ${fmt(c.motorway_km)} km Autobahn/Schnellstraße` : ""}${c.toll_km ? `, ${fmt(c.toll_km)} km mautpflichtig` : ""}</b>${toll}${sp}${speedLine(c.cc) || rr.speed ? `<br><small>${esc(speedLine(c.cc) || rr.speed)}</small>` : ""}${crBlock(c, r)}</div>`;
+    return `<div class="rule"><b>${esc(c.name)} · ${fmt(c.km)} km${c.motorway_km ? `, davon ${fmt(c.motorway_km)} km Autobahn/Schnellstraße` : ""}${c.toll_km ? `, ${fmt(c.toll_km)} km mautpflichtig` : ""}</b>${toll}${sp}${speedLine(c.cc) || rr.speed ? `<br><small>${esc(speedLine(c.cc) || rr.speed)}</small>` : ""}${avoidCountryHtml(c, cs)}${crBlock(c, r)}</div>`;
   }).join("") : `<p class="hint">Länder nicht ermittelbar.</p>`) + `<p class="hint">Beträge ohne Gewähr (Stand ${Toll.TOLL.meta.stand}): Streckenmaut ist eine Schätzung je Fahrzeugklasse, Vignetten, Pauschalen und die Tunnel/Brücken mit Sondermaut sind die Preise der Betreiber (mit „ca.“: nicht amtlich bestätigt). Regeln ändern sich, vor der Reise prüfen.</p>`;
 
   $("quality-card").hidden = !r.quality;
@@ -1973,6 +1995,7 @@ let titleInfo = null;
 function takeTitle() {
   const P = window.planner;
   titleInfo = window.plannerResult && P && P.titel ? P.titel() : null;
+  ccDiff = window.plannerResult && P && P.countryCompare ? P.countryCompare() : null;
 }
 function renderHead() {
   const r = route, base = trip ? combined : r, st = r.stats, info = titleInfo || { pts: null };

@@ -180,6 +180,10 @@
       "Start, Ziel und Zwischenpunkte auf der Karte setzen; die Route rechnet ein eigener Open-Source-Routenplaner (Valhalla) auf unserem Server."
      ],
      [
+      "Länder meiden",
+      "In der Länder-Karte je Land „ohne dieses Land neu planen“ – etwa ohne Schweiz oder ohne Österreich. Der Vergleich zeigt Umweg, Fahrzeit und Maut-Unterschied. Liegt ein Punkt der Tour im Land oder gibt es keinen anderen Weg, sagt es das Ergebnis. Gilt für alle Länder im Planungsgebiet, auch für Alternativen, gespeicherte Touren und das Reisepaket."
+     ],
+     [
       "Maut und Fähren meiden",
       "Zwei Schalter im Routenplaner für die ganze Tour – gespeichert, auch für Alternativen und das Reisepaket. Geht es nicht ohne, sagt es das Ergebnis. RigNavi kennt dieselben Schalter."
      ],

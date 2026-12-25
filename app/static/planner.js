@@ -36,7 +36,12 @@
   let lezOn = false, lezNote = null, autoNext = false, autoCount = 0;
   let avoidToll = false, avoidFerry = false;   // Maut/Faehren meiden (nur Rig)
   let replanAfter = false;   // waehrend einer Planung umgeschaltet -> danach als „neu planen“ markieren
-  const avoidBody = () => (RIG && (avoidToll || avoidFerry) ? { avoid: { toll: avoidToll, ferry: avoidFerry } } : {});
+  // Laender meiden (0.84.0, #95): [{cc, name}]; ccToll = Maut der Route davor ({sig, eur, chf}) fuer den Vergleich
+  let avoidCC = [], ccToll = null, ccBase = null;
+  const avoidBody = () => (RIG && (avoidToll || avoidFerry || avoidCC.length)
+    ? { avoid: { toll: avoidToll, ferry: avoidFerry, ...(avoidCC.length ? { countries: avoidCC.map((c) => c.cc) } : {}) } } : {});
+  // dieselbe Tour? (automatisch gesetzte Punkte zaehlen nicht)
+  const tourSig = () => JSON.stringify([pts.filter((p) => !p.auto).map((p) => [p.lat, p.lon, p.mode || ""]), $("pl-mode").value, vehOut()]);
   // Abschnitts-Modi: pts[i].mode gilt fuer den Abschnitt BIS Punkt i (Start hat keinen)
   // Autobahn-Piktogramm statt 🛣 (static/autobahn.js) – Rig: ein Chip „mit/ohne“ je Abschnitt, Ride: drei Knoepfe
   const AB = window.Autobahn;
@@ -336,6 +341,20 @@
     stays: () => (line && lastLegs && lastStayPts ? Aufenthalt.byStage(lastStayPts, lastLegs) : []),
     avoidedZones: () => [...avoided],
     lezNote: () => lezNote,
+    // Laender-Karte: „ohne <Land> neu planen“; toll = {eur, chf} der jetzigen Route fuer den Vergleich
+    avoidedCountries: () => avoidCC.map((c) => c.cc),
+    avoidCountry(cc, name, toll) {
+      if (!(window.plannerResult || line) || pts.length < 2 || $("pl-go").disabled || avoidCC.some((c) => c.cc === cc)) return false;
+      const sig = tourSig();
+      if (!avoidCC.length || !ccToll || ccToll.sig !== sig) ccToll = !avoidCC.length && toll ? { sig, eur: toll.eur, chf: toll.chf } : null;
+      avoidCC.push({ cc, name });
+      drawCC();
+      if (tourBar) tourDirty();
+      $("pl-go").click();
+      return true;
+    },
+    // Vergleich zur Route mit den Laendern: {names, km, min, toll} oder null (toll nur, solange die Tour dieselbe ist)
+    countryCompare: () => (ccBase && analyzedGpx === lastGpx ? { ...ccBase, toll: ccToll && ccToll.sig === tourSig() ? ccToll : null } : null),
     // Knopf „umfahren“ im Ergebnis: Zonen dazunehmen und neu planen (nur Planer-Route)
     avoidZones(ids) {
       if (!(window.plannerResult || line) || pts.length < 2 || $("pl-go").disabled) return false;
@@ -687,6 +706,8 @@
       lineStyle();
       draw();
       if (ll.length) map.fitBounds(line.getBounds().pad(0.08));
+      ccBase = RIG && j.country_base ? { names: j.countries_avoided.map((cc) => (avoidCC.find((c) => c.cc === cc) || { name: cc }).name),
+        km: j.km - j.country_base.km, min: j.minutes - j.country_base.minutes } : null;
       $("pl-sum").textContent = `${j.km.toLocaleString("de-DE")} km · ${hm(j.minutes)} reine Fahrzeit`
         + (j.stages.length > 1 ? ` · ${j.stages.length} Etappen` : "")
         // Aufenthalte an Zwischenpunkten – auch bei einer Etappe sichtbar (der Fahrplan kommt erst bei Reisen)
@@ -696,6 +717,8 @@
         + (RIG && avoided.size && !/nicht möglich/.test(j.lez_note || "") ? ` · ${avoided.size} Umweltzone${avoided.size > 1 ? "n" : ""} gemieden` : "")
         + (RIG && j.lez_note ? ` · ${j.lez_note}` : "")
         + (RIG && j.avoid_note ? ` · ${j.avoid_note}` : "")
+        + (RIG && j.country_note ? ` · ${j.country_note}` : "")
+        + (ccBase ? ` · ${PlanText.countryDiff(ccBase)}` : "")
         + (RIG && j.has_ferry && !avoidFerry ? " · mit Fähre" : "");
       lezNote = RIG ? j.lez_note || null : null;
       naviPts = tourStops();
@@ -1129,6 +1152,28 @@
       avoidSw.push([key, b]);
     });
   }
+  // Gemiedene Laender als Chips unter den Schaltern; ✕ erlaubt das Land wieder
+  const ccBox = document.createElement("div");
+  ccBox.id = "pl-cc"; ccBox.className = "pl-cc"; ccBox.hidden = true;
+  function drawCC() {
+    ccBox.hidden = !avoidCC.length;
+    ccBox.replaceChildren(...avoidCC.map((c) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ghost small"; b.dataset.cc = c.cc;
+      b.textContent = `🚫 ohne ${c.name} ✕`;
+      b.setAttribute("aria-label", `${c.name} wieder erlauben`);
+      return b;
+    }));
+  }
+  ccBox.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cc]");
+    if (!b || $("pl-go").disabled) return;
+    avoidCC = avoidCC.filter((c) => c.cc !== b.dataset.cc);
+    if (!avoidCC.length) ccToll = null;
+    drawCC();
+    if (tourBar) tourDirty();
+    needReplan();
+  });
   function syncSwitch() {
     const modes = new Set(pts.slice(1).map((_p, k) => legMode(k + 1)));
     const mixed = modes.size > 1;
@@ -1159,6 +1204,7 @@
   if (mw) $("pl-result").insertBefore(mw, $("pl-gpx"));
   if (lz) $("pl-result").insertBefore(lz, $("pl-gpx"));
   avoidSw.forEach(([, b]) => $("pl-result").insertBefore(b, $("pl-gpx")));
+  if (RIG) $("pl-result").insertBefore(ccBox, $("pl-gpx"));
   syncSwitch();
 
   // Rig: Datei heisst wie die Ueberschrift („Rundreise-Verdon“)
@@ -1379,6 +1425,7 @@
   function tourState() {
     return { v: 1, pts: pts.map((p) => ({ ...p })), mode: $("pl-mode").value, prefer: preferSel ? preferSel.value : "std", nights: nightSel ? nightSel.value : null,
       ...(splitSel ? { split: splitSel.value } : {}), skip: [...skipNights], avoided: [...avoided], lez: lezOn, toll: avoidToll, ferry: avoidFerry, pause: tourPause,
+      ...(avoidCC.length ? { countries: avoidCC.map((c) => ({ ...c })) } : {}),
       ...(tourBudget ? { budget: tourBudget } : {}), ...(tourReise ? { reise: tourReise } : {}) };
   }
   function applyState(st) {
@@ -1394,6 +1441,9 @@
     if (splitSel) splitSel.value = SPLITS.includes(st.split) ? st.split : "limit";
     avoided.clear(); (st.avoided || []).forEach((z) => avoided.add(z));
     avoidToll = st.toll === true; avoidFerry = st.ferry === true;
+    avoidCC = (Array.isArray(st.countries) ? st.countries : []).filter((c) => c && /^[A-Z]{2}$/.test(c.cc))
+      .map((c) => ({ cc: c.cc, name: String(c.name || c.cc).slice(0, 40) }));
+    ccToll = null; ccBase = null; drawCC();
     if (syncHook) syncHook();
     line = null; lezNote = null; $("pl-result").hidden = true; $("pl-err").hidden = true; clearNights();
     draw();

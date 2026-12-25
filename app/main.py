@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.83.0"
+VERSION = "0.84.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -887,7 +887,7 @@ async def api_plan(request: Request):
         res = await asyncio.to_thread(planner.plan, points, "rig" if rig else "ride",
                                       body.get("mode", "fast"), body.get("vehicle"), body.get("name"),
                                       body.get("avoid_zones") if rig else None, body.get("nights") if rig else None,
-                                      body.get("avoid") if rig else None)
+                                      body.get("avoid") if rig else None, rig)
     except planner.PlanError as e:
         raise HTTPException(422, str(e)) from None
     if rig and points != body.get("points"):

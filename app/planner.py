@@ -44,9 +44,34 @@ def _num(v, lo, hi, default):
 
 
 def avoid_flags(avoid):
-    """{"toll": bool, "ferry": bool} aus Anfrage/Tour (Ticket #22, 0.42.0) – alles andere zaehlt als nein."""
+    """{"toll": bool, "ferry": bool} aus Anfrage/Tour (Ticket #22, 0.42.0) – alles andere zaehlt als nein.
+    Dazu "countries": ["CH", …] (0.84.0, #95), nur wenn Laender gemieden werden."""
+    import grenzen
     a = avoid if isinstance(avoid, dict) else {}
-    return {"toll": a.get("toll") is True, "ferry": a.get("ferry") is True}
+    ccs = grenzen.clean(a.get("countries"))
+    return {"toll": a.get("toll") is True, "ferry": a.get("ferry") is True, **({"countries": ccs} if ccs else {})}
+
+
+def _avoid_countries(avoid, coords):
+    """Gemiedene Laender (0.84.0, #95) -> (exclude_polygons, wirklich gemiedene Laender, Hinweise). Liegt ein Punkt der
+    Tour (lat, lon) im Land, bleibt es erlaubt."""
+    import grenzen
+    ccs, inside = grenzen.split(avoid_flags(avoid).get("countries", []), coords)
+    polys, left = grenzen.boxes(ccs)
+    notes = [f"{grenzen.names(inside)} nicht gemieden – dort liegt ein Punkt eurer Tour"] if inside else []
+    if left:
+        notes.append(f"{grenzen.names(left)} nicht gemieden – so viele Länder gehen nicht auf einmal")
+    return polys, [c for c in ccs if c not in left], notes
+
+
+def trip_avoid(avoid, pts):
+    """avoid fuer Teilstuecke einer Tour: Laender, in denen irgendein Punkt der GANZEN Tour liegt, fallen weg – sonst
+    wuerde ein Abschnitt ein Land meiden, durch das die Planung der ganzen Tour faehrt (0.84.0, #95)."""
+    av = avoid_flags(avoid)
+    if "countries" not in av:
+        return avoid
+    coords = [(_num(p.get("lat"), -90, 90, None), _num(p.get("lon"), -180, 180, None)) for p in pts]
+    return {**av, "countries": _avoid_countries(avoid, [c for c in coords if None not in c])[1]}
 
 
 def _rig_costing(veh, avoid_motorway, avoid=None, prefer=None):
@@ -154,10 +179,11 @@ def _diagnose(ask, idx, coords, pts, costing, opts, app):
     return None
 
 
-def plan(points, app, mode="fast", vehicle=None, name=None, avoid_zones=None, nights=None, avoid=None):
+def plan(points, app, mode="fast", vehicle=None, name=None, avoid_zones=None, nights=None, avoid=None, compare=False):
     """points: [{lat, lon, stop?, mode?}] -> dict(gpx, km, minutes, stages, leg_modes, costing, night_hints).
     nights (nur Rig): {"hours": 5, "km": 500, "per_stage": [2, None]} -> Nachtplatz-Vorschlaege fuer zu lange Etappen.
-    Abschnitte mit eigener Einstellung (mode je Punkt) werden stueckweise geplant und aneinandergehaengt."""
+    Abschnitte mit eigener Einstellung (mode je Punkt) werden stueckweise geplant und aneinandergehaengt.
+    compare (0.84.0, #95): werden Laender gemieden, zum Vergleich auch ohne das planen -> country_base {km, minutes}."""
     pts = [p for p in points or [] if isinstance(p, dict)]
     if len(pts) < 2:
         raise PlanError("Mindestens Start und Ziel setzen.")
@@ -183,15 +209,26 @@ def plan(points, app, mode="fast", vehicle=None, name=None, avoid_zones=None, ni
 
     # Umweltzonen umfahren: nur Rig; Zonen an Start/Ziel bleiben drin (Hinweis)
     excl, lez_note = _avoid(avoid_zones, coords[0], coords[-1]) if app == "rig" else ([], None)
+    # Laender meiden (0.84.0, #95): ebenso, gesperrt werden nur die Grenzuebergaenge
+    borders, countries, country_notes = _avoid_countries(avoid, coords) if app == "rig" else ([], [], [])
 
     def ask(locs, costing, opts):
-        nonlocal excl, lez_note
+        nonlocal excl, lez_note, borders, countries
         req = {"locations": locs, "costing": costing, "costing_options": {costing: opts},
                "units": "kilometers", "language": "de-DE", "directions_type": "none"}
-        if excl:
-            req["exclude_polygons"] = excl
+        if excl or borders:
+            req["exclude_polygons"] = [*excl, *borders]
         try:
             r = httpx.post(f"{VALHALLA_URL}/route", json=req, timeout=180)
+            if borders and r.status_code != 200:   # erst die Laender wieder erlauben, Umweltzonen bleiben gemieden
+                import grenzen
+                log.info("Valhalla ohne Route ohne %s, plane mit", countries)
+                country_notes.append(f"Ohne {grenzen.names(countries)} gibt es keinen Weg – geplant wie sonst")
+                borders, countries = [], []
+                req.pop("exclude_polygons")
+                if excl:
+                    req["exclude_polygons"] = excl
+                r = httpx.post(f"{VALHALLA_URL}/route", json=req, timeout=180)
             if excl and r.status_code != 200:   # mit Ausschluss keine Route -> ohne Ausschluss neu planen
                 log.info("Valhalla ohne Route mit Umweltzonen-Ausschluss, plane ohne")
                 excl, lez_note = [], "; ".join(filter(None, [lez_note, "Umfahren nicht möglich"]))
@@ -275,7 +312,15 @@ def plan(points, app, mode="fast", vehicle=None, name=None, avoid_zones=None, ni
     gpx = ('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RideAnalyzer-Routenplaner (Valhalla)" '
            f'xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>{escape(title)}</name></metadata>{"".join(trk)}</gpx>\n')
     st_out = [{"km": round(sum(leg["km"] for leg in st), 1), "min": sum(leg["min"] for leg in st)} for st in stages]
+    base = None
+    if compare and countries:
+        try:
+            b = plan([dict(p) for p in pts], app, mode, vehicle, None, avoid_zones, None, {**avoid_flags(avoid), "countries": []})
+            base = {"km": b["km"], "minutes": b["minutes"]}
+        except PlanError as e:   # der Vergleich ist Beiwerk
+            log.info("Vergleich ohne gemiedene Laender: %s", e)
     return {"gpx": gpx, "km": round(s["length"], 1), "minutes": round(s["time"] / 60), "costing": costing,
+            "countries_avoided": countries, "country_note": "; ".join(country_notes) or None, "country_base": base,
             "stages": st_out, "max_km": MAX_KM, "too_long": any(x["km"] > MAX_KM for x in st_out), "note": note,
             "leg_modes": leg_modes, "lez_note": lez_note,
             # je Abschnitt Laenge, Fahrzeit und Zielpunkt – daraus legt der Fahrplan Aufenthalte auf den km
@@ -574,6 +619,7 @@ def _section_variants(pts, a, b, vehicle, mode, avoid_zones, avoid, rest=False):
     other = "fast" if sec_mode == "noway" else "noway"
     costing, opts = _rig_costing(vehicle or {}, sec_mode == "noway", avoid)
     excl, _ = _avoid(avoid_zones, (sub[0]["lat"], sub[0]["lon"]), (sub[-1]["lat"], sub[-1]["lon"]))
+    excl = [*excl, *_avoid_countries(avoid, [])[0]]   # avoid kommt aus trip_avoid: Laender mit Tourpunkten sind schon raus
     all_idx = list(range(len(sub)))
 
     def other_mode():
@@ -726,6 +772,7 @@ def detour(points, leg_to, spot, vehicle=None, mode="fast", avoid_zones=None, av
     sec_mode = "noway" if all(m == "noway" for m in legs) else "fast"
     costing, opts = _rig_costing(vehicle or {}, sec_mode == "noway", avoid)
     excl, _ = _avoid(avoid_zones, p0, p1)
+    excl = [*excl, *_avoid_countries(trip_avoid(avoid, pts), [])[0]]
     locs = _locs(sub, list(range(len(sub))))
     main = (_ask(locs, costing, opts, excl) or [None])[0]
     if not main:
@@ -782,6 +829,7 @@ def apply_prefer(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None
     base = [p for p in pts if not p.get("auto")]
     if len(base) < 2:
         return pts, []
+    avoid = trip_avoid(avoid, base)
     notes, out = [], list(base)
     for a, b in reversed(sections(base)):   # von hinten: neue Punkte verschieben keine, die noch dran sind
         pref = prefer_of(base[b], prefer)
@@ -883,6 +931,7 @@ def variants(points, vehicle=None, mode="fast", avoid_zones=None, avoid=None, se
     pts = [p for p in points or [] if isinstance(p, dict)]
     if not 2 <= len(pts) <= MAX_POINTS:
         raise PlanError(f"Zwei bis {MAX_POINTS} Punkte.")
+    avoid = trip_avoid(avoid, pts)
     secs = sections(pts)
     names = [{"from": _name(pts[a], a), "to": _name(pts[b], b), "a": a, "b": b} for a, b in secs]
     if section is None and len(secs) == 1:

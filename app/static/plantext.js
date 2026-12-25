@@ -90,7 +90,18 @@
     return legs[legs.length - 1].to;
   }
 
-  const api = { hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant,
+  /** Vergleich nach „Land meiden“ (0.84.0): „ohne Schweiz: +276 km, +4:24 h, −42 € Maut“. toll = {eur, chf} Unterschied, optional. */
+  function countryDiff({ names, km, min, toll }) {
+    const sg = (v, unit, dig = 0) => {
+      const a = Math.abs(v).toLocaleString("de-DE", { maximumFractionDigits: dig });
+      return a === "0" ? null : `${v > 0 ? "+" : "−"}${a} ${unit}`;
+    };
+    const who = names.length > 1 ? `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}` : names[0];
+    const money = toll ? [sg(toll.eur, "€"), sg(toll.chf, "CHF", 2)].filter(Boolean).join(" und ") : "";
+    return `ohne ${who}: ${sg(km, "km") || "±0 km"}, ${signedTime(min)}${toll ? `, ${money ? `${money} Maut` : "Maut gleich"}` : ""}`;
+  }
+
+  const api = { countryDiff, hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant,
     PREFERS, PREFER_LABEL, mergeAuto, legAt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PlanText = api;

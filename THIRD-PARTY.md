@@ -9,6 +9,7 @@ Der eigene Code steht unter der GNU Affero General Public License v3.0 (`LICENSE
 | `navistyle/fonts/` | Noto Sans aus [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets) | SIL Open Font License 1.1 |
 | `navistyle/sprites/` | [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets) | siehe dort |
 | `app/geo/nuts3_fr.json` | Eurostat GISCO, NUTS | © EuroGeographics für die Verwaltungsgrenzen |
+| `app/geo/grenzen.json` | [OpenStreetMap](https://www.openstreetmap.org/copyright), gebaut mit `werkzeuge/grenzen-bauen.py` | ODbL 1.0 |
 | `app/geo/meteoalarm_areas.json` | [Meteoalarm](https://meteoalarm.org) (EUMETNET) | siehe dort |
 
 Zur Laufzeit nutzt die App Daten Dritter (u. a. OpenStreetMap © OpenStreetMap-Mitwirkende, ODbL; Copernicus DEM;

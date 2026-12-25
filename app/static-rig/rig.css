@@ -648,6 +648,10 @@ button.primary:disabled { opacity: .45; cursor: default; }
 .lez-switch[data-state="off"] .mw-track, .avoid-switch[data-state="off"] .mw-track { background: var(--na); }
 .lez-switch[data-state="off"] .mw-state, .avoid-switch[data-state="off"] .mw-state { color: var(--muted); }
 .lez-flag { white-space: nowrap; }
+.pl-cc { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pl-cc[hidden] { display: none; }
+.cc-avoid { margin-top: 6px; }
+.cc-diff { margin: 6px 0; font-weight: 600; }
 /* Start/Ziel als ovale Schilder, Nachtplatz-Vorschlaege */
 .wp-pill { display: inline-block; min-width: 54px; padding: 0 10px; height: 26px; border-radius: 999px; color: #fff;
   font: 800 12px/22px var(--font); letter-spacing: .02em; text-align: center; text-transform: uppercase;

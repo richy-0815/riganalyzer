@@ -226,6 +226,18 @@ Sie gelten für die ganze Tour und werden mit ihr gespeichert. Nach dem Umschalt
 
 Unbefestigte Wege meidet der Planer immer – dafür gibt es keinen Schalter.
 
+## Kann ich ein ganzes Land meiden?
+
+Ja. Plant die Route und startet die Analyse. Im Block **Maut, Tempo & Länderregeln** steht dann bei jedem Land der Knopf **🚫 ohne … neu planen**, zum Beispiel „ohne Schweiz“. Danach auf **🔄 Analyse aktualisieren** drücken.
+
+- **Vergleich:** Ihr seht, was es ausmacht, etwa „ohne Schweiz: +261 km, +3:24 h“. Nach der neuen Analyse steht auch der Unterschied bei der Maut dabei.
+- **Zurücknehmen:** Gemiedene Länder stehen als Chips unter den Schaltern im Planer. Mit ✕ ist das Land wieder erlaubt, dann neu planen.
+- **Punkt im Land:** Liegen Start, Ziel oder ein Zwischenpunkt dort, bleibt das Land erlaubt und ihr bekommt einen Hinweis.
+- **Kein anderer Weg:** Dann kommt die normale Route mit einem Hinweis.
+- **Fähren:** Eine Fähre darf durch die Gewässer eines gemiedenen Landes fahren, sie legt dort aber nicht an.
+
+Die Wahl wird mit der Tour gespeichert und gilt auch für das Reisepaket. Rechnet RigNavi unterwegs neu, kennt es die gemiedenen Länder noch nicht.
+
 ## Wie rechnet ihr die Maut aus?
 
 Im Block **Maut, Tempo & Länderregeln** steht je Land ein Betrag für euer Fahrzeugprofil, oben die Summe. Sie steht auch in der Kachel neben dem Diesel.

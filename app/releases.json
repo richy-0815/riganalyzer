@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.84.0",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Länder meiden",
+  "public": true,
+  "public_text": "Ohne die Schweiz oder ohne Österreich ans Ziel? Tippt in der Länder-Karte auf „ohne dieses Land neu planen“. Ihr seht gleich, wie viele Kilometer, wie viel Zeit und wie viel Maut das ausmacht.",
+  "items": [
+   [
+    "neu",
+    "Länder meiden: Im Block „Maut, Tempo & Länderregeln“ steht je Land ein Knopf „🚫 ohne … neu planen“. Danach zeigt der Vergleich Umweg, Fahrzeit und Maut. Gemiedene Länder stehen als Chips im Planer und gehen mit gespeicherten und geteilten Touren mit.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Liegt ein Punkt eurer Tour im gemiedenen Land oder gibt es keinen anderen Weg, plant der RigAnalyzer trotzdem und sagt es dazu.",
+    "rig"
+   ],
+   [
+    "intern",
+    "Gesperrt werden nur die Grenzübergänge (app/geo/grenzen.json aus werkzeuge/grenzen-bauen.py, OpenStreetMap). Die ganze Landesfläche bringt Valhalla zum Absturz (über 1 GB je Anfrage). #95",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.83.0",
   "date": "2026-12-25",
   "app": "rig",

@@ -104,3 +104,9 @@ test("0.81.0 Umfahren: legAt findet das Teilstück der Planung über die Lage au
   assert.strictEqual(P.legAt(line, [], 48, 10.07), null);
   assert.strictEqual(P.legAt([], legs, 48, 10.07), null);
 });
+
+test("countryDiff: Vergleich nach „Land meiden“", () => {
+  assert.strictEqual(P.countryDiff({ names: ["Schweiz"], km: 261.2, min: 204 }), "ohne Schweiz: +261 km, +3:24 h");
+  assert.strictEqual(P.countryDiff({ names: ["Schweiz"], km: 38, min: 25, toll: { eur: 12.4, chf: -40 } }), "ohne Schweiz: +38 km, +25 min, +12 € und −40 CHF Maut");
+  assert.strictEqual(P.countryDiff({ names: ["Schweiz", "Österreich"], km: 0.2, min: 0, toll: { eur: 0, chf: 0 } }), "ohne Schweiz und Österreich: ±0 km, ±0 min, Maut gleich");
+});

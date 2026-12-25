@@ -162,6 +162,11 @@ def _clean_plan(plan):
     for k in PLAN_FLAGS + ("ferry",):
         if isinstance(plan.get(k), bool):
             out[k] = plan[k]
+    ccs = [{"cc": c["cc"], "name": str(c.get("name") or c["cc"])[:40]} for c in plan.get("countries") or []
+           if isinstance(c, dict) and isinstance(c.get("cc"), str) and re.fullmatch(r"[A-Z]{2}", c["cc"])] \
+        if isinstance(plan.get("countries"), list) else []
+    if ccs:   # gemiedene Laender (0.84.0, #95)
+        out["countries"] = ccs[:12]
     budget = _clean_budget(plan.get("budget"))
     if budget:
         out["budget"] = budget
