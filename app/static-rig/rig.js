@@ -1534,7 +1534,13 @@ function stopExtra(s) {
 }
 
 /* ---------------------------------------------------------------- Wasser & Entsorgung (0.59.0, #57) */
-let waterCur = null;
+let waterCur = null, waterKey = "";
+const waterOpen = new Set();   // aufgeklappte Etappen – bleiben beim Neuzeichnen offen, neue Route faengt zugeklappt an (#122)
+document.addEventListener("toggle", (e) => {
+  const d = e.target;
+  if (!d.matches?.("details.w-stage")) return;
+  if (d.open) waterOpen.add(d.dataset.n); else waterOpen.delete(d.dataset.n);
+}, true);
 /** Stellen fuer Frischwasser und Entsorgung an der Strecke (#114: nur noch wo, keine Fuellstands-Rechnung) */
 function waterPlanFor() {
   const base = combined || route;
@@ -1558,13 +1564,17 @@ function renderWater() {
     return `<div class="stop" data-ll="${s.lat},${s.lon}"><span class="km">km ${fmt(s.km, 1)}</span><span><b>${esc(s.name || KIND(s))}</b>${prob}`
       + `<small>${what} · ${esc(KIND(s))}, ${where}</small>${more ? `<small>${esc(more)}</small>` : ""}</span></div>`;
   };
+  const base = combined || route, key = `${base.name}|${base.stats.km}`;
+  if (key !== waterKey) { waterKey = key; waterOpen.clear(); }
   let h = "";
   if (!w.stations.length) h += `<div class="note-box">An der ${trip ? "Reise" : "Strecke"} kennt die Karte keine Stelle für Frischwasser oder Entsorgung. Vor der Abfahrt auffüllen und entleeren.</div>`;
   else if (trip) {
     for (const st of w.stages) {
       const list = w.stations.filter((s) => s.stage === st.n);
-      h += `<div class="w-stage"><b>Etappe ${st.n}</b> <span class="hint">${list.length ? `${list.length} ${list.length === 1 ? "Stelle" : "Stellen"}` : "keine Stelle an der Strecke"}</span></div>`;
-      h += list.map(row).join("");
+      h += list.length
+        ? `<details class="w-stage" data-n="${st.n}"${waterOpen.has(String(st.n)) ? " open" : ""}><summary><b>Etappe ${st.n}</b> `
+          + `<span class="hint">${list.length} ${list.length === 1 ? "Stelle" : "Stellen"}</span></summary>${list.map(row).join("")}</details>`
+        : `<div class="w-stage"><b>Etappe ${st.n}</b> <span class="hint">keine Stelle an der Strecke</span></div>`;
     }
   } else h += w.stations.map(row).join("");
   h += `<p class="hint">Gezählt werden Ver-/Entsorgungsstationen, Frischwasser-Zapfstellen und Stellplätze mit Angabe an der Strecke sowie Campingplätze am Etappenziel. `

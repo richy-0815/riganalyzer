@@ -166,6 +166,18 @@
     const h = card.querySelector(":scope > :is(h2, h3, summary)");
     return h ? h.offsetHeight + card.offsetHeight - card.clientHeight : 48;
   }
+  // Testumgebung: der gelbe Balken klebt schon oben – die Kopfzeilen haften darunter
+  const strip = document.querySelector(".qa-band");
+  if (strip) new ResizeObserver(() => document.documentElement.style.setProperty("--k-top", `${strip.offsetHeight}px`)).observe(strip);
+  /** Kopfzeile haftet oben (kacheln.css): erst zum Kachel-Anfang scrollen – sie bleibt dabei optisch stehen, und nach dem
+   *  Zuklappen ist die Kachel noch im Bild statt weit darueber (#122). */
+  function unstick(item) {
+    const card = cardOf(item), h = card.querySelector(":scope > :is(h2, h3, summary)");
+    if (!h) return;
+    const d = card.getBoundingClientRect().top + card.clientTop - h.getBoundingClientRect().top;
+    if (d > -2) return;
+    (dockR.contains(item) && !narrow.matches ? dockR : window).scrollBy({ top: d, behavior: "instant" });
+  }
   const measured = () => requestAnimationFrame(() => { map.invalidateSize(); window.dispatchEvent(new Event("resize")); });
   function toggle(item) {
     const card = cardOf(item);
@@ -186,6 +198,7 @@
     if (!h) return;
     if (performance.now() - blockClick < 350) { e.preventDefault(); e.stopPropagation(); return; }   // war ein Ziehen
     const item = h.closest(".dock-item"), own = e.target.closest("a, input, select, button");
+    if (!own || own.matches(".fold")) unstick(item);
     if (own && h.contains(own) && !item.classList.contains("collapsed")) return;   // Höhenprofil: eigener Knopf
     if (cardOf(item).id === "profile-card" && !item.classList.contains("collapsed")) { h.querySelector(".fold").click(); return; }
     e.preventDefault(); e.stopPropagation();
@@ -205,6 +218,7 @@
   }
   let dr = null;
   function lift() {
+    unstick(dr.item);
     const it = dr.item, r = it.getBoundingClientRect(), ph = document.createElement("div");
     ph.className = "dock-ph"; ph.style.height = `${Math.min(r.height, 150)}px`;
     Object.assign(dr, { on: true, ph, dx: dr.x - r.left, dy: dr.y0 - r.top });

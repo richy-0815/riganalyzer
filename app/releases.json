@@ -1,5 +1,25 @@
 [
  {
+  "version": "0.81.2",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Lange Karten wieder leicht einklappen",
+  "public": true,
+  "public_text": "„Wasser & Entsorgung“ zeigt die Stellen jetzt je Etappe zum Aufklappen. Die Kopfzeile jeder aufgeklappten Karte bleibt beim Scrollen oben stehen, ein Klick darauf klappt die Karte zu.",
+  "items": [
+   [
+    "besser",
+    "Wasser & Entsorgung: Etappen einzeln aufklappbar, anfangs zugeklappt mit Anzahl der Stellen",
+    "rig"
+   ],
+   [
+    "besser",
+    "Kopfzeile aufgeklappter Karten haftet beim Scrollen oben – auch lange Karten lassen sich von überall einklappen und verschieben",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.81.1",
   "date": "2026-12-25",
   "app": "rig",
