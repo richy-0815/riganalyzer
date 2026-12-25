@@ -296,6 +296,8 @@
     },
   };
   if (RIG) Object.assign(window.planner, {
+    // fuer die Ueberschrift im Ergebnis (static-rig/reisetitel.js): Punkte der geplanten Route + eigener Name der gespeicherten Tour
+    titel: () => ({ own: tourId && tourName !== autoName() ? tourName : "", pts: (naviPts || []).map((p) => ({ ...p })) }),
     // Naechte je Etappe vom Nacht-Punkt (null = nicht gesetzt); setNights schreibt sie aus dem Fahrplan zurueck
     nights: () => Aufenthalt.nightsByStage(pts),
     setNights(i, v) {
@@ -1159,11 +1161,14 @@
   avoidSw.forEach(([, b]) => $("pl-result").insertBefore(b, $("pl-gpx")));
   syncSwitch();
 
+  // Rig: Datei heisst wie die Ueberschrift („Rundreise-Verdon“)
+  const gpxName = () => (RIG && window.ReiseTitel && naviPts
+    ? ReiseTitel.fileName(ReiseTitel.title({ name: naviName, ...window.planner.titel() })) : lastName);
   $("pl-gpx").addEventListener("click", () => {
     if (!lastGpx) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lastGpx], { type: "application/gpx+xml" }));
-    a.download = `${lastName}.gpx`; document.body.appendChild(a); a.click();
+    a.download = `${gpxName()}.gpx`; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
 
@@ -1444,7 +1449,10 @@
       const j = await r.json();
       if (!r.ok) throw new Error(j.detail || `Fehler ${r.status}`);
       tourClean(j.trip);
-      if (plannerAnalysis && plannerAnalysis.gpx === lastGpx) storeAnalysis();
+      if (plannerAnalysis && plannerAnalysis.gpx === lastGpx) {
+        storeAnalysis();
+        document.dispatchEvent(new CustomEvent("planner:tourname"));   // Ueberschrift im Ergebnis nachziehen
+      }
       if (!$("pl-tours").hidden) listTours();
     } catch (e) { setTourState(`⚠ ${e.message}`); }
   }

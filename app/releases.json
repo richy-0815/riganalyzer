@@ -1,5 +1,25 @@
 [
  {
+  "version": "0.81.1",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Rundreisen heißen nach dem Ziel",
+  "public": true,
+  "public_text": "Rundreisen tragen im Ergebnis jetzt das fernste Ziel in der Überschrift, z. B. „Rundreise Verdon“, statt zweimal den Startort. Habt ihr der gespeicherten Tour einen eigenen Namen gegeben, steht dieser dort.",
+  "items": [
+   [
+    "besser",
+    "Überschrift im Ergebnis: eigener Name der gespeicherten Tour, sonst bei Rundreisen „Rundreise“ mit dem fernsten Übernachtungsort; Fahrten von A nach B bleiben wie bisher",
+    "rig"
+   ],
+   [
+    "besser",
+    "Zeile darunter nennt die Länder in Fahrtreihenfolge; bei geplanten Touren entfällt dort der Dateiname, und die GPX-Datei heißt beim Herunterladen wie die Überschrift",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.81.0",
   "date": "2026-12-24",
   "app": "rig",

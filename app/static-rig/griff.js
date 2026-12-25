@@ -56,7 +56,7 @@
     band.querySelectorAll(".pt").forEach((el, n) => el.classList.toggle("sel", n === sel));
     const p = pts[sel], st = stageAt(km), s = st && trip ? trip.stages.find((x) => x.stage.n === st[2]) : null;
     info.innerHTML = p ? `<b>km ${fmt(p.km, 1)} · ${esc(p.t)}</b><small>${esc(p.d)}</small>`
-      : `<b>km ${fmt(km, 0)}${st ? ` · Etappe ${st[2]}` : ""}</b><small>${esc(s ? shortStage(s.stage.name || "") : route.name)}</small>`;
+      : `<b>km ${fmt(km, 0)}${st ? ` · Etappe ${st[2]}` : ""}</b><small>${esc(s ? shortStage(s.stage.name || "") : $("r-name").textContent)}</small>`;
     band.setAttribute("aria-valuenow", String(Math.round(km)));
     band.setAttribute("aria-valuetext", info.textContent);
     markRows();

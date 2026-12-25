@@ -1671,8 +1671,7 @@ function renderAll() {
   const hours = travelHours(r);
   const rig = r.rig || {};
 
-  $("r-name").textContent = trip && stageIdx > 0 ? r.stage.name : r.name;
-  $("r-sub").textContent = `${r.file} · ${r.stats.source === "lokal" ? "lokale Kartendaten" : "Kartendaten " + r.stats.source}${r.stats.reconstructed ? " · Straßenverlauf ergänzt" : ""}${rig.elevation ? "" : " · ohne Höhenprofil"}`;
+  renderHead();
   const tollTotal = tollFor(r).total;
   const tiles = [
     [`${fmt(r.stats.km, 0)} km`, "Länge"],
@@ -1944,9 +1943,28 @@ async function submit(promise) {
     Analysis.end();
   }
 }
+/* Ueberschrift + Zeile darunter (reisetitel.js). titleInfo = Planer-Stand zur gezeigten Analyse, null bei
+   hochgeladenen Dateien und Beispielen – dort steht der Dateiname mit dabei. */
+let titleInfo = null;
+function takeTitle() {
+  const P = window.planner;
+  titleInfo = window.plannerResult && P && P.titel ? P.titel() : null;
+}
+function renderHead() {
+  const r = route, base = trip ? combined : r, st = r.stats, info = titleInfo || { pts: null };
+  const loop = info.pts ? ReiseTitel.isLoop(info.pts) : ReiseTitel.sameEnds(base.name);
+  const whole = !(trip && stageIdx > 0);
+  $("r-name").textContent = whole ? ReiseTitel.title({ name: base.name, ...info, countries: (base.rig || {}).countries }) : r.stage.name;
+  $("r-sub").textContent = [titleInfo ? "" : r.file, ...ReiseTitel.countries((r.rig || {}).countries, whole && loop),
+    st.source === "lokal" ? "lokale Kartendaten" : `Kartendaten ${st.source}`, st.reconstructed ? "Straßenverlauf ergänzt" : "",
+    (r.rig || {}).elevation ? "" : "ohne Höhenprofil"].filter(Boolean).join(" · ");
+}
+document.addEventListener("planner:tourname", () => { if (route && window.plannerResult) { takeTitle(); renderHead(); } });
+
 /** Fertige Analyse anzeigen – frisch gerechnet oder gespeichert zur Tour (window.showAnalysisResult). */
 function showResult(result) {
   $("error").hidden = true;
+  takeTitle();
   showingImport = !window.plannerResult;   // Planer-Route -> Import bleibt als Geisterstrecke stehen
   if (window.plannerResult) $("route-toggle").checked = true;   // neue eigene Route ist erst mal sichtbar
   showMissing(result.missing);
