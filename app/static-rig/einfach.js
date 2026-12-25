@@ -40,7 +40,7 @@
   // Einfuehrung: drei Schritte
   const STEPS = [
     { t: "1 · Fahrzeug anlegen", b: "Tragt Höhe, Breite, Länge und Gewicht ein. Tank und Verbrauch braucht der Tankplan. Alles wird an eurem Login gespeichert.", card: "vehicle-card" },
-    { t: "2 · Route planen", b: "Ort suchen oder Punkte auf der Karte setzen, dann „Route planen“. Eine GPX aus eurem Navi geht auch – oder probiert ein Beispiel.", card: "planner-card" },
+    { t: "2 · Route planen", b: "Ort suchen oder Punkte auf der Karte setzen, dann „Route planen“. Eine GPX aus eurem Navi geht auch.", card: "planner-card" },
     { t: "3 · Ergebnis lesen", b: "Oben die Ampel: Grün passt, Orange wird knapp, Rot passt laut Karte nicht. Darunter Tankplan, Plätze am Etappenziel und der Fahrplan. Alles Weitere unter „mehr“ oder oben mit „Alles“.", card: null },
   ];
 
