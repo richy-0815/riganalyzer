@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.82.0",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Diesel-Name am Tankstopp, Überhol- und Sonntagsfahrverbot",
+  "public": true,
+  "public_text": "Neu im Tankplan: Im Ausland steht am Tankstopp, wie Diesel an der Zapfsäule heißt – etwa „Gazole“ in Frankreich oder „Nafta“ in Tschechien.",
+  "items": [
+   [
+    "neu",
+    "Tankplan und Karte: Liegt ein Tankstopp im Ausland, steht dabei, wie Diesel dort an der Zapfsäule heißt (Gazole, Gasolio, Gasóleo, Nafta, Dizel, Olej napędowy …). In Ländern, in denen er „Diesel“ heißt, kein Zusatz.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Länder-Regelcheck: Lkw-Überholverbot für Wohnmobile über 3,5 t in Deutschland und Portugal (in der Schweiz nicht mehr), dazu: das Sonn- und Feiertagsfahrverbot in Deutschland gilt nicht für Wohnmobile und Gespanne.",
+    "rig"
+   ],
+   [
+    "intern",
+    "rig.py liefert runs (Länderwechsel entlang der Route, cc + km, Ausreißer an der Grenze ignoriert); combine() führt sie über die Etappen; LaenderRegeln.countryAt/dieselName; alte Analysen ohne runs: Land aus Echtpreis bzw. Lage in Deutschland (#116).",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.81.2",
   "date": "2026-12-25",
   "app": "rig",

@@ -281,6 +281,7 @@ def collect(ctx, want_elevation=True, progress=lambda p, m: None):
 
     # ---- Laender (fuer Maut/Vignette): je Stichprobe die Region der DB bzw. des Katalogs
     countries = {}
+    runs = []   # Laenderwechsel entlang der Route: [{"cc", "km"}] – Land eines Tankstopps (Diesel-Name, #116)
     cls = ctx["cls"]
     ways, match = ctx.get("ways"), ctx.get("match")
     region_of = ctx.get("region_of")
@@ -294,12 +295,14 @@ def collect(ctx, want_elevation=True, progress=lambda p, m: None):
             # enter_km: erster Punkt im Land – Reihenfolge der Laender entlang der Route (Grenzhinweis im Fahrplan, #93)
             e = countries.setdefault(cc, {"cc": cc, "name": name, "km": 0.0, "motorway_km": 0.0, "toll_km": 0.0, "enter_km": km(i)})
             e["km"] += 0.5
+            runs.append((cc, km(i)))
             if cls[i] in ("motorway", "trunk"):
                 e["motorway_km"] += 0.5
             # Maut-km: Strasse mit toll=yes (Pkw), Grundlage der Mautrechnung je Land
             if ways is not None and match is not None and 0 <= match[i] < len(ways):
                 if (ways[match[i]].get("tags") or {}).get("toll") == "yes":
                     e["toll_km"] += 0.5
+    runs = country_runs(runs)
     country_list = sorted(({**c, "km": round(c["km"]), "motorway_km": round(c["motorway_km"]), "toll_km": round(c["toll_km"]),
                             "enter_km": round(c["enter_km"], 1)}
                            for c in countries.values()), key=lambda c: -c["km"])
@@ -323,8 +326,22 @@ def collect(ctx, want_elevation=True, progress=lambda p, m: None):
     passes = passsperren.detect(plat, plon, S, ele_at, way_tags)
 
     return {"restrictions": restrictions, "hairpins": hairpins, "steep": steep, "profile": profile,
-            "ascent": asc, "descent": desc, "countries": country_list, "segments": seg_rig, "special": special,
+            "ascent": asc, "descent": desc, "countries": country_list, "runs": runs, "segments": seg_rig, "special": special,
             "passes": passes, "elevation": ele is not None}
+
+
+def country_runs(seq):
+    """Laenderwechsel entlang der Route: aus (cc, km) je Stichprobe die Abschnitte [{"cc", "km"}] (km = Beginn).
+    Ein einzelner Ausreisser zwischen zwei gleichen Laendern (Grenzlinie, 500 m) zaehlt nicht als Wechsel."""
+    seq = list(seq)
+    out = []
+    for k, (cc, at) in enumerate(seq):
+        if out and out[-1]["cc"] == cc:
+            continue
+        if 0 < k < len(seq) - 1 and seq[k - 1][0] == seq[k + 1][0] != cc:
+            continue
+        out.append({"cc": cc, "km": round(at, 1)})
+    return out
 
 
 def fits_rig(flags, veh):

@@ -1011,7 +1011,7 @@ function drawMap(r, issues, plan) {
   }
   plan.diesel.stops.forEach((s, n) => {
     L.marker([s.lat, s.lon], { icon: pin("fuelstop", 18), zIndexOffset: 400 })
-      .bindPopup(`<b>⛽ Tankstopp ${n + 1}: ${esc(s.name || "Tankstelle")}</b><br>bei km ${fmt(s.km, 1)} · ankommen mit ca. ${fmt(s.arrive)} l · tanken ca. ${fmt(s.liters)} l${stopExtra(s)}${s.flags ? "<br>" + fuelBadges(s.flags) : ""}`)
+      .bindPopup(`<b>⛽ Tankstopp ${n + 1}: ${esc(s.name || "Tankstelle")}</b><br>bei km ${fmt(s.km, 1)} · ankommen mit ca. ${fmt(s.arrive)} l · tanken ca. ${fmt(s.liters)} l${stopDiesel(s)}${stopExtra(s)}${s.flags ? "<br>" + fuelBadges(s.flags) : ""}`)
       .addTo(layers.stops);
   });
   for (const s of plan.stations.filter((x) => !isDetour(x))) {
@@ -1064,7 +1064,7 @@ const STAGE_COLORS = ["#2f6fbf", "#e8590c", "#2f9e44", "#ae3ec9", "#1098ad", "#f
 function combine(t) {
   let off = 0;
   const c = { name: t.name, file: t.file, stats: { km: 0, source: "lokal", reconstructed: false }, segments: [], pois: [], notes: [],
-    rig: { restrictions: [], hairpins: [], steep: [], profile: [], ascent: 0, descent: 0, countries: [], special: [], passes: [], elevation: true },
+    rig: { restrictions: [], hairpins: [], steep: [], profile: [], ascent: 0, descent: 0, countries: [], runs: [], special: [], passes: [], elevation: true },
     missing: t.missing, stageBounds: [], quality: Quality.merge(t.stages.map((s) => ({ km: s.stats.km, quality: s.quality }))) };
   const cc = {};
   for (const s of t.stages) {
@@ -1084,6 +1084,9 @@ function combine(t) {
     else if (c.rig.lez !== null) { c.rig.lez = c.rig.lez || []; c.rig.lez.push(...r.lez.map((z) => ({ ...z, km0: z.km0 + o, km1: z.km1 + o, stage: n }))); }
     c.rig.ascent += r.ascent || 0; c.rig.descent += r.descent || 0;
     c.rig.elevation = c.rig.elevation && !!r.elevation;
+    // Laenderwechsel (#116): alte Etappen ohne runs -> fuer die ganze Reise keine Angabe
+    if (!r.runs) c.rig.runs = null;
+    else if (c.rig.runs) for (const x of r.runs) if (!c.rig.runs.length || c.rig.runs[c.rig.runs.length - 1].cc !== x.cc) c.rig.runs.push({ cc: x.cc, km: x.km + o });
     for (const k of r.countries || []) {
       if (!cc[k.cc]) cc[k.cc] = { ...k, km: 0, motorway_km: 0, toll_km: 0, days: 0, stage: n };   // stage: erste Etappe im Land (#93)
       const e = cc[k.cc];
@@ -1516,6 +1519,16 @@ function fuelBadges(f) {
   return `<span class="chips2">${b.map(([t, on]) => `<i class="${on ? "on" : ""}">${t}</i>`).join("")}${more}${f.motorway ? `<i class="mw">Autobahn · teuer</i>` : ""}${cls}${f.detour_km ? `<i class="det">Abstecher</i>` : ""}</span>`;
 }
 
+// Land je Tankstopp (#116): aus den Laenderwechseln der Route, sonst Echtpreis bzw. Lage in Deutschland
+function markStopCountries(plan, base) {
+  const runs = base && base.rig && base.rig.runs;
+  for (const s of plan.diesel.stops) s.cc = LaenderRegeln.countryAt(runs, s.km) || (s.live && s.live.cc) || (inDE(s) ? "DE" : null);
+}
+// „Diesel heißt hier …“ – nur wo er an der Zapfsäule anders heißt
+function stopDiesel(s) {
+  const d = CRULES && s.cc ? LaenderRegeln.dieselName(CRULES, s.cc) : null;
+  return d ? ` · <span class="fuelname" title="So heißt Diesel an der Zapfsäule in ${esc(CRULES.countries[s.cc].name)}">Diesel heißt hier „${esc(d)}“</span>` : "";
+}
 // Preis (geschaetzt oder echt) und Umweg eines Tankstopps
 function stopExtra(s) {
   const p = s.live
@@ -1671,6 +1684,7 @@ function renderAll() {
   if (trip) tripPlan = fuelPlan(combined);
   const stageStart = trip && stageIdx > 0 ? levelAt(tripPlan.diesel.levels, combined.stageBounds[stageIdx - 1][0]) : null;
   const plan = trip && stageIdx === 0 ? tripPlan : fuelPlan(r, stageStart);
+  markStopCountries(plan, trip && stageIdx === 0 ? combined : r);
   waterCur = waterPlanFor();
   renderTrip();
   if (window.Einfach) Einfach.render();   // einfach.js: Plaetze am Etappenziel
@@ -1718,7 +1732,7 @@ function renderAll() {
   const d = plan.diesel;
   let fh = `<p class="hint">Reichweite mit vollem Tank ca. <b>${fmt((veh.tank - veh.reserve) / (veh.cons / 100))} km</b> bis zur Reserve (${fmt(veh.reserve)} l). Start mit ${fmt(d.levels[0][1])} l${trip && stageIdx > 0 ? " (Stand nach der Vor-Etappe)" : ""}.</p>`;
   if (!d.stops.length) fh += `<div class="ok-box">Kein Tankstopp nötig – ihr kommt mit ca. <b>${fmt(Math.max(d.finish, 0))} l</b> im Tank an.</div>`;
-  fh += d.stops.map((s, n) => `<div class="stop" data-ll="${s.lat},${s.lon}"><span class="km">km ${fmt(s.km, 1)}</span><span><b>${n + 1}. ${esc(s.name || "Tankstelle")}</b>${fuelBadges(s.flags)}<small>${s.stage && stageIdx === 0 ? `Etappe ${s.stage} · ` : `nach ca. ${hm(s.tmin / 60)} Fahrzeit · `}${isDetour(s) ? "" : `${fmt(s.off)} m abseits · `}ankommen mit ca. ${fmt(s.arrive)} l → <b>${fmt(s.liters)} l tanken</b>${stopExtra(s)}${s.flags && s.flags.hours ? ` · ${esc(s.flags.hours)}` : ""}</small><div class="gauge"><span style="width:${Math.max(0, Math.min(100, s.arrive / veh.tank * 100))}%"></span></div></span></div>`).join("");
+  fh += d.stops.map((s, n) => `<div class="stop" data-ll="${s.lat},${s.lon}"><span class="km">km ${fmt(s.km, 1)}</span><span><b>${n + 1}. ${esc(s.name || "Tankstelle")}</b>${fuelBadges(s.flags)}<small>${s.stage && stageIdx === 0 ? `Etappe ${s.stage} · ` : `nach ca. ${hm(s.tmin / 60)} Fahrzeit · `}${isDetour(s) ? "" : `${fmt(s.off)} m abseits · `}ankommen mit ca. ${fmt(s.arrive)} l → <b>${fmt(s.liters)} l tanken</b>${stopDiesel(s)}${stopExtra(s)}${s.flags && s.flags.hours ? ` · ${esc(s.flags.hours)}` : ""}</small><div class="gauge"><span style="width:${Math.max(0, Math.min(100, s.arrive / veh.tank * 100))}%"></span></div></span></div>`).join("");
   if (d.stops.length) fh += `<p class="hint">Ankunft am Ziel mit ca. ${fmt(Math.max(d.finish, 0))} l.</p>`;
   for (const g of d.gaps) fh += `<div class="note-box">⚠️ Zwischen km ${fmt(g.from, 0)} und km ${fmt(g.to, 0)} liegt keine Tankstelle in Reichweite (mit ${fmt(veh.reserve)} l Reserve). Vorher volltanken!</div>`;
   if (plan.ad.ok) fh += `<div class="ok-box">AdBlue: reicht – ca. ${fmt(Math.max(plan.ad.rest, 0), 1)} l übrig, Reichweite insgesamt etwa ${fmt(plan.ad.range)} km.</div>`;

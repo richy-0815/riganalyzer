@@ -123,3 +123,18 @@ test("Pflege: Daten vollständig und nicht älter als 12 Monate", () => {
   const noSrc = { ...DATA, countries: { XX: { name: "X", as_of: "2026-12", rules: [{ k: "pflicht", t: "ohne" }] } } };
   assert.match(L.stale(noSrc, "2026-12-23").join(), /ohne Quelle/);
 });
+
+test("Tankplan (#116): Land je km aus den Länderwechseln, Diesel-Name nur wo er anders heißt", () => {
+  const runs = [{ cc: "DE", km: 0 }, { cc: "FR", km: 120.5 }, { cc: "ES", km: 800 }];
+  assert.strictEqual(L.countryAt(runs, 0), "DE");
+  assert.strictEqual(L.countryAt(runs, 120.4), "DE");
+  assert.strictEqual(L.countryAt(runs, 120.5), "FR");
+  assert.strictEqual(L.countryAt(runs, 950), "ES");
+  assert.strictEqual(L.countryAt(null, 10), null);
+  assert.strictEqual(L.countryAt([], 10), null);
+  assert.strictEqual(L.dieselName(DATA, "FR"), "Gazole");
+  assert.strictEqual(L.dieselName(DATA, "CZ"), "Nafta");
+  assert.strictEqual(L.dieselName(DATA, "DE"), null);
+  assert.strictEqual(L.dieselName(DATA, "AT"), null);
+  assert.strictEqual(L.dieselName(DATA, "XX"), null);
+});

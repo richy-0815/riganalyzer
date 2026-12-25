@@ -107,7 +107,25 @@
     return out;
   }
 
-  const api = { sheet, entryHint, crossings, stale, applies, inRange, periodText, source };
+  /** Land bei km: runs = Laenderwechsel der Route [{cc, km}] (rig.py, #116), aufsteigend. null ohne Angabe. */
+  function countryAt(runs, km) {
+    if (!runs || !runs.length || km == null) return null;
+    let cc = runs[0].cc;
+    for (const r of runs) {
+      if (r.km > km) break;
+      cc = r.cc;
+    }
+    return cc;
+  }
+
+  /** Name des Diesels an der Zapfsaeule – nur wenn er anders heisst als „Diesel“ (sonst null). */
+  function dieselName(data, cc) {
+    const c = data && data.countries && data.countries[cc];
+    const d = c && c.diesel;
+    return d && d.trim().toLowerCase() !== "diesel" ? d : null;
+  }
+
+  const api = { sheet, entryHint, crossings, stale, applies, inRange, periodText, source, countryAt, dieselName };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LaenderRegeln = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -26,6 +26,8 @@
   "adac_dashcam": {"name": "ADAC: Dashcam – was ist erlaubt? (mit Tabelle fürs Ausland)", "url": "https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/dashcam/", "as_of": "2026-02"},
   "tonline_dashcam": {"name": "t-online: Dashcam im Auto – ist das erlaubt?", "url": "https://www.t-online.de/auto/recht-und-verkehr/id_100083746/dashcam-im-auto-ist-das-erlaubt-.html", "as_of": "2026-04"},
   "tonline_warnweste": {"name": "t-online: Warnwestenpflicht in Europa (nach ACE und ADAC)", "url": "https://www.t-online.de/mobilitaet/id_70002824/warnwestenpflicht-in-europa-urlaubslaender-in-der-uebersicht.html", "as_of": "2026-04"},
+  "adac_sonntag": {"name": "ADAC: Lkw-Fahrverbot – für wen gilt das Sonn- und Feiertagsfahrverbot?", "url": "https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/sonn-und-feiertagsfahrverbot/", "as_of": "2026-07"},
+  "promobil_womo": {"name": "promobil: Verkehrsbestimmungen für Wohnmobile in Europa", "url": "https://www.promobil.de/tipps/wohnmobil-verkehrsvorschriften-europa/", "as_of": "2024-02"},
   "fdm_fuel": {"name": "FDM: Hvad hedder benzin og diesel i udlandet?", "url": "https://fdm.dk/alt-om-biler/koer-selv-ferie/trafikinformation/hvad-hedder-benzinen-udlandet", "as_of": "2025-05"}
  },
  "all": [
@@ -44,6 +46,8 @@
     {"k": "licht", "t": "Keine Lichtpflicht am Tag für Autos – Abblend- oder Tagfahrlicht wird empfohlen.", "src": "f"},
     {"k": "promille", "t": "0,5 ‰ – unter 21 Jahren und in der Probezeit absolutes Alkoholverbot.", "src": "f", "s": "0,5 ‰"},
     {"k": "winter", "relevant": ["10-15", "04-15"], "t": "Winterreifen bei Glätte, Schnee oder Matsch (situativ, kein fester Zeitraum). Es zählt nur das Alpine-Symbol, M+S allein reicht nicht mehr.", "src": "f"},
+    {"k": "womo", "heavy": true, "t": "Das Lkw-Überholverbot (Schild mit rotem Lkw) gilt auch für Wohnmobile über 3,5 t.", "src": "promobil_womo"},
+    {"k": "womo", "t": "Das Sonn- und Feiertagsfahrverbot gilt nur für Lkw im gewerblichen Güterverkehr – Wohnmobile und Gespanne im Urlaub dürfen fahren.", "src": "adac_sonntag"},
     {"k": "verkehr", "t": "Radarwarner verboten. Radfahrer überholen mit 1,5 m Abstand innerorts, 2 m außerorts.", "src": "f"},
     {"k": "dashcam", "t": "Rechtlich umstritten. Nur kurz und anlassbezogen aufzeichnen (etwa bei einem Unfall) – dauerhaftes Filmen verstößt gegen den Datenschutz. Aufnahmen nie veröffentlichen.", "src": "adac_dashcam"},
     {"k": "stehen", "t": "Freies Campen grundsätzlich verboten. Erlaubt ist eine Nacht auf einem Parkplatz, um wieder fahrtüchtig zu werden – ohne campingähnlichen Betrieb.", "src": "f"},
@@ -81,6 +85,7 @@
     {"k": "promille", "t": "0,5 ‰ – für Fahranfänger 0,1 ‰.", "src": "f", "s": "0,5 ‰"},
     {"k": "winter", "relevant": ["10-15", "04-30"], "t": "Keine allgemeine Winterreifenpflicht. Wo das Schild „Schneeketten obligatorisch“ steht, nur mit Ketten auf mindestens zwei Antriebsrädern.", "src": "f"},
     {"k": "womo", "trailer": true, "t": "Gespanne dürfen auf dreispurigen Autobahnen die linke Spur nicht benutzen.", "src": "f"},
+    {"k": "womo", "heavy": true, "t": "Das Lkw-Überholverbot gilt seit 2021 nur noch für Fahrzeuge zum Gütertransport – schwere Wohnmobile dürfen überholen.", "src": "promobil_womo"},
     {"k": "verkehr", "t": "Radarwarner und die Blitzer-Warnung im Navi sind verboten.", "src": "f"},
     {"k": "dashcam", "t": "Besser nicht benutzen – der ADAC rät davon ab.", "src": "f"},
     {"k": "stehen", "t": "Nicht generell verboten, aber viele Kantone und Gemeinden schränken ein. In Naturschutzgebieten, Nationalparks und Wildruhezonen immer verboten.", "src": "f"},
@@ -165,6 +170,7 @@
     {"k": "pflicht", "t": "Warnweste: Der Fahrer muss sie außerorts beim Aussteigen tragen.", "src": "adac_warnweste", "s": "Warnweste außerorts"},
     {"k": "pflicht", "t": "Ladung oder Heckträger über das Heck (max. 45 cm): rot-weiße Warntafel. Die spanische Tafel gilt auch hier.", "src": "f"},
     {"k": "licht", "t": "Für Autos keine Lichtpflicht am Tag (nur Motorräder).", "src": "f"},
+    {"k": "womo", "heavy": true, "t": "Das Lkw-Überholverbot gilt auch für Wohnmobile über 3,5 t.", "src": "promobil_womo", "s": "Lkw-Überholverbot über 3,5 t"},
     {"k": "promille", "t": "0,5 ‰ – in den ersten drei Jahren mit Führerschein 0,2 ‰.", "src": "f", "s": "0,5 ‰"},
     {"k": "dashcam", "t": "Besser nicht benutzen – der ADAC rät wegen des Datenschutzes ab.", "src": "f"},
     {"k": "stehen", "t": "Freies Campen grundsätzlich verboten, auch auf Privatgelände.", "src": "f"},

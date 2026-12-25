@@ -67,6 +67,7 @@ Aus Tankgröße, Verbrauch, Reserve und dem Füllstand unter „Diese Reise“ r
 - Teure Raststätten direkt an der Autobahn nimmt der Plan nur, wenn nichts anderes in Reichweite liegt.
 - Tankstellen bis 3 km hinter einer Ausfahrt zählen mit. Einen Abstecher gibt es nur, wenn er sich lohnt – der Plan sagt, wie viel er spart.
 - Lange Strecken ohne Tankstelle werden gemeldet.
+- Im Ausland steht am Stopp, wie Diesel an der Zapfsäule heißt, z. B. „Gazole“ in Frankreich oder „Nafta“ in Tschechien.
 
 ## Wo bekomme ich Frischwasser und wo kann ich entsorgen?
 

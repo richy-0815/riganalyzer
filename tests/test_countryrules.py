@@ -73,6 +73,10 @@ def test_heavy_and_winter_examples():
     assert any(r.get("heavy") is True for r in d["FR"]["rules"])        # Toter-Winkel-Aufkleber
     assert any(r["k"] == "winter" and r.get("period") for r in d["AT"]["rules"])
     assert d["FR"]["diesel"] == "Gazole"
+    # #116: Lkw-Ueberholverbot fuer Womos ueber 3,5 t (DE, PT), Sonntagsfahrverbot gilt nicht fuer Womos (DE)
+    for cc in ("DE", "PT"):
+        assert any(r.get("heavy") is True and "Überholverbot" in r["t"] for r in d[cc]["rules"]), cc
+    assert any("Sonn- und Feiertagsfahrverbot" in r["t"] and r["src"] == "adac_sonntag" for r in d["DE"]["rules"])
 
 
 def test_api_requires_login(env):  # noqa: F811 – Fixture (Import oben)
