@@ -1,9 +1,12 @@
 /* Theme vor dem ersten Zeichnen setzen (kein Aufblitzen): Standard dunkel,
-   Wahl des Nutzers bleibt im Browser gespeichert. */
+   Wahl des Nutzers bleibt im Browser gespeichert. Seiten mit data-theme-auto (Anmeldung und Formulare auf Rig) folgen
+   ohne gespeicherte Wahl und ohne Sitzung dem Geraet, wie die oeffentlichen Seiten davor. */
 (function () {
-  var t = "dark";
-  try { t = localStorage.getItem("ra.theme") || "dark"; } catch { /* privat */ }
-  document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+  var t = "", el = document.documentElement;
+  try { t = localStorage.getItem("ra.theme") || ""; } catch { /* privat */ }
+  if (!t && el.hasAttribute("data-theme-auto") && !/(?:^|; )ra_csrf=/.test(document.cookie)
+      && window.matchMedia("(prefers-color-scheme: light)").matches) t = "light";
+  el.setAttribute("data-theme", t === "light" ? "light" : "dark");
 })();
 
 /* CSRF: jede aendernde Anfrage an die eigene Seite bekommt das Double-Submit-Token aus dem Cookie ra_csrf

@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: beide
-zuletzt_geprueft: 2026-11-13
+zuletzt_geprueft: 2026-12-25
 ---
 # Konto & Anmeldung
 
@@ -9,9 +9,12 @@ zuletzt_geprueft: 2026-11-13
 
 1. Auf der Anmeldeseite auf **Registrieren** tippen.
 2. Benutzername (Buchstaben und Ziffern, 2 bis 32 Zeichen), Mailadresse und Passwort (mindestens 10 Zeichen) eintragen. Wenn ihr mögt, schreibt dazu, woher ihr Richy kennt.
-3. **Zugang beantragen** – fertig. Ein Admin schaltet den Zugang frei, dann kommt eine Mail.
+3. **Zugang beantragen**. Ihr bekommt eine Mail mit einem Link. Öffnet ihn und tippt auf **Mailadresse bestätigen**. Der Link gilt **48 Stunden**.
+4. Ein Admin schaltet den Zugang frei, dann kommt noch eine Mail.
 
-Bis zur Freischaltung klappt die Anmeldung noch nicht; die Seite sagt dann „wartet noch auf die Freischaltung“.
+Bis dahin klappt die Anmeldung noch nicht; die Seite sagt euch, ob noch die Bestätigung oder die Freischaltung fehlt.
+
+Keine Mail bekommen? Schaut in den Spam-Ordner und prüft die Schreibweise der Adresse. Ihr könnt den Zugang einfach noch einmal beantragen, höchstens dreimal am Tag je Adresse.
 
 ## Warum musste ich mich neu anmelden?
 

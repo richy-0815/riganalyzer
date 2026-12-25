@@ -1,6 +1,9 @@
 """RigAnalyzer-Erweiterung des Kerns (seit 0.46.4): meldet die Rig-Teile an den Erweiterungspunkten an (hooks.py).
 
-- app.router.rig       Rig-Endpunkte (rig_routes.rig) – nur in der Rig-App
+- app.router.rig       Rig-Endpunkte (rig_routes.rig) und oeffentliche Seiten (hauptseite.router) – nur in der Rig-App
+- app.public.rig       Adressen, die ohne Anmeldung lesbar sind (hauptseite.public_paths); mehrere Anmeldungen erlaubt,
+                       jede eine Funktion, die eine Menge genauer Pfade liefert
+- app.landing.rig, app.public_page.rig   Hauptseite unter „/“ und Rahmen fuer Funktionen/FAQ, jeweils ohne Anmeldung
 - analyze.vehicle      Hoehen, Breiten, Gewichte, Steigungen, Laender (rig.collect)
 - analyze.extra_pois   Laeden an der Route (shops.route_pois)
 - purge.user           Touren, Navi-Pakete, Einladungen, Platz-Bewertungen eines geloeschten Logins
@@ -17,6 +20,7 @@ import sqlite3
 import threading
 import time
 
+import hauptseite
 import hooks
 import jobqueue
 import package
@@ -35,6 +39,10 @@ log = logging.getLogger("rideanalyzer")
 
 # ---------------------------------------------------------------- Endpunkte
 hooks.add("app.router.rig", rig_routes.rig)
+hooks.add("app.router.rig", hauptseite.router)          # oeffentliche Seiten (ohne Anmeldung)
+hooks.add("app.public.rig", hauptseite.public_paths)
+hooks.add("app.landing.rig", hauptseite.landing)
+hooks.add("app.public_page.rig", hauptseite.wrap)
 
 
 # ---------------------------------------------------------------- Analyse

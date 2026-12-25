@@ -177,7 +177,11 @@ def pending_ok(user, pw):
     u = users().get((user or "").strip().lower())
     if not u or not u.get("pending") or not pw:
         return False
-    return bcrypt.checkpw(_pwb(pw), u["hash"].encode())
+    return hash_ok(pw, u["hash"])
+
+
+def hash_ok(pw, h):
+    return bcrypt.checkpw(_pwb(pw), h.encode())
 
 
 def _reserve(table, key, limit):

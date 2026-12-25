@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.85.0"
+VERSION = "0.88.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -518,9 +518,25 @@ RIG_HTML = _index("static-rig", ["rig.js", "rig.css", "kacheln.css", "fuelplan.j
                                  "roadbook.js", "roadbook.css"])
 
 
-@core.get("/")
+LESEN = ["GET", "HEAD"]   # oeffentliche Seiten: Suchmaschinen und Link-Pruefer fragen oft nur den Kopf ab
+
+
+def _landing(request: Request):
+    """Hauptseite fuer Besucher ohne Anmeldung (nur Rig, hauptseite.py) – oder None. Links in die App (/?tour=, /?demo=)
+    fuehren weiter zur Anmeldung, angehaengte Parameter wie fbclid oder utm_source nicht."""
+    if (request.state.user or not is_rig(request) or request.url.path != "/" or request.method not in LESEN
+            or {"tour", "demo"} & set(request.query_params)):
+        return None
+    return hooks.one("app.landing.rig")
+
+
+@core.api_route("/", methods=LESEN)
 def index(request: Request):
-    return HTMLResponse(RIG_HTML if is_rig(request) else INDEX_HTML, headers={"Cache-Control": "no-cache"})
+    hdr = {"Cache-Control": "no-cache"}
+    if is_rig(request):
+        hdr["Vary"] = "Cookie, Authorization"   # dieselbe Adresse: App oder Hauptseite
+    landing = _landing(request)
+    return HTMLResponse(landing(request) if landing else RIG_HTML if is_rig(request) else INDEX_HTML, headers=hdr)
 
 
 # ---------------------------------------------------------------- Release-Seite
@@ -645,13 +661,32 @@ def _coverage_card(rig):
             f'<ul>{local}{limits}{plan}</ul>{lst}</article>')
 
 
-def _features_html(rig):
-    """Was die App alles kann (features.json): eigene Abschnitte je App + gemeinsame."""
+def _public_wrap(request: Request):
+    """Rahmen fuer Funktionen/FAQ ohne Anmeldung (nur Rig) – oder None (angemeldet: Seite im Look der App)."""
+    return hooks.one("app.public_page.rig") if is_rig(request) and not request.state.user else None
+
+
+def _public_text(request: Request, title, description, path, inner):
+    """Projekt, Impressum, Datenschutz im oeffentlichen Rahmen – None, wenn die Kartenseite der App dran ist."""
+    wrap = _public_wrap(request)
+    if not wrap:
+        return None
+    inner = inner.replace(f"<h2>{title}</h2>", "", 1)           # steht schon als h1 darueber
+    inner = re.sub(r'<p class="lg-foot">.*?</p>', "", inner)    # Anmelden/Datenschutz stehen in Kopf und Fuss
+    if "<h2" not in inner:                                      # keine Ueberschriften-Ebene ueberspringen
+        inner = inner.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+    return wrap(request, title, description, path, "", f'<article class="card text">{inner}</article>')
+
+
+def _features_html(rig, public=None):
+    """Was die App alles kann (features.json): eigene Abschnitte je App + gemeinsame. public: Anfrage ohne Anmeldung."""
     from html import escape as e
     with open(os.path.join(HERE, "features.json"), encoding="utf-8") as f:
         ft = json.load(f)
     me = ft["rig" if rig else "ride"]
     secs = me["sections"] + ft["common"]
+    if public:   # Verwaltung interessiert Besucher nicht
+        secs = [{**s, "items": [i for i in s["items"] if i[0] != "Admin"]} for s in secs]
     n = sum(len(sec["items"]) for sec in secs)
     out = []
     for sec in secs:
@@ -665,11 +700,16 @@ def _features_html(rig):
         items = "".join(f"<li><b>{e(t)}</b> <span>{e(x)}</span></li>" for t, x in pl["items"])
         out.insert(0, f'''<article class="feat-sec card planned"><h2><span aria-hidden="true">{pl['icon']}</span> '''
                       f'''{e(pl['title'])}</h2><ul>{items}</ul></article>''')
-    return _page(rig, "Funktionen", intro, f'<div class="feat-grid">{"".join(out)}</div>')
+    body = f'<div class="feat-grid">{"".join(out)}</div>'
+    if public:
+        return _public_wrap(public)(public, "Funktionen", "Alle Funktionen von RigAnalyzer: Engstellen, Steigungen, Tankplan, Maut, "
+                                    "Umweltzonen, Stellplätze, Wetter und das Navi RigNavi.", "/features",
+                                    f"{e(me['intro'])} <b>{n} Funktionen</b> auf einen Blick.", body)
+    return _page(rig, "Funktionen", intro, body)
 
 
-def _faq_html(rig):
-    """Häufige Fragen (0.37.0) aus faq/ (faq.py): nur die Dateien dieser App plus „beide“."""
+def _faq_html(rig, public=None):
+    """Häufige Fragen (0.37.0) aus faq/ (faq.py): nur die Dateien dieser App plus „beide“. public: Anfrage ohne Anmeldung."""
     from html import escape as e, unescape
     secs = faq.sections("rig" if rig else "ride", "RigAnalyzer" if rig else "RideAnalyzer")
 
@@ -686,13 +726,19 @@ def _faq_html(rig):
         '<article class="card faq-sec"><p>Die Fragen werden gerade neu sortiert – schaut bitte später noch einmal vorbei.</p></article>'
     intro = ("Antworten auf die Fragen, die immer wieder kommen. Nicht dabei? Schreibt uns über "
              "<b>💬 Rückmeldung</b> im Menü oben rechts. <a href=\"/\">← zurück zur Analyse</a>")
+    if public:
+        return _public_wrap(public)(public, "Häufige Fragen", "Antworten rund um RigAnalyzer: Zugang, Fahrzeug, Engstellen, Tankplan, "
+                                    "Etappen, Stellplätze, RigNavi und Datenschutz.", "/faq",
+                                    'Antworten auf die Fragen, die immer wieder kommen. Noch keinen Zugang? '
+                                    '<a href="/registrieren">Kostenlos registrieren</a>', f'<div class="faq">{body}</div>')
     return _page(rig, "Häufige Fragen", intro, f'<div class="faq">{body}</div>')
 
 
-@core.get("/faq.html")
-@core.get("/faq")
+@core.api_route("/faq.html", methods=LESEN)
+@core.api_route("/faq", methods=LESEN)
 def faq_page(request: Request):
-    return HTMLResponse(_faq_html(is_rig(request)), headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(_faq_html(is_rig(request), request if _public_wrap(request) else None),
+                        headers={"Cache-Control": "no-cache"})
 
 
 @core.get("/releases.html")
@@ -854,10 +900,11 @@ def tech(request: Request):
     return HTMLResponse(_tech_html(is_rig(request)), headers={"Cache-Control": "no-cache"})
 
 
-@core.get("/features.html")
-@core.get("/features")
+@core.api_route("/features.html", methods=LESEN)
+@core.api_route("/features", methods=LESEN)
 def features(request: Request):
-    return HTMLResponse(_features_html(is_rig(request)), headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(_features_html(is_rig(request), request if _public_wrap(request) else None),
+                        headers={"Cache-Control": "no-cache"})
 
 
 @core.post("/api/analyze")
@@ -1057,7 +1104,7 @@ def _login_html(rig, error="", bye=False, nxt="", user=""):
     msg = (f'<p class="lg-err">{e(error)}</p>' if error else
            '<p class="lg-ok">Du bist abgemeldet. Gute Fahrt! 👋</p>' if bye else "")
     return f'''<!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark"{" data-theme-auto" if rig else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1117,6 +1164,11 @@ async def login_post(request: Request):
             return HTMLResponse(_login_html(rig, "Dein Zugang ist angelegt, wartet aber noch auf die Freischaltung. "
                                                  "Du bekommst eine Mail, sobald es losgehen kann.", nxt=nxt, user=user),
                                 status_code=403)
+        if await asyncio.to_thread(register.unconfirmed_ok, user, pw):
+            auth.release(ip)
+            access.info("-@%s Login %s hat die Mailadresse noch nicht bestaetigt", ip, user)
+            return HTMLResponse(_login_html(rig, "Bitte bestätige zuerst deine Mailadresse: Der Link dazu steckt in der Mail, "
+                                                 "die wir dir geschickt haben.", nxt=nxt, user=user), status_code=403)
         auth.failed(ip)
         if user in auth.users():
             activity.record_login(user, ip, "Browser", False)
@@ -1190,7 +1242,7 @@ _INFO = {
            '<ul class="lg-info">'
            '<li>🚧 <b>Passt es durch?</b> – Höhe, Breite, Länge, Gewicht und Achslast gegen Brücken, Durchfahrten, enge Straßen und Kehren.</li>'
            '<li>⛰️ <b>Steigungen</b> – wo es steil wird, bergauf wie bergab.</li>'
-           '<li>⛽ <b>Tankplan</b> – Diesel und AdBlue nach Reichweite, mit echten Preisen in Deutschland und Frankreich.</li>'
+           '<li>⛽ <b>Tankplan</b> – Diesel und AdBlue nach Reichweite, mit echten Preisen in Deutschland, Frankreich, Spanien, Italien und Dänemark.</li>'
            '<li>🌫️ <b>Umweltzonen</b> – Plakette bzw. Crit&#39;Air für euer Fahrzeug, auf Wunsch umfahren.</li>'
            '<li>🏕️ <b>Stehen und Versorgen</b> – Stellplätze, Camping, Ver- und Entsorgung, dazu Maut- und Tempo-Hinweise je Land.</li>'
            '</ul>'
@@ -1221,21 +1273,28 @@ _INFO = {
 def datenschutz_page(request: Request):
     """Datenschutzerklaerung (0.52.0), ohne Anmeldung – vor dem Zugangsantrag muss sie lesbar sein (Art. 13 DSGVO)."""
     rig = is_rig(request)
-    return HTMLResponse(_card_page(rig, "Datenschutz", rechtliches.datenschutz(rig), wide=True), headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(_public_text(request, "Datenschutz", "Welche Daten RigAnalyzer speichert, wie lange, und welche Rechte ihr habt.",
+                                     "/datenschutz", rechtliches.datenschutz(rig))
+                        or _card_page(rig, "Datenschutz", rechtliches.datenschutz(rig), wide=True), headers={"Cache-Control": "no-cache"})
 
 
 @core.get("/impressum")
 @core.get("/impressum.html")
 def impressum_page(request: Request):
     rig = is_rig(request)
-    return HTMLResponse(_card_page(rig, "Impressum", rechtliches.impressum(rig), wide=True), headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(_public_text(request, "Impressum", "Impressum von RigAnalyzer.", "/impressum", rechtliches.impressum(rig))
+                        or _card_page(rig, "Impressum", rechtliches.impressum(rig), wide=True), headers={"Cache-Control": "no-cache"})
 
 
-@core.get("/info.html")
+@core.api_route("/info.html", methods=LESEN)
 def info_page(request: Request):
     rig = is_rig(request)
-    return HTMLResponse(_card_page(rig, "Worum geht's?", _INFO[rig] + '<p class="lg-foot"><a href="/login">Zur Anmeldung</a> · '
-                                   'Noch keinen Zugang? <a href="/registrieren">Registrieren</a></p>'), headers={"Cache-Control": "no-cache"})
+    page = _public_text(request, "Über das Projekt", "Warum es RigAnalyzer gibt: ein Hobbyprojekt, das Wohnmobil- und Gespann-Touren "
+                        "vor der Fahrt prüft, mit offenem Quellcode.", "/info.html", _INFO[rig])
+    if not page:
+        page = _card_page(rig, "Worum geht's?", _INFO[rig] + '<p class="lg-foot"><a href="/login">Zur Anmeldung</a> · '
+                                                'Noch keinen Zugang? <a href="/registrieren">Registrieren</a></p>')
+    return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
 
 _FORGOT_SENT = ('<p class="lg-ok">Falls es den Login gibt und eine Mailadresse hinterlegt ist, ist jetzt eine Mail '
@@ -1320,8 +1379,8 @@ def _register_form(rig, err="", v=None):
     v = v or {}
     name = "RigAnalyzer" if rig else "RideAnalyzer"
     return ((f'<p class="lg-err">{e(err)}</p>' if err else
-             f'<p class="lg-info-lead">Zugang zum {name} beantragen. Der Login ist erst nach der Freischaltung '
-             'durch den Admin nutzbar – du bekommst dann eine Mail.</p>') +
+             f'<p class="lg-info-lead">Zugang zum {name} beantragen: Du bekommst eine Mail mit einem Link, '
+             'der deine Adresse bestätigt. Danach schaltet ein Admin den Login frei, auch das sagt dir eine Mail.</p>') +
             '<form method="post" action="/registrieren" class="lg-form">'
             f'<label>Benutzername (Kleinbuchstaben/Ziffern)<input name="user" autocomplete="username" autocapitalize="none" '
             'autocorrect="off" spellcheck="false" required minlength="2" maxlength="32" pattern="[A-Za-z0-9]{2,32}" '
@@ -1353,8 +1412,14 @@ async def register_post(request: Request):
     ip, rig = _client_ip(request), is_rig(request)
     app_name = "rig" if rig else "ride"
     v = {k: str(form.get(k, "")) for k in ("user", "mail", "note")}
-    done = _card_page(rig, "Registrieren", '<p class="lg-ok">Danke! Dein Zugang ist beantragt. Sobald er freigeschaltet ist, '
-                      'bekommst du eine Mail und kannst dich mit deinem Passwort anmelden.</p>'
+
+    def refused(err):
+        return HTMLResponse(_card_page(rig, "Registrieren", _register_form(rig, str(err), v)), status_code=422,
+                            headers={"Cache-Control": "no-store"})
+    done = _card_page(rig, "Registrieren", '<p class="lg-ok">Fast fertig! Schau in dein Postfach: Mit dem Link in unserer Mail '
+                      'bestätigst du deine Adresse. Er gilt 48 Stunden.</p>'
+                      '<p>Nichts angekommen? Sieh im Spam-Ordner nach und prüf die Schreibweise. Du kannst den Zugang '
+                      '<a href="/registrieren">noch einmal beantragen</a>.</p>'
                       '<p class="lg-foot"><a href="/login">Zur Anmeldung</a></p>')
     if form.get("website"):                     # Honeypot: Bots bekommen dieselbe Antwort, aber nichts passiert
         access.info("-@%s Registrierung verworfen (Honeypot)", ip)
@@ -1363,31 +1428,81 @@ async def register_post(request: Request):
         return HTMLResponse(_card_page(rig, "Registrieren", '<p class="lg-err">Zu viele Anfragen – bitte später nochmal.</p>'),
                             status_code=429)
     try:
-        name = await asyncio.to_thread(register.create, v["user"], v["mail"], str(form.get("pw", "")),
-                                       str(form.get("pw2", "")), v["note"], app_name)
+        tok = await asyncio.to_thread(register.request, v["user"], v["mail"], str(form.get("pw", "")),
+                                      str(form.get("pw2", "")), v["note"], app_name, ip)
     except register.MailTaken as e:
         # gleiche Antwort wie bei Erfolg (keine Auskunft, wer hier Kunde ist); die Adresse erfaehrt es per Mail
         register.note_ip(ip)
         access.info("-@%s Registrierung mit vergebener Mailadresse (Login %s) – Hinweis an die Adresse", ip, e.owner)
-        _in_background(mailer.send, v["mail"].strip(), f"Registrierung beim {mailer.APP_NAME[app_name]}",
-                       f"Hallo,\n\njemand wollte sich gerade mit dieser Mailadresse beim {mailer.APP_NAME[app_name]} "
-                       f"registrieren. Zu der Adresse gibt es schon den Login „{e.owner}“.\n\nPasswort vergessen? "
-                       f"{PUBLIC_URL[rig]}/passwort-vergessen\n\nWarst du das nicht, kannst du diese Mail ignorieren.\n",
-                       app_name)
+        try:
+            send = register.mail_allowed(v["mail"].strip())
+        except register.RegisterError as err:   # zu viele Mails insgesamt: dieselbe Absage wie bei einer neuen Adresse
+            return refused(err)
+        if send:
+            _in_background(mailer.send, v["mail"].strip(), f"Registrierung beim {mailer.APP_NAME[app_name]}",
+                           f"Hallo,\n\njemand wollte sich gerade mit dieser Mailadresse beim {mailer.APP_NAME[app_name]} "
+                           f"registrieren. Zu der Adresse gibt es schon den Login „{e.owner}“.\n\nPasswort vergessen? "
+                           f"{PUBLIC_URL[rig]}/passwort-vergessen\n\nWarst du das nicht, kannst du diese Mail ignorieren.\n",
+                           app_name)
         return HTMLResponse(done, headers={"Cache-Control": "no-store"})
     except register.RegisterError as e:
-        return HTMLResponse(_card_page(rig, "Registrieren", _register_form(rig, str(e), v)), status_code=422,
-                            headers={"Cache-Control": "no-store"})
+        return refused(e)
     register.note_ip(ip)
-    access.info("-@%s registriert %s (wartet auf Freischaltung)", ip, name)
+    if not tok:   # diese Adresse hat heute schon genug Mails bekommen – nach aussen kein Unterschied
+        access.info("-@%s Registrierung: zu viele Mails an dieselbe Adresse, keine weitere verschickt", ip)
+        return HTMLResponse(done, headers={"Cache-Control": "no-store"})
+    access.info("-@%s beantragt Login %s (Mailadresse noch nicht bestaetigt)", ip, v["user"].strip().lower())
+    # Link IMMER mit fester Adresse – nie aus dem Host-Header. Kein Text aus dem Formular in der Mail: sie geht an Fremde.
+    _in_background(mailer.send, v["mail"].strip(), f"Bitte bestätigen: dein Zugang zum {mailer.APP_NAME[app_name]}",
+                   f"Hallo,\n\ndu hast einen Zugang zum {mailer.APP_NAME[app_name]} beantragt. Bitte bestätige deine Mailadresse "
+                   f"über diesen Link (48 Stunden gültig):\n\n{PUBLIC_URL[rig]}/registrierung-bestaetigen?t={tok}\n\n"
+                   "Danach schaltet ein Admin den Zugang frei, und du bekommst noch eine Mail.\n\n"
+                   "Warst du das nicht, ignorier diese Mail einfach. Ohne Bestätigung löschen wir den Antrag nach 48 Stunden.\n", app_name)
+    return HTMLResponse(done, headers={"Cache-Control": "no-store"})
+
+
+@core.get("/registrierung-bestaetigen")
+def register_confirm_page(request: Request, t: str = ""):
+    # Nur anzeigen: Mail-Scanner rufen Links vorab auf – bestaetigt wird erst per Knopf (POST)
+    from html import escape as e
+    return HTMLResponse(_card_page(is_rig(request), "Registrierung bestätigen",
+                                   '<p>Noch ein Klick, dann ist deine Mailadresse bestätigt und dein Zugang beantragt.</p>'
+                                   '<form method="post" action="/registrierung-bestaetigen" class="lg-form">'
+                                   f'<input type="hidden" name="t" value="{e(t)}">'
+                                   '<button type="submit" class="primary">Mailadresse bestätigen</button></form>'),
+                        headers={"Cache-Control": "no-store"})
+
+
+@core.post("/registrierung-bestaetigen")
+async def register_confirm_post(request: Request):
+    from html import escape as e
+    form = await request.form()
+    rig, ip = is_rig(request), _client_ip(request)
+
+    def page(inner):
+        return HTMLResponse(_card_page(rig, "Registrierung bestätigen", inner + '<p class="lg-foot"><a href="/login">Zur Anmeldung</a></p>'),
+                            headers={"Cache-Control": "no-store"})
+    try:
+        a = await asyncio.to_thread(register.confirm, str(form.get("t", "")))
+    except register.Invalid:
+        return page('<p class="lg-err">Der Link ist ungültig, abgelaufen oder schon benutzt.</p><p>Hast du deine Adresse schon bestätigt, '
+                    'ist alles gut: Du bekommst eine Mail, sobald dein Zugang freigeschaltet ist. Sonst '
+                    '<a href="/registrieren">beantrage den Zugang bitte neu</a>.</p>')
+    except register.MailTaken:
+        return page('<p class="lg-err">Zu dieser Mailadresse gibt es schon einen Login.</p>'
+                    '<p><a href="/passwort-vergessen">Passwort vergessen?</a></p>')
+    except register.RegisterError as err:
+        return page(f'<p class="lg-err">{e(str(err))}</p><p><a href="/registrieren">Neu registrieren</a></p>')
+    name, app_name = a["name"], a["app"]
+    access.info("-@%s bestaetigt Registrierung %s (wartet auf Freischaltung)", ip, name)
     admin.record(name, name, "selbst registriert, wartet auf Freischaltung")
-    u = auth.users().get(name, {})
     for to in admin.admin_mails():
         _in_background(mailer.send, to, f"Neue Registrierung: {name} ({mailer.APP_NAME[app_name]})",
-                       f"Neue Registrierung im {mailer.APP_NAME[app_name]}:\n\n  Benutzer: {name}\n  Mail:     {u.get('mail', '')}\n"
-                       f"  Notiz:    {u.get('note') or '–'}\n  IP:       {ip}\n  Zeit:     {time.strftime('%d.%m.%Y %H:%M')}\n\n"
-                       f"Freischalten oder löschen: {PUBLIC_URL[rig]}/admin\n", app_name)
-    return HTMLResponse(done, headers={"Cache-Control": "no-store"})
+                       f"Neue Registrierung im {mailer.APP_NAME[app_name]}:\n\n  Benutzer: {name}\n  Mail:     {a['mail']} (bestätigt)\n"
+                       f"  Notiz:    {a['note'] or '–'}\n  IP:       {a['ip']}\n  Zeit:     {time.strftime('%d.%m.%Y %H:%M')}\n\n"
+                       f"Freischalten oder löschen: {PUBLIC_URL[app_name == 'rig']}/admin\n", app_name)
+    return page('<p class="lg-ok">Danke! Deine Adresse ist bestätigt und dein Zugang beantragt. Sobald er freigeschaltet ist, '
+                'bekommst du eine Mail und kannst dich mit deinem Passwort anmelden.</p>')
 
 
 def _tell_approved(name, rig):
@@ -2737,10 +2852,21 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 
 # Ohne Anmeldung erreichbar: Login-Seite und was sie zum Aussehen braucht
 PUBLIC = {"/login", "/registrieren", "/info.html", "/datenschutz", "/datenschutz.html", "/impressum", "/impressum.html",
-          "/logout", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/abbestellen",
+          "/logout", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/registrierung-bestaetigen", "/abbestellen",
           "/zweiter-faktor", "/api/ready",
           "/favicon.ico", "/static/theme.js", "/static-ride/style.css",
           "/static-rig/rig.css", "/static/pages.css", "/static/v2.css", "/static/pwtoggle.js", "/static-ride/icon.svg", "/static-rig/icon.svg"}
+
+
+# Formulare und Mail-Links gehoeren nicht in die Suchmaschine (nur Rig: RideAnalyzer ist ohnehin nicht oeffentlich)
+NOINDEX = {"/login", "/registrieren", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/registrierung-bestaetigen",
+           "/abbestellen", "/zweiter-faktor"}
+
+
+def _public(request: Request) -> frozenset:
+    """Ohne Anmeldung erreichbar: PUBLIC, auf der Rig-Adresse dazu die oeffentlichen Seiten (hauptseite.py)."""
+    extra = hooks.all_("app.public.rig") if is_rig(request) else []
+    return frozenset(PUBLIC).union(*(fn() for fn in extra))
 
 
 def auth_app(request: Request) -> str:
@@ -2790,7 +2916,7 @@ async def headers(request: Request, call_next):
             resp.headers["Content-Security-Policy"] = CSP
             return resp
     if (request.state.via == "cookie" and auth.is_admin(request.state.user) and not twofa.enabled(request.state.user)
-            and path not in PUBLIC and path != "/2fa-einrichten" and not path.startswith(("/static", "/vendor"))):
+            and path not in _public(request) and path != "/2fa-einrichten" and not path.startswith(("/static", "/vendor"))):
         # Admins ohne zweiten Faktor richten ihn ein, bevor sie irgendetwas anderes tun
         if path.startswith("/api/") or request.method != "GET":
             resp = JSONResponse({"detail": "Erst den zweiten Faktor einrichten (/2fa-einrichten)."}, status_code=403)
@@ -2798,7 +2924,7 @@ async def headers(request: Request, call_next):
             resp = RedirectResponse("/2fa-einrichten", status_code=303)
         resp.headers["Content-Security-Policy"] = CSP
         return resp
-    if not request.state.user and path not in PUBLIC:
+    if not request.state.user and path not in _public(request) and not _landing(request):
         if path.startswith("/api/") or request.method != "GET":
             resp = JSONResponse({"detail": "Bitte anmelden."}, status_code=401)
         else:
@@ -2829,6 +2955,8 @@ async def headers(request: Request, call_next):
         resp.set_cookie(auth.CSRF_COOKIE, auth.new_csrf(), httponly=False, secure=True, samesite="strict", path="/")
     resp.headers["Content-Security-Policy"] = CSP
     resp.headers["X-Content-Type-Options"] = "nosniff"
+    if is_rig(request) and (STAGE == "qa" or path in NOINDEX):
+        resp.headers["X-Robots-Tag"] = "noindex"
     if request.url.path.startswith("/api/"):
         resp.headers["Cache-Control"] = "no-store"
     elif request.url.path.startswith("/static/") and "Cache-Control" not in resp.headers:
@@ -2838,9 +2966,10 @@ async def headers(request: Request, call_next):
 
 
 # Klassische HTML-Formulare (POST ohne JS): fuer sie gilt die Origin-/Referer-Pruefung statt des CSRF-Tokens
-FORM_POSTS = {"/abbestellen", "/login", "/logout", "/registrieren", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/zweiter-faktor",
+FORM_POSTS = {"/abbestellen", "/login", "/logout", "/registrieren", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen",
+              "/registrierung-bestaetigen", "/zweiter-faktor",
               "/2fa-einrichten"}
-TOKEN_FORMS = {"/mail-bestaetigen", "/passwort-neu", "/abbestellen"}   # tragen den Token aus der Mail im Formular
+TOKEN_FORMS = {"/mail-bestaetigen", "/registrierung-bestaetigen", "/passwort-neu", "/abbestellen"}   # tragen den Token aus der Mail im Formular
 
 # Obergrenze fuer Anfrage-Koerper, aeusserste Schicht (zuletzt registriert). Ohne Anmeldung: 64 KB;
 # GPX-Upload 5 MB (+ Formular-Rahmen); gespeicherte Analysen bis trips.MAX_ANALYSIS.
@@ -2850,6 +2979,7 @@ def create_app(profile="ride"):
     (seit 0.46.8 je App: hooks "app.router.<app>", z. B. app.router.rig).
     Reihenfolge der Schichten wie vorher (innen -> aussen): QA-Band, GZip, headers (Anmeldung, CSRF, CSP), BodyLimit."""
     app = FastAPI(title="RideAnalyzer", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.version, app.state.stamp = app_version(profile == "rig"), STAMP   # Fuss der oeffentlichen Seiten
     # Stage: prod | qa – QA zeigt auf jeder HTML-Seite ein gelbes Band (stage.py). Vor GZip registriert
     # = innen: das Band sieht den unkomprimierten Text.
     if STAGE == "qa":
@@ -2998,6 +3128,8 @@ def _lez_loop():
 if os.environ.get("LEZ_REFRESH", "1") == "1":
     threading.Thread(target=_lez_loop, daemon=True, name="lez").start()
 
+
+threading.Thread(target=register.cleanup_loop, daemon=True, name="registrierungen").start()
 
 # Tagesbericht-Thread erst hier am Modulende starten: er ruft u. a. _live_values() auf, das weiter oben
 # erst spaeter definiert wird.

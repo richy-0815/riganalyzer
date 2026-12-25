@@ -21,7 +21,7 @@ def client(data_dir):
 @pytest.mark.parametrize("path", ["/datenschutz", "/datenschutz.html", "/impressum", "/impressum.html"])
 def test_public_without_login(client, host, path):
     r = client(host).get(path, follow_redirects=False)
-    assert r.status_code == 200 and "lg-wide" in r.text
+    assert r.status_code == 200 and 'class="legal"' in r.text and ("§ 5 DDG" in r.text or "DSGVO" in r.text)
 
 
 @pytest.mark.parametrize("host", [RIDE, RIG])
@@ -62,6 +62,8 @@ def test_retention_matches_code():
     assert events.KEEP_DAYS == 90 and "90 Tage" in t
     assert resultcache.CACHE_DAYS == 7 and "bis zu 7 Tage" in t
     assert "24 Stunden" in t and "1 km" in t
+    import register
+    assert register.TTL == 48 * 3600 and "nach 48 Stunden" in t
 
 
 def test_contact_escaped_and_placeholders_detected(monkeypatch):

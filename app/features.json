@@ -710,6 +710,10 @@
     "title": "Karte & Darstellung",
     "items": [
      [
+      "Ohne Anmeldung ansehen",
+      "Hauptseite mit Beispieltour und Film, Themenseiten, Funktionen und Häufige Fragen sind öffentlich. Einen Link könnt ihr einfach weitergeben."
+     ],
+     [
       "Einfach oder alles",
       "Oben umschalten: „Einfach“ zeigt nur Ampel, Tankplan, Plätze am Etappenziel und Fahrplan – alles Weitere unter „mehr“. „Alles“ zeigt jede Karte und Liste. Die Wahl wird an eurem Login gespeichert. Neue Konten starten einfach, mit einer kurzen Einführung in drei Schritten."
      ],
@@ -864,7 +868,7 @@
     ],
     [
      "Zugang beantragen",
-     "Auf der Anmeldeseite unter „Registrieren“; nach der Freischaltung kommt eine Mail."
+     "Auf der Anmeldeseite unter „Registrieren“: Mailadresse über den Link in der Mail bestätigen, nach der Freischaltung kommt noch eine Mail."
     ],
     [
      "Admin",

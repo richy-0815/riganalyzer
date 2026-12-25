@@ -59,7 +59,7 @@ def test_neues_passwort_ueber_72_byte_klare_meldung(env):  # noqa: F811 – Fixt
     with pytest.raises(admin.AdminError, match="72 Byte"):
         admin.set_own_password("otto", LANG)
     with pytest.raises(register.RegisterError, match="72 Byte"):
-        register.create("neuling", "n@example.org", LANG, LANG, "", "ride")
+        register.request("neuling", "n@example.org", LANG, LANG, "", "ride", "198.51.100.1")
     with pytest.raises(ValueError):
         auth.hash_pw(LANG)
 

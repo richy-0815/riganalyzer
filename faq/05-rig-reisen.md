@@ -5,6 +5,10 @@ zuletzt_geprueft: 2026-12-25
 ---
 # Reisen, RigNavi & offline fahren
 
+## Kann ich {{name}} ohne Zugang ansehen?
+
+Ja. Die Hauptseite zeigt eine Beispieltour von Berlin nach Barcelona, dazu gibt es Seiten zu den einzelnen Themen, alle Funktionen und diese Fragen. Planen und prüfen könnt ihr nach der Anmeldung.
+
 ## Wie plane ich eine Reise mit Etappen?
 
 Zwei Wege:

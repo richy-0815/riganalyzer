@@ -113,7 +113,7 @@ def test_deleted_login_leaves_nothing_for_a_new_owner(users):
     admin.delete("olaf")
     weg = purge.purge_user("olaf")
     assert "Touren" in weg and "Einstellungen" in weg
-    register.create("olaf", "fremd@example.org", "fremdes12345", "fremdes12345", "", "rig")
+    register.confirm(register.request("olaf", "fremd@example.org", "fremdes12345", "fremdes12345", "", "rig", "198.51.100.1"))
     admin.update("olaf", locked=False)
     assert trips.list_("olaf") == []
     assert not (users / "prefs" / "olaf.json").exists()
@@ -148,7 +148,8 @@ def test_register_does_not_reveal_existing_mail(users, monkeypatch):
     monkeypatch.setattr(main, "_in_background", lambda fn, *a, **k: fn(*a, **k))
     c = _client()
     r = _reg(c, "neuling", "olaf@example.org")
-    assert r.status_code == 200 and "beantragt" in r.text
+    assert r.status_code == 200 and "Schau in dein Postfach" in r.text
+    assert r.text == _reg(c, "andere", "unbekannt@example.org").text
     assert "neuling" not in auth.read_disk()
     assert any(to == "olaf@example.org" and "olaf" in body for to, _s, body in sent)
 
@@ -166,7 +167,7 @@ def test_register_hashes_only_after_checks(users, monkeypatch):
     calls = []
     monkeypatch.setattr(auth, "hash_pw", lambda pw: calls.append(pw) or "x")
     with pytest.raises(register.RegisterError):
-        register.create("olaf", "neu@example.org", "abcdefghijk1", "abcdefghijk1", "", "rig")
+        register.request("olaf", "neu@example.org", "abcdefghijk1", "abcdefghijk1", "", "rig", "198.51.100.1")
     assert calls == []
 
 

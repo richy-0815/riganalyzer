@@ -21,7 +21,7 @@ import sys
 
 APPS = ("ride", "rig")
 SHARED = {"osm", "dem", "dem-prod", "shops", "osm-build"}   # nur lesend eingebunden bzw. Bau-Arbeitsordner (baut der Baurechner)
-DROP = {"session.key", "reset.json", "revoked.json", "qa-postfach.json"}
+DROP = {"registrierungen.json", "session.key", "reset.json", "revoked.json", "qa-postfach.json"}
 BOTH = {"admin-log.json", "build-stats.json", "devcosts.json", "geofabrik-index.json", "host-info.json",
         "region-sizes.json", "regions-extra.json", "platz.json", "platz-gestern.json", "groups.json",
         "lez", "cache", "demo-cache", "result-cache", "costs"}

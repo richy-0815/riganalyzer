@@ -18,6 +18,7 @@ import auth
 import feedback
 import mailchange
 import qapost
+import register
 
 GID = "e2e"
 GROUP_NAME = "E2E"
@@ -97,6 +98,8 @@ def main():
             changed = True
     # Mailwechsel: sonst sammelt jeder QA-Lauf Zeitstempel der Mengenbremse (3/h) -> ab dem 4. Lauf 429
     if mailchange.forget(lambda n: n.startswith(TEST_USERS)):
+        changed = True
+    if register.forget(lambda n: n.startswith(TEST_USERS)):   # offene Antraege und Mail-Bremse der Registrierung
         changed = True
     # QA-Postfach: jeder Deploy beginnt leer
     if qapost.clear():

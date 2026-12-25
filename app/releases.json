@@ -1,5 +1,60 @@
 [
  {
+  "version": "0.88.0",
+  "date": "2026-12-25",
+  "app": "beide",
+  "title": "Registrierung mit Mail-Bestätigung",
+  "public": true,
+  "public_text": "Wer einen Zugang beantragt, bestätigt jetzt zuerst seine Mailadresse über einen Link. So merkt ihr Tippfehler sofort, und Bots kommen nicht mehr durch.",
+  "items": [
+   [
+    "neu",
+    "Registrieren: Nach dem Antrag kommt eine Mail mit einem Link (48 Stunden gültig). Erst nach dem Klick landet der Antrag bei den Admins.",
+    "beide"
+   ],
+   [
+    "besser",
+    "Die Anmeldeseite sagt, ob noch die Bestätigung oder die Freischaltung fehlt.",
+    "beide"
+   ],
+   [
+    "intern",
+    "Unbestätigte Anträge liegen in registrierungen.json, belegen weder Namen noch Platz in der Warteliste und werden nach 48 Stunden gelöscht. Bremsen: 3 Mails je Adresse und Tag, 60 je Stunde insgesamt, IPv6 je /64-Netz.",
+    "beide"
+   ]
+  ]
+ },
+ {
+  "version": "0.87.0",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Öffentliche Hauptseite",
+  "public": true,
+  "public_text": "RigAnalyzer hat jetzt eine Hauptseite: Fahrt eine Beispieltour von Berlin nach Barcelona mit und seht ohne Anmeldung, was geprüft wird. Dazu neun Themenseiten, vom Tankplan bis zu den Umweltzonen.",
+  "items": [
+   [
+    "neu",
+    "Hauptseite für Besucher ohne Anmeldung: Beispieltour Berlin – Barcelona zum Durchscrollen, Film und Link zur Registrierung. Angemeldete landen wie bisher direkt in der App.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Neun Themenseiten: Fahrzeug, Engstellen, Tankplan, Maut und Länderregeln, Stellplätze, Wetter, Steigungen, Umweltzonen und RigNavi. Jede sagt auch, was die App nicht weiß.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Funktionen und Häufige Fragen sind ohne Anmeldung lesbar. Projekt, Impressum und Datenschutz sehen für Besucher genauso aus, und bis zur Anmeldung richten sich alle Seiten nach Hell oder Dunkel eures Geräts.",
+    "rig"
+   ],
+   [
+    "intern",
+    "robots.txt, Sitemap, Beschreibungen und Vorschaubild für Suchmaschinen und geteilte Links; Anmelde- und Formularseiten mit noindex. Texte in app/seiten/, Modul hauptseite.py.",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.85.0",
   "date": "2026-12-25",
   "app": "rig",

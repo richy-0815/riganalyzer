@@ -47,6 +47,9 @@ def public_texts():
         folder = "static-rig" if rig else "static-ride"
         with open(os.path.join(APP, folder, "index.html"), encoding="utf-8") as f:
             out[f"{app}: index.html"] = _strip(f.read())
+    import hauptseite
+    for slug, p in hauptseite.pages().items():
+        out[f"Rig: Seite {slug}"] = " ".join([p["titel"], p["beschreibung"], p["frage"], p["antwort"], _strip(p["html"])])
     newest = next((e for e in _releases() if e.get("public") and e.get("public_text")), None)
     if newest:
         out[f"releases.json {newest['version']} public_text"] = _strip(newest["public_text"])

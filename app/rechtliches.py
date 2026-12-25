@@ -94,7 +94,8 @@ def datenschutz(rig):
 
     h("4. Zugang beantragen und anmelden")
     p("Für den Zugang speichern wir Benutzernamen, Mailadresse, das Passwort nur als nicht umkehrbaren Hash und "
-      "eure Notiz zum Antrag. Bei Admins kommt der Schlüssel für den zweiten Faktor dazu. Über einen neuen Antrag "
+      "eure Notiz zum Antrag. Vorher bestätigt ihr eure Mailadresse über einen Link. Ohne Bestätigung löschen wir den "
+      "Antrag samt IP-Adresse nach 48 Stunden. Bei Admins kommt der Schlüssel für den zweiten Faktor dazu. Über einen bestätigten Antrag "
       "bekommen die Admins eine Mail mit Benutzernamen, Mailadresse, Notiz und IP-Adresse. "
       "Grundlage ist die Nutzung der App (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben, bis der Zugang gelöscht wird.")
 

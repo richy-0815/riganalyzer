@@ -232,3 +232,5 @@ table.kt-logins tr.bad td { color: var(--bad, #c0392b); }
 #fb-list .fb-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 #fb-list .fb-files img { max-width: 160px; max-height: 110px; border-radius: 6px; border: 1px solid var(--line); display: block; }
 #fb-list .fb-files a { font-size: .9rem; }
+/* Anmeldung und Formulare auf Rig: gleicher Grundton wie die oeffentlichen Seiten (hauptseite.css) */
+:root[data-theme-auto][data-theme="light"] { --bg: #ebe6de; }
