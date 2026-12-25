@@ -1579,6 +1579,27 @@
       + `Prüfen, dann „💾 Speichern“ – das schreibt in ${tourId ? "die geöffnete Tour (soll sie bleiben, vorher „Kopie“ öffnen)" : "eine neue Tour"}.`, true);
     if (pts.length >= 2) $("pl-go").click();
   }
+  // Tour aus dem Katalog (0.89.0, #97): /?katalog=<slug> holt die Punkte, geplant wird mit dem eigenen Fahrzeug. ab = Ort,
+  // von dem es losgeht: kommt als neuer Start davor, der alte Start wird bei langer Anfahrt zum Etappen-Ende.
+  async function openCatalog(slug, ab) {
+    const j = await fetch(`/api/touren/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!j) { setTourState("⚠ Diese Katalogtour gibt es nicht mehr."); return; }
+    let list = j.pts, note = "";
+    if (ab) {
+      const r = await fetch(`/api/geocode?q=${encodeURIComponent(ab)}`).catch(() => null);
+      const hits = r ? await r.json().catch(() => null) : null;
+      const h = r && r.ok && Array.isArray(hits) && (hits.find((x) => x.in_area) || hits[0]);
+      if (h) {
+        list = PlanText.withApproach(list, { lat: h.lat, lon: h.lon, name: h.name });
+        note = ` Anfahrt ab „${PlanText.label(list[0]).split(",")[0]}“ – falscher Ort? Den ersten Punkt im Planer ersetzen.`;
+      } else note = ` „${ab}“ haben wir nicht gefunden – bitte euren Start oben selbst suchen.`;
+    }
+    applyState({ pts: list, mode: "fast" });
+    $("pl-tname").value = j.titel;
+    tourDirty();
+    setTourState(`✓ „${j.titel}“ aus dem Katalog geladen.${note} Mit „💾 Speichern“ wird es eure Tour.`, true);
+    $("pl-go").click();   // gleich planen (geprueft wird erst per Knopf)
+  }
   const dt = (s) => (s ? new Date(s).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
   async function listTours() {
     const box = $("pl-tours");
@@ -1604,6 +1625,14 @@
       const card = document.getElementById("planner-card");
       if (card) { card.open = true; card.scrollIntoView({ block: "start" }); }
       setTimeout(() => openTour(tq), 0);
+    }
+    const kat = new URLSearchParams(location.search).get("katalog");
+    if (RIG && kat && /^[a-z0-9-]{1,60}$/.test(kat)) {
+      const ab = (new URLSearchParams(location.search).get("ab") || "").trim().slice(0, 120);
+      history.replaceState(null, "", location.pathname);
+      const card = document.getElementById("planner-card");
+      if (card) { card.open = true; card.scrollIntoView({ block: "start" }); }
+      setTimeout(() => openCatalog(kat, ab), 0);
     }
     $("pl-tsave").addEventListener("click", () => saveTour());
     $("pl-tname").addEventListener("input", () => tourDirty());

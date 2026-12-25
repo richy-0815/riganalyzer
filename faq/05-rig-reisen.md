@@ -18,6 +18,25 @@ Zwei Wege:
 
 Daraus wird ein Fahrplan mit Startdatum, Abfahrt, Ankunft und Nächten am Ziel. Jede Etappe wird einzeln geprüft.
 
+## Gibt es fertige Touren als Vorlage?
+
+Ja, unter **Touren** (Link unten auf der Seite und beim GPX-Hochladen). Dort stehen 23 Womo-Touren mit Karte, Etappen, Steigungen und Budget. Ihr könnt nach Land, Landschaft, Dauer, Strecke, Budget, Reisemonat und Eignung für Gespanne filtern.
+
+- **Mit meinem Fahrzeug prüfen** lädt die Tour in den Planer und plant sie mit eurem Profil. Danach startet ihr die Prüfung wie bei jeder Route.
+- **Ab meinem Ort** setzt euren Ort als Start davor. Ab etwa 100 km Anfahrt wird der erste Ort der Tour zum Etappen-Ende mit einer Nacht.
+
+Die Tour gehört dann euch: Punkte ändern, Nächte anpassen und mit „💾 Speichern“ ablegen. Eure bisher gespeicherten Touren bleiben, wie sie sind.
+
+## Wie entstehen die Zahlen im Tourenkatalog?
+
+Wir planen jede Tour mit unserem eigenen Routenplaner und prüfen sie wie eure Routen, und zwar für ein Wohnmobil mit 7,43 m Länge, 2,87 m Höhe und 3,5 t. Ändern sich Karten oder Berechnung, rechnen wir nachts neu. Das Datum steht auf jeder Tourseite.
+
+- **Lange Steigungen** ist der Schnitt der steilsten Strecke von mindestens 1 km. Kurze Rampen können steiler sein.
+- **Gespann** gilt für 12 m Länge und 2,5 m Breite. „Nur mit Erfahrung“ heißt: viele Kehren, lange Steigungen ab 11 % oder schmale Straßen. „Andere Strecke nötig“ heißt: Auf der gezeigten Strecke gibt es ein Verbot, das ein solches Gespann trifft.
+- **Budget** schätzt Diesel, Maut und Übernachtungen ab dem Startpunkt der Tour. Nicht enthalten sind Anfahrt, Verpflegung, Fähren und Panoramastraßen mit eigener Maut, etwa die Großglockner-Hochalpenstraße.
+
+Mit eurem Fahrzeug kann die Strecke anders verlaufen. Prüft sie deshalb immer mit dem eigenen Profil.
+
 ## Wie bleibe ich mehrere Nächte an einem Ort?
 
 Im aufgeklappten Nacht-Punkt wählt ihr unter „Nächte“, wie viele Nächte ihr bleibt; zugeklappt zeigt die Zeile 🛏 und die Zahl. Im Fahrplan steht derselbe Wert unter „Nächte“. Ändert ihr ihn dort mit „− / +“, ändert er sich in der Punktliste mit. Die Nächte hängen am Ort: Fügt ihr davor einen Nacht-Punkt ein, bleiben sie richtig. Sie werden mit der Tour gespeichert und geteilt.

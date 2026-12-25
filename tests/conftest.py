@@ -11,6 +11,7 @@ os.environ.setdefault("REPORT", "0")   # Tagesbericht-Thread: in Tests nie echte
 os.environ.setdefault("LEZ_REFRESH", "0")
 os.environ.setdefault("NEWS_DIGEST", "0")   # Sammelmail-Thread: in Tests nie   # Umweltzonen-Thread: in Tests nie echtes Netz
 os.environ.setdefault("FRCAMPS_REFRESH", "0")   # DATAtourisme-Thread: in Tests nie echtes Netz
+os.environ.setdefault("TOUREN_REFRESH", "0")   # Tourenkatalog: in Tests kein Nachtlauf
 os.environ.setdefault("PLATZLAENGE_WORKER", "0")   # Stellplatz-Laenge: in Tests kein Hintergrund-Thread
 os.environ.setdefault("TRAFFIC_PRELOAD", "0")   # Staus/Baustellen der Autobahn-API: in Tests nie echtes Netz
 

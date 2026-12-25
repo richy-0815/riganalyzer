@@ -10,6 +10,7 @@ import pytest
 import auth
 import hauptseite
 import main
+import touren
 
 RIDE, RIG = "https://rideanalyzer.petrick.top", "https://riganalyzer.petrick.top"
 
@@ -106,7 +107,8 @@ def test_startseite_fuer_besucher(client, url):
     assert "<script" not in r.text and "RideAnalyzer" not in r.text and "{{" not in r.text
 
 
-@pytest.mark.parametrize("url,nxt", [("/?tour=7", "/login?next=/%3Ftour%3D7"), ("/?demo=verdon", "/login?next=/%3Fdemo%3Dverdon")])
+@pytest.mark.parametrize("url,nxt", [("/?tour=7", "/login?next=/%3Ftour%3D7"), ("/?demo=verdon", "/login?next=/%3Fdemo%3Dverdon"),
+                                     ("/?katalog=schwarzwald", "/login?next=/%3Fkatalog%3Dschwarzwald")])
 def test_app_links_gehen_zur_anmeldung(client, url, nxt):
     r = client(RIG).get(url, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == nxt
@@ -169,7 +171,7 @@ def test_robots_und_sitemap(client):
     x = c.get("/sitemap.xml")
     assert x.headers["content-type"].startswith("application/xml")
     locs = [u.removeprefix(hauptseite.BASE) for u in re.findall(r"<loc>([^<]+)</loc>", x.text)]
-    assert locs == ["/", *(f"/{s}" for s in hauptseite.SLUGS), "/features", "/faq", "/info.html"]
+    assert locs == ["/", *(f"/{s}" for s in hauptseite.SLUGS), "/features", "/faq", "/info.html", "/touren", *(f"/touren/{t['slug']}" for t in touren.alle())]
     for u in locs:
         p = c.get(u, follow_redirects=False)
         assert p.status_code == 200 and "x-robots-tag" not in p.headers, u

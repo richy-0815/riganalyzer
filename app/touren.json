@@ -1,0 +1,1516 @@
+{
+ "_hinweis": "Tourenkatalog (nur Rig, Ticket #97): eigene Planung als Planer-Punkte, keine festen GPX. naechte = Übernachtung am Punkt. Kennzahlen rechnet touren.py; alle Punkte müssen im Planungsgebiet liegen (plan-regionen.yml).",
+ "touren": [
+  {
+   "slug": "gardasee-runde",
+   "titel": "Einmal um den Gardasee",
+   "region": "Italien",
+   "arten": [
+    "wasser",
+    "berge"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Die klassische Seerunde: Riva, die Westuferstraße, Sirmione und zurück über Malcesine.",
+   "text": [
+    "Der Gardasee ist für viele die erste große Womo-Reise über die Alpen. Von Rovereto geht es nach Riva, dann am Westufer entlang nach Süden.",
+    "Die Gardesana am Westufer hat viele alte Tunnel und ist an einigen Stellen schmal. Das Ostufer zurück nach Norden ist deutlich breiter und entspannter."
+   ],
+   "punkte": [
+    {
+     "name": "Rovereto",
+     "lat": 45.8896,
+     "lon": 11.0407
+    },
+    {
+     "name": "Riva del Garda",
+     "lat": 45.885,
+     "lon": 10.844,
+     "naechte": 2
+    },
+    {
+     "name": "Limone sul Garda",
+     "lat": 45.813,
+     "lon": 10.79
+    },
+    {
+     "name": "Salò",
+     "lat": 45.607,
+     "lon": 10.519,
+     "naechte": 1
+    },
+    {
+     "name": "Sirmione",
+     "lat": 45.46,
+     "lon": 10.608,
+     "naechte": 2
+    },
+    {
+     "name": "Lazise",
+     "lat": 45.505,
+     "lon": 10.733,
+     "naechte": 1
+    },
+    {
+     "name": "Malcesine",
+     "lat": 45.764,
+     "lon": 10.809,
+     "naechte": 1
+    },
+    {
+     "name": "Rovereto",
+     "lat": 45.8896,
+     "lon": 11.0407
+    }
+   ]
+  },
+  {
+   "slug": "dolomiten-paesse",
+   "titel": "Dolomiten: Karerpass, Pordoi und Falzarego",
+   "region": "Italien",
+   "arten": [
+    "berge"
+   ],
+   "saison": [
+    6,
+    9
+   ],
+   "kurz": "Drei große Pässe zwischen Bozen und Cortina, danach durchs Pustertal zurück.",
+   "text": [
+    "Von Bozen über den Karersee ins Fassatal, dann über das Pordoijoch und den Falzaregopass nach Cortina d’Ampezzo. Toblach und das Pustertal sind der ruhige Ausklang.",
+    "Kehren und lange Gefälle gehören hier dazu. Fahrt früh los – ab dem späten Vormittag sind auf den Pässen viele Motorräder und Busse unterwegs."
+   ],
+   "punkte": [
+    {
+     "name": "Bozen",
+     "lat": 46.498,
+     "lon": 11.354
+    },
+    {
+     "name": "Karersee",
+     "lat": 46.41,
+     "lon": 11.577
+    },
+    {
+     "name": "Canazei",
+     "lat": 46.477,
+     "lon": 11.771,
+     "naechte": 1
+    },
+    {
+     "name": "Passo Pordoi",
+     "lat": 46.488,
+     "lon": 11.811
+    },
+    {
+     "name": "Passo Falzarego",
+     "lat": 46.519,
+     "lon": 12.009
+    },
+    {
+     "name": "Cortina d’Ampezzo",
+     "lat": 46.54,
+     "lon": 12.136,
+     "naechte": 2
+    },
+    {
+     "name": "Toblach",
+     "lat": 46.729,
+     "lon": 12.221,
+     "naechte": 1
+    },
+    {
+     "name": "Bruneck",
+     "lat": 46.796,
+     "lon": 11.936
+    },
+    {
+     "name": "Brixen",
+     "lat": 46.715,
+     "lon": 11.656
+    }
+   ]
+  },
+  {
+   "slug": "reschen-meran-kaltern",
+   "titel": "Südtirol über den Reschenpass",
+   "region": "Italien",
+   "arten": [
+    "berge",
+    "wein"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Vom Inntal über den Reschen nach Meran und an den Kalterer See, zurück über den Brenner.",
+   "text": [
+    "Der Reschen ist einer der sanftesten Alpenübergänge. Am Reschensee ragt der Kirchturm aus dem Wasser, danach geht es durch Apfelplantagen nach Meran.",
+    "Der Kalterer See ist im Frühjahr und Herbst angenehm warm. Zurück geht es über Sterzing und den Brenner nach Innsbruck."
+   ],
+   "punkte": [
+    {
+     "name": "Imst",
+     "lat": 47.24,
+     "lon": 10.74
+    },
+    {
+     "name": "Nauders",
+     "lat": 46.891,
+     "lon": 10.501
+    },
+    {
+     "name": "Glurns",
+     "lat": 46.671,
+     "lon": 10.557,
+     "naechte": 1
+    },
+    {
+     "name": "Meran",
+     "lat": 46.67,
+     "lon": 11.159,
+     "naechte": 2
+    },
+    {
+     "name": "Kaltern am See",
+     "lat": 46.383,
+     "lon": 11.252,
+     "naechte": 2
+    },
+    {
+     "name": "Sterzing",
+     "lat": 46.897,
+     "lon": 11.433,
+     "naechte": 1
+    },
+    {
+     "name": "Innsbruck",
+     "lat": 47.269,
+     "lon": 11.393
+    }
+   ]
+  },
+  {
+   "slug": "verdon-provence",
+   "titel": "Provence und Verdonschlucht",
+   "region": "Frankreich",
+   "arten": [
+    "berge",
+    "kultur",
+    "wasser"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Avignon, der Luberon, der Lac de Sainte-Croix und die Verdonschlucht bis ans Meer.",
+   "text": [
+    "Eine Woche Provence: Papstpalast in Avignon, Ockerfelsen im Luberon, die Lavendelfelder auf dem Plateau von Valensole (Blüte meist Ende Juni bis Mitte Juli) und die Verdonschlucht.",
+    "In der Schlucht sind die Straßen schmal und kurvig. Mit einem langen Fahrzeug lohnt der Blick auf die Engstellen, bevor ihr losfahrt."
+   ],
+   "punkte": [
+    {
+     "name": "Orange",
+     "lat": 44.137,
+     "lon": 4.809
+    },
+    {
+     "name": "Avignon",
+     "lat": 43.9365,
+     "lon": 4.827,
+     "naechte": 2
+    },
+    {
+     "name": "Apt",
+     "lat": 43.876,
+     "lon": 5.396,
+     "naechte": 1
+    },
+    {
+     "name": "Gréoux-les-Bains",
+     "lat": 43.758,
+     "lon": 5.883
+    },
+    {
+     "name": "Riez",
+     "lat": 43.818,
+     "lon": 6.093
+    },
+    {
+     "name": "Moustiers-Sainte-Marie",
+     "lat": 43.846,
+     "lon": 6.222,
+     "naechte": 2
+    },
+    {
+     "name": "Castellane",
+     "lat": 43.847,
+     "lon": 6.513,
+     "naechte": 1
+    },
+    {
+     "name": "Grasse",
+     "lat": 43.658,
+     "lon": 6.924
+    },
+    {
+     "name": "Fréjus",
+     "lat": 43.442,
+     "lon": 6.725,
+     "naechte": 2
+    },
+    {
+     "name": "Sainte-Maxime",
+     "lat": 43.309,
+     "lon": 6.638
+    }
+   ]
+  },
+  {
+   "slug": "route-napoleon",
+   "titel": "Route Napoléon: von Grenoble ans Mittelmeer",
+   "region": "Frankreich",
+   "arten": [
+    "berge",
+    "kultur"
+   ],
+   "saison": [
+    5,
+    10
+   ],
+   "kurz": "Die N85 von den Alpen bis kurz vor Cannes – mautfrei und mit viel Aussicht.",
+   "text": [
+    "Napoleons Weg von 1815, rückwärts gefahren: von Grenoble über Gap und Sisteron nach Digne, Castellane und Grasse. Fast die ganze Strecke ist gut ausgebaute Nationalstraße.",
+    "Südlich von Grenoble geht es bei Laffrey sehr steil bergab oder bergauf. Dort gelten Beschränkungen für schwere Fahrzeuge – achtet auf die Schilder."
+   ],
+   "punkte": [
+    {
+     "name": "Grenoble",
+     "lat": 45.172,
+     "lon": 5.724
+    },
+    {
+     "name": "La Mure",
+     "lat": 44.903,
+     "lon": 5.787
+    },
+    {
+     "name": "Gap",
+     "lat": 44.559,
+     "lon": 6.079,
+     "naechte": 1
+    },
+    {
+     "name": "Sisteron",
+     "lat": 44.195,
+     "lon": 5.944,
+     "naechte": 1
+    },
+    {
+     "name": "Digne-les-Bains",
+     "lat": 44.092,
+     "lon": 6.231,
+     "naechte": 1
+    },
+    {
+     "name": "Castellane",
+     "lat": 43.847,
+     "lon": 6.513,
+     "naechte": 2
+    },
+    {
+     "name": "Grasse",
+     "lat": 43.658,
+     "lon": 6.924
+    },
+    {
+     "name": "Mandelieu-la-Napoule",
+     "lat": 43.546,
+     "lon": 6.938
+    }
+   ]
+  },
+  {
+   "slug": "ardeche-cevennen",
+   "titel": "Ardèche und Cevennen",
+   "region": "Frankreich",
+   "arten": [
+    "wasser",
+    "berge"
+   ],
+   "saison": [
+    5,
+    9
+   ],
+   "kurz": "Pont d’Arc, Pont du Gard und die Berge der Cevennen – Baden im Fluss inklusive.",
+   "text": [
+    "Vom Rhônetal an die Ardèche nach Vallon-Pont-d’Arc, weiter zum römischen Pont du Gard und in die Cevennen nach Anduze und Florac.",
+    "Die Panoramastraße über der Ardècheschlucht ist gut fahrbar, aber kurvig. In den Cevennen werden die Straßen enger und die Tage langsamer."
+   ],
+   "punkte": [
+    {
+     "name": "Montélimar",
+     "lat": 44.558,
+     "lon": 4.75
+    },
+    {
+     "name": "Vallon-Pont-d’Arc",
+     "lat": 44.396,
+     "lon": 4.413,
+     "naechte": 2
+    },
+    {
+     "name": "Pont-Saint-Esprit",
+     "lat": 44.256,
+     "lon": 4.64
+    },
+    {
+     "name": "Remoulins",
+     "lat": 43.939,
+     "lon": 4.56,
+     "naechte": 1
+    },
+    {
+     "name": "Anduze",
+     "lat": 44.054,
+     "lon": 3.985,
+     "naechte": 2
+    },
+    {
+     "name": "Florac",
+     "lat": 44.325,
+     "lon": 3.593,
+     "naechte": 1
+    },
+    {
+     "name": "Villefort",
+     "lat": 44.439,
+     "lon": 3.932
+    },
+    {
+     "name": "Aubenas",
+     "lat": 44.619,
+     "lon": 4.39,
+     "naechte": 1
+    },
+    {
+     "name": "Montélimar",
+     "lat": 44.558,
+     "lon": 4.75
+    }
+   ]
+  },
+  {
+   "slug": "camargue-languedoc",
+   "titel": "Camargue und Languedoc bis Collioure",
+   "region": "Frankreich",
+   "arten": [
+    "strand",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Flamingos, Salzwiesen und Strände von Nîmes bis kurz vor Spanien.",
+   "text": [
+    "Arles und die Camargue mit ihren weißen Pferden, dann Aigues-Mortes, Sète und die Lagunen bis Narbonne. Carcassonne ist der Abstecher ins Mittelalter, Collioure der Schluss am Meer.",
+    "Fast alles ist flach. Rechnet an der Küste mit kräftigem Wind: Tramontane und Mistral sind für hohe Fahrzeuge anstrengend."
+   ],
+   "punkte": [
+    {
+     "name": "Nîmes",
+     "lat": 43.837,
+     "lon": 4.36
+    },
+    {
+     "name": "Saint-Gilles",
+     "lat": 43.678,
+     "lon": 4.431
+    },
+    {
+     "name": "Arles",
+     "lat": 43.669,
+     "lon": 4.62,
+     "naechte": 1
+    },
+    {
+     "name": "Saintes-Maries-de-la-Mer",
+     "lat": 43.453,
+     "lon": 4.429,
+     "naechte": 2
+    },
+    {
+     "name": "Aigues-Mortes",
+     "lat": 43.576,
+     "lon": 4.197
+    },
+    {
+     "name": "Sète",
+     "lat": 43.405,
+     "lon": 3.693,
+     "naechte": 1
+    },
+    {
+     "name": "Narbonne",
+     "lat": 43.184,
+     "lon": 3.003,
+     "naechte": 1
+    },
+    {
+     "name": "Carcassonne",
+     "lat": 43.213,
+     "lon": 2.351,
+     "naechte": 1
+    },
+    {
+     "name": "Perpignan",
+     "lat": 42.698,
+     "lon": 2.895
+    },
+    {
+     "name": "Collioure",
+     "lat": 42.526,
+     "lon": 3.082
+    }
+   ]
+  },
+  {
+   "slug": "costa-brava-barcelona",
+   "titel": "Costa Brava bis Barcelona",
+   "region": "Spanien",
+   "arten": [
+    "strand",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Buchten, Fischerdörfer und Dalí – von Figueres bis zum Montserrat.",
+   "text": [
+    "Figueres mit dem Dalí-Museum, die Bucht von Roses, L’Estartit mit den Medes-Inseln und Tossa de Mar. Danach Barcelona und die Felsen des Montserrat.",
+    "Barcelona hat eine Umweltzone. Am einfachsten steht ihr außerhalb, zum Beispiel an der Küste bei Mataró, und nehmt die Bahn in die Stadt."
+   ],
+   "punkte": [
+    {
+     "name": "Figueres",
+     "lat": 42.266,
+     "lon": 2.961
+    },
+    {
+     "name": "Roses",
+     "lat": 42.266,
+     "lon": 3.175,
+     "naechte": 1
+    },
+    {
+     "name": "L’Estartit",
+     "lat": 42.053,
+     "lon": 3.193,
+     "naechte": 2
+    },
+    {
+     "name": "Palafrugell",
+     "lat": 41.918,
+     "lon": 3.163
+    },
+    {
+     "name": "Tossa de Mar",
+     "lat": 41.722,
+     "lon": 2.93,
+     "naechte": 1
+    },
+    {
+     "name": "Mataró",
+     "lat": 41.545,
+     "lon": 2.445,
+     "naechte": 2
+    },
+    {
+     "name": "Monistrol de Montserrat",
+     "lat": 41.611,
+     "lon": 1.844
+    },
+    {
+     "name": "Manresa",
+     "lat": 41.728,
+     "lon": 1.828
+    }
+   ]
+  },
+  {
+   "slug": "elsass-weinstrasse",
+   "titel": "Elsässer Weinstraße von Straßburg bis Thann",
+   "region": "Frankreich",
+   "arten": [
+    "wein",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Fachwerk, Störche und Weinberge am Fuß der Vogesen.",
+   "text": [
+    "Von Straßburg über Obernai nach Ribeauvillé und Colmar. Ein Abstecher führt ins Münstertal, danach geht es über Guebwiller bis Thann, wo die Weinstraße endet.",
+    "In den Winzerorten sind die Gassen eng. Parkt am Ortsrand und geht die letzten Meter zu Fuß."
+   ],
+   "punkte": [
+    {
+     "name": "Straßburg",
+     "lat": 48.558,
+     "lon": 7.75
+    },
+    {
+     "name": "Obernai",
+     "lat": 48.462,
+     "lon": 7.484,
+     "naechte": 1
+    },
+    {
+     "name": "Ribeauvillé",
+     "lat": 48.193,
+     "lon": 7.329,
+     "naechte": 2
+    },
+    {
+     "name": "Colmar",
+     "lat": 48.08,
+     "lon": 7.36,
+     "naechte": 1
+    },
+    {
+     "name": "Munster",
+     "lat": 48.041,
+     "lon": 7.137,
+     "naechte": 1
+    },
+    {
+     "name": "Guebwiller",
+     "lat": 47.908,
+     "lon": 7.21
+    },
+    {
+     "name": "Thann",
+     "lat": 47.808,
+     "lon": 7.103,
+     "naechte": 1
+    },
+    {
+     "name": "Mülhausen",
+     "lat": 47.75,
+     "lon": 7.33
+    }
+   ]
+  },
+  {
+   "slug": "schwarzwald",
+   "titel": "Schwarzwaldhochstraße und Titisee",
+   "region": "Deutschland",
+   "arten": [
+    "berge",
+    "wasser"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Von Baden-Baden auf die Höhe, zu den Triberger Wasserfällen und an den Titisee.",
+   "text": [
+    "Die Schwarzwaldhochstraße führt von Baden-Baden am Mummelsee vorbei nach Freudenstadt. Weiter geht es durchs Kinzigtal nach Triberg, dann an Titisee und Schluchsee.",
+    "Zurück ins Rheintal nach Freiburg geht es durchs Höllental – ein langes Gefälle, bei dem die Motorbremse hilft."
+   ],
+   "punkte": [
+    {
+     "name": "Baden-Baden",
+     "lat": 48.761,
+     "lon": 8.24
+    },
+    {
+     "name": "Mummelsee",
+     "lat": 48.597,
+     "lon": 8.202
+    },
+    {
+     "name": "Freudenstadt",
+     "lat": 48.464,
+     "lon": 8.411,
+     "naechte": 1
+    },
+    {
+     "name": "Triberg",
+     "lat": 48.131,
+     "lon": 8.233,
+     "naechte": 1
+    },
+    {
+     "name": "Titisee",
+     "lat": 47.902,
+     "lon": 8.156,
+     "naechte": 2
+    },
+    {
+     "name": "Schluchsee",
+     "lat": 47.817,
+     "lon": 8.175
+    },
+    {
+     "name": "Freiburg",
+     "lat": 48.001,
+     "lon": 7.823
+    }
+   ]
+  },
+  {
+   "slug": "ostsee-ruegen",
+   "titel": "Ostseeküste von Lübeck bis Rügen",
+   "region": "Deutschland",
+   "arten": [
+    "strand",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Hansestädte, Boddenlandschaft und Kreidefelsen – flach und gut zu fahren.",
+   "text": [
+    "Lübeck, Wismar und Stralsund erzählen von der Hanse, dazwischen liegen Warnemünde und die Halbinsel Fischland-Darß-Zingst. Auf Rügen warten Binz, die Kreidefelsen und Kap Arkona.",
+    "Im Juli und August sind Küste und Rügen sehr voll. Im Mai, Juni und September findet ihr leichter einen Platz."
+   ],
+   "punkte": [
+    {
+     "name": "Lübeck",
+     "lat": 53.866,
+     "lon": 10.686
+    },
+    {
+     "name": "Wismar",
+     "lat": 53.89,
+     "lon": 11.46,
+     "naechte": 1
+    },
+    {
+     "name": "Warnemünde",
+     "lat": 54.17,
+     "lon": 12.083,
+     "naechte": 1
+    },
+    {
+     "name": "Zingst",
+     "lat": 54.432,
+     "lon": 12.68,
+     "naechte": 2
+    },
+    {
+     "name": "Stralsund",
+     "lat": 54.309,
+     "lon": 13.08,
+     "naechte": 1
+    },
+    {
+     "name": "Binz",
+     "lat": 54.4,
+     "lon": 13.6,
+     "naechte": 2
+    },
+    {
+     "name": "Sassnitz",
+     "lat": 54.518,
+     "lon": 13.633
+    },
+    {
+     "name": "Putgarten",
+     "lat": 54.671,
+     "lon": 13.408
+    }
+   ]
+  },
+  {
+   "slug": "mosel-eifel",
+   "titel": "Mosel von Koblenz bis Trier und zurück durch die Eifel",
+   "region": "Deutschland",
+   "arten": [
+    "wein",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Weinberge, Burgen und Stellplätze direkt am Fluss, zurück über die Eifelmaare.",
+   "text": [
+    "Die Mosel gehört zu den Gegenden mit den meisten Womo-Stellplätzen in Deutschland, viele direkt am Wasser oder beim Winzer. Cochem, Traben-Trarbach und Bernkastel liegen am Weg.",
+    "Nach Trier geht es über die Maare bei Daun zurück. Bei Hochwasser sind die Plätze am Ufer gesperrt – im Winter und Frühjahr vorher nachsehen."
+   ],
+   "punkte": [
+    {
+     "name": "Koblenz",
+     "lat": 50.356,
+     "lon": 7.588
+    },
+    {
+     "name": "Cochem",
+     "lat": 50.146,
+     "lon": 7.167,
+     "naechte": 1
+    },
+    {
+     "name": "Ellenz-Poltersdorf",
+     "lat": 50.113,
+     "lon": 7.234
+    },
+    {
+     "name": "Alf",
+     "lat": 50.053,
+     "lon": 7.118
+    },
+    {
+     "name": "Traben-Trarbach",
+     "lat": 49.951,
+     "lon": 7.116,
+     "naechte": 1
+    },
+    {
+     "name": "Bernkastel-Kues",
+     "lat": 49.916,
+     "lon": 7.073,
+     "naechte": 1
+    },
+    {
+     "name": "Trier",
+     "lat": 49.756,
+     "lon": 6.64,
+     "naechte": 2
+    },
+    {
+     "name": "Daun",
+     "lat": 50.197,
+     "lon": 6.83,
+     "naechte": 1
+    },
+    {
+     "name": "Mayen",
+     "lat": 50.328,
+     "lon": 7.224
+    },
+    {
+     "name": "Koblenz",
+     "lat": 50.356,
+     "lon": 7.588
+    }
+   ]
+  },
+  {
+   "slug": "romantische-strasse",
+   "titel": "Romantische Straße von Würzburg nach Füssen",
+   "region": "Deutschland",
+   "arten": [
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Mittelalterliche Städte vom Main bis zu den Königsschlössern.",
+   "text": [
+    "Würzburg, Rothenburg, Dinkelsbühl, Nördlingen, Augsburg und Landsberg: Die Route reiht alte Reichsstädte aneinander und endet bei Schloss Neuschwanstein.",
+    "Alle Orte am Weg sind auf Wohnmobile eingestellt. Die Altstädte selbst sind eng, die Stellplätze liegen vor den Mauern."
+   ],
+   "punkte": [
+    {
+     "name": "Würzburg",
+     "lat": 49.793,
+     "lon": 9.929
+    },
+    {
+     "name": "Rothenburg ob der Tauber",
+     "lat": 49.379,
+     "lon": 10.189,
+     "naechte": 1
+    },
+    {
+     "name": "Dinkelsbühl",
+     "lat": 49.07,
+     "lon": 10.32,
+     "naechte": 1
+    },
+    {
+     "name": "Nördlingen",
+     "lat": 48.853,
+     "lon": 10.484,
+     "naechte": 1
+    },
+    {
+     "name": "Augsburg",
+     "lat": 48.37,
+     "lon": 10.9,
+     "naechte": 1
+    },
+    {
+     "name": "Landsberg am Lech",
+     "lat": 48.048,
+     "lon": 10.88,
+     "naechte": 1
+    },
+    {
+     "name": "Füssen",
+     "lat": 47.57,
+     "lon": 10.7
+    }
+   ]
+  },
+  {
+   "slug": "norwegen-fjorde-sued",
+   "titel": "Südnorwegen: Fjorde von Stavanger bis Flåm",
+   "region": "Norwegen",
+   "arten": [
+    "wasser",
+    "berge"
+   ],
+   "saison": [
+    6,
+    9
+   ],
+   "kurz": "Fähren, Wasserfälle und lange Tunnel zwischen Kristiansand und Oslo.",
+   "text": [
+    "Von der Fähre in Kristiansand über Stavanger nach Odda und an den Hardangerfjord, dann Bergen, Voss und Flåm. Über das Hallingdal geht es nach Oslo.",
+    "Fähren gehören zur Straße und sind in den Kilometern enthalten. Rechnet mit niedrigerem Tempo als daheim: 60 km im Schnitt sind viel."
+   ],
+   "punkte": [
+    {
+     "name": "Kristiansand",
+     "lat": 58.146,
+     "lon": 7.99
+    },
+    {
+     "name": "Flekkefjord",
+     "lat": 58.297,
+     "lon": 6.661,
+     "naechte": 1
+    },
+    {
+     "name": "Stavanger",
+     "lat": 58.96,
+     "lon": 5.72,
+     "naechte": 1
+    },
+    {
+     "name": "Sauda",
+     "lat": 59.65,
+     "lon": 6.354,
+     "naechte": 1
+    },
+    {
+     "name": "Odda",
+     "lat": 60.069,
+     "lon": 6.546,
+     "naechte": 2
+    },
+    {
+     "name": "Bergen",
+     "lat": 60.383,
+     "lon": 5.33,
+     "naechte": 2
+    },
+    {
+     "name": "Voss",
+     "lat": 60.629,
+     "lon": 6.415
+    },
+    {
+     "name": "Flåm",
+     "lat": 60.863,
+     "lon": 7.113,
+     "naechte": 1
+    },
+    {
+     "name": "Gol",
+     "lat": 60.701,
+     "lon": 8.948,
+     "naechte": 1
+    },
+    {
+     "name": "Oslo",
+     "lat": 59.913,
+     "lon": 10.74
+    }
+   ]
+  },
+  {
+   "slug": "norwegen-geiranger-atlantikstrasse",
+   "titel": "Geiranger, Trollstigen und Atlantikstraße",
+   "region": "Norwegen",
+   "arten": [
+    "wasser",
+    "berge"
+   ],
+   "saison": [
+    6,
+    9
+   ],
+   "kurz": "Die bekanntesten Straßen Norwegens in einer Runde ab Lillehammer bis Trondheim.",
+   "text": [
+    "Von Lillehammer über Lom nach Geiranger, über den Trollstigen nach Åndalsnes und auf der Atlantikstraße über die Schären nach Kristiansund.",
+    "Der Trollstigen ist für Fahrzeuge über 12,4 m gesperrt und kann wegen Steinschlag ganz geschlossen sein. Seht vor der Fahrt nach, ob er offen ist."
+   ],
+   "punkte": [
+    {
+     "name": "Lillehammer",
+     "lat": 61.115,
+     "lon": 10.466
+    },
+    {
+     "name": "Lom",
+     "lat": 61.838,
+     "lon": 8.567,
+     "naechte": 1
+    },
+    {
+     "name": "Geiranger",
+     "lat": 62.101,
+     "lon": 7.206,
+     "naechte": 2
+    },
+    {
+     "name": "Valldal",
+     "lat": 62.298,
+     "lon": 7.263
+    },
+    {
+     "name": "Trollstigen",
+     "lat": 62.454,
+     "lon": 7.664
+    },
+    {
+     "name": "Åndalsnes",
+     "lat": 62.567,
+     "lon": 7.687,
+     "naechte": 1
+    },
+    {
+     "name": "Molde",
+     "lat": 62.737,
+     "lon": 7.159
+    },
+    {
+     "name": "Atlantikstraße",
+     "lat": 63.017,
+     "lon": 7.355
+    },
+    {
+     "name": "Kristiansund",
+     "lat": 63.111,
+     "lon": 7.728,
+     "naechte": 1
+    },
+    {
+     "name": "Trondheim",
+     "lat": 63.43,
+     "lon": 10.395
+    }
+   ]
+  },
+  {
+   "slug": "lofoten",
+   "titel": "Lofoten und Vesterålen ab Narvik",
+   "region": "Norwegen",
+   "arten": [
+    "wasser",
+    "berge",
+    "strand"
+   ],
+   "saison": [
+    6,
+    8
+   ],
+   "kurz": "Rote Fischerhütten, weiße Strände und steile Berge nördlich des Polarkreises.",
+   "text": [
+    "Ab Narvik auf der E10 über Svolvær und Leknes bis Reine, zurück über Sortland auf den Vesterålen. Von Ende Mai bis Mitte Juli geht die Sonne nicht unter.",
+    "Die E10 ist gut ausgebaut, die Stichstraßen zu den Stränden sind schmal mit Ausweichstellen. Die Anreise bis Narvik ist lang – plant sie als eigene Etappen."
+   ],
+   "punkte": [
+    {
+     "name": "Narvik",
+     "lat": 68.438,
+     "lon": 17.427
+    },
+    {
+     "name": "Svolvær",
+     "lat": 68.234,
+     "lon": 14.568,
+     "naechte": 2
+    },
+    {
+     "name": "Leknes",
+     "lat": 68.147,
+     "lon": 13.611,
+     "naechte": 1
+    },
+    {
+     "name": "Reine",
+     "lat": 67.933,
+     "lon": 13.089,
+     "naechte": 2
+    },
+    {
+     "name": "Henningsvær",
+     "lat": 68.153,
+     "lon": 14.203,
+     "naechte": 1
+    },
+    {
+     "name": "Sortland",
+     "lat": 68.693,
+     "lon": 15.413,
+     "naechte": 1
+    },
+    {
+     "name": "Bjerkvik",
+     "lat": 68.55,
+     "lon": 17.554
+    }
+   ]
+  },
+  {
+   "slug": "suedschweden-oeland",
+   "titel": "Südschweden mit Öland und Vimmerby",
+   "region": "Schweden",
+   "arten": [
+    "strand",
+    "wasser",
+    "kultur"
+   ],
+   "saison": [
+    5,
+    9
+   ],
+   "kurz": "Sandstrände in Schonen, die Insel Öland, Astrid Lindgrens Heimat und der Vättern.",
+   "text": [
+    "Von Trelleborg über Ystad und Karlskrona nach Kalmar und über die Brücke nach Öland. Weiter nach Vimmerby, an den Vättern und nach Göteborg.",
+    "Eine entspannte Tour ohne Berge und mit breiten Straßen – gut für das erste Mal Schweden und mit Kindern."
+   ],
+   "punkte": [
+    {
+     "name": "Trelleborg",
+     "lat": 55.376,
+     "lon": 13.157
+    },
+    {
+     "name": "Ystad",
+     "lat": 55.43,
+     "lon": 13.82,
+     "naechte": 1
+    },
+    {
+     "name": "Karlskrona",
+     "lat": 56.164,
+     "lon": 15.586,
+     "naechte": 1
+    },
+    {
+     "name": "Kalmar",
+     "lat": 56.663,
+     "lon": 16.356
+    },
+    {
+     "name": "Borgholm",
+     "lat": 56.879,
+     "lon": 16.656,
+     "naechte": 2
+    },
+    {
+     "name": "Vimmerby",
+     "lat": 57.665,
+     "lon": 15.855,
+     "naechte": 2
+    },
+    {
+     "name": "Gränna",
+     "lat": 58.022,
+     "lon": 14.465,
+     "naechte": 1
+    },
+    {
+     "name": "Göteborg",
+     "lat": 57.708,
+     "lon": 11.97
+    }
+   ]
+  },
+  {
+   "slug": "daenemark-nordsee-skagen",
+   "titel": "Dänemark: Nordseeküste bis Skagen",
+   "region": "Dänemark",
+   "arten": [
+    "strand"
+   ],
+   "saison": [
+    5,
+    9
+   ],
+   "kurz": "Dünen, Leuchttürme und der Strand, an dem Nord- und Ostsee sich treffen.",
+   "text": [
+    "Von Flensburg über Ribe an die Nordsee, durch Hvide Sande und Thisted bis Skagen. Zurück geht es an der Ostseite über Aarhus.",
+    "Flach und leicht zu fahren, nur der Wind fordert hohe Fahrzeuge. Übernachten auf normalen Parkplätzen ist oft nicht erlaubt – nehmt Stell- oder Campingplätze."
+   ],
+   "punkte": [
+    {
+     "name": "Flensburg",
+     "lat": 54.783,
+     "lon": 9.436
+    },
+    {
+     "name": "Ribe",
+     "lat": 55.328,
+     "lon": 8.762,
+     "naechte": 1
+    },
+    {
+     "name": "Hvide Sande",
+     "lat": 56.005,
+     "lon": 8.129,
+     "naechte": 2
+    },
+    {
+     "name": "Thisted",
+     "lat": 56.955,
+     "lon": 8.69,
+     "naechte": 1
+    },
+    {
+     "name": "Løkken",
+     "lat": 57.37,
+     "lon": 9.714,
+     "naechte": 1
+    },
+    {
+     "name": "Skagen",
+     "lat": 57.725,
+     "lon": 10.58,
+     "naechte": 2
+    },
+    {
+     "name": "Aarhus",
+     "lat": 56.157,
+     "lon": 10.21,
+     "naechte": 1
+    },
+    {
+     "name": "Kolding",
+     "lat": 55.491,
+     "lon": 9.472
+    },
+    {
+     "name": "Flensburg",
+     "lat": 54.783,
+     "lon": 9.436
+    }
+   ]
+  },
+  {
+   "slug": "schweiz-berner-oberland-wallis",
+   "titel": "Schweiz: Berner Oberland, Genfersee und Wallis",
+   "region": "Schweiz",
+   "arten": [
+    "berge",
+    "wasser"
+   ],
+   "saison": [
+    6,
+    9
+   ],
+   "kurz": "Seen und Viertausender von Luzern bis zum Simplonpass.",
+   "text": [
+    "Luzern, der Brünigpass und Interlaken mit Blick auf Eiger, Mönch und Jungfrau. Über Montreux am Genfersee geht es ins Wallis und über den Simplonpass nach Italien.",
+    "Für Zermatt lasst ihr das Fahrzeug in Täsch stehen und nehmt die Bahn. Freies Übernachten ist in der Schweiz vielerorts verboten."
+   ],
+   "punkte": [
+    {
+     "name": "Luzern",
+     "lat": 47.05,
+     "lon": 8.31
+    },
+    {
+     "name": "Interlaken",
+     "lat": 46.686,
+     "lon": 7.863,
+     "naechte": 2
+    },
+    {
+     "name": "Bulle",
+     "lat": 46.617,
+     "lon": 7.058
+    },
+    {
+     "name": "Montreux",
+     "lat": 46.433,
+     "lon": 6.911,
+     "naechte": 1
+    },
+    {
+     "name": "Martigny",
+     "lat": 46.097,
+     "lon": 7.075
+    },
+    {
+     "name": "Täsch",
+     "lat": 46.068,
+     "lon": 7.778,
+     "naechte": 2
+    },
+    {
+     "name": "Brig",
+     "lat": 46.317,
+     "lon": 7.988,
+     "naechte": 1
+    },
+    {
+     "name": "Simplonpass",
+     "lat": 46.251,
+     "lon": 8.033
+    },
+    {
+     "name": "Domodossola",
+     "lat": 46.113,
+     "lon": 8.292
+    }
+   ]
+  },
+  {
+   "slug": "grossglockner-kaernten",
+   "titel": "Großglockner, Kärntner Seen und Hallstatt",
+   "region": "Österreich",
+   "arten": [
+    "berge",
+    "wasser"
+   ],
+   "saison": [
+    6,
+    9
+   ],
+   "kurz": "Über die Hochalpenstraße an warme Badeseen und durchs Salzkammergut zurück.",
+   "text": [
+    "Von Salzburg nach Zell am See und über die Großglockner-Hochalpenstraße nach Heiligenblut. Danach Millstätter See und Wörthersee, zurück über Hallstatt.",
+    "Die Hochalpenstraße kostet extra Maut und hat lange Steigungen bis 12 %. Fahrt bergab im kleinen Gang und plant Bremspausen ein."
+   ],
+   "punkte": [
+    {
+     "name": "Salzburg",
+     "lat": 47.79,
+     "lon": 13.05
+    },
+    {
+     "name": "Zell am See",
+     "lat": 47.323,
+     "lon": 12.797,
+     "naechte": 1
+    },
+    {
+     "name": "Heiligenblut",
+     "lat": 47.04,
+     "lon": 12.843,
+     "naechte": 1
+    },
+    {
+     "name": "Lienz",
+     "lat": 46.829,
+     "lon": 12.769
+    },
+    {
+     "name": "Millstatt",
+     "lat": 46.804,
+     "lon": 13.58,
+     "naechte": 2
+    },
+    {
+     "name": "Velden am Wörthersee",
+     "lat": 46.613,
+     "lon": 14.042,
+     "naechte": 1
+    },
+    {
+     "name": "Hallstatt",
+     "lat": 47.553,
+     "lon": 13.648,
+     "naechte": 1
+    },
+    {
+     "name": "Bad Ischl",
+     "lat": 47.712,
+     "lon": 13.62
+    },
+    {
+     "name": "Salzburg",
+     "lat": 47.79,
+     "lon": 13.05
+    }
+   ]
+  },
+  {
+   "slug": "oberitalienische-seen",
+   "titel": "Vom Lago Maggiore zum Iseosee",
+   "region": "Italien",
+   "arten": [
+    "wasser",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Vier Seen in einer Woche: Lago Maggiore, Comer See, Iseosee und Gardasee.",
+   "text": [
+    "Von Domodossola nach Verbania am Lago Maggiore, mit der Autofähre hinüber und weiter nach Como und Lecco, dann an den ruhigen Iseosee und zum Schluss nach Peschiera am Gardasee.",
+    "Die Uferstraßen am Comer See sind eng und stark befahren. Prüft diese Etappe mit eurem Fahrzeug, bevor ihr losfahrt."
+   ],
+   "punkte": [
+    {
+     "name": "Domodossola",
+     "lat": 46.113,
+     "lon": 8.292
+    },
+    {
+     "name": "Verbania",
+     "lat": 45.926,
+     "lon": 8.552,
+     "naechte": 1
+    },
+    {
+     "name": "Como",
+     "lat": 45.8,
+     "lon": 9.08,
+     "naechte": 1
+    },
+    {
+     "name": "Lecco",
+     "lat": 45.853,
+     "lon": 9.397,
+     "naechte": 1
+    },
+    {
+     "name": "Rovato",
+     "lat": 45.556,
+     "lon": 9.989
+    },
+    {
+     "name": "Iseo",
+     "lat": 45.658,
+     "lon": 10.052,
+     "naechte": 2
+    },
+    {
+     "name": "Peschiera del Garda",
+     "lat": 45.438,
+     "lon": 10.69
+    }
+   ]
+  },
+  {
+   "slug": "piemont-ligurien",
+   "titel": "Piemont und die Riviera",
+   "region": "Italien",
+   "arten": [
+    "wein",
+    "strand",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Weinberge um Alba, dann ans Meer: Finale Ligure, Sestri Levante und die Cinque Terre.",
+   "text": [
+    "Von Turin in die Langhe rund um Alba, dann hinunter an die Riviera nach Finale Ligure. An der Küste entlang geht es bis La Spezia, dem Bahnhof für die Cinque Terre.",
+    "In die Orte der Cinque Terre fahrt ihr mit dem Zug, nicht mit dem Womo. Die Küstenstraße Aurelia ist schön, aber kurvig – die Autobahn daneben kostet Maut."
+   ],
+   "punkte": [
+    {
+     "name": "Turin",
+     "lat": 45.027,
+     "lon": 7.637
+    },
+    {
+     "name": "Alba",
+     "lat": 44.7,
+     "lon": 8.035,
+     "naechte": 2
+    },
+    {
+     "name": "Finale Ligure",
+     "lat": 44.169,
+     "lon": 8.344,
+     "naechte": 2
+    },
+    {
+     "name": "Sestri Levante",
+     "lat": 44.273,
+     "lon": 9.397,
+     "naechte": 1
+    },
+    {
+     "name": "La Spezia",
+     "lat": 44.107,
+     "lon": 9.828
+    }
+   ]
+  },
+  {
+   "slug": "adria-venedig-ravenna",
+   "titel": "Adria: Venedig, Po-Delta und Ravenna",
+   "region": "Italien",
+   "arten": [
+    "strand",
+    "kultur"
+   ],
+   "saison": [
+    4,
+    10
+   ],
+   "kurz": "Lagune, Aale und Mosaike – flach an der oberen Adria entlang.",
+   "text": [
+    "Punta Sabbioni bei Cavallino liegt gegenüber von Venedig, das Schiff braucht gut eine halbe Stunde. Weiter geht es nach Chioggia, durchs Po-Delta nach Comacchio und nach Ravenna.",
+    "Flach und einfach zu fahren. Bologna hat Umweltregeln für ältere Diesel – prüft vorher eure Euro-Klasse."
+   ],
+   "punkte": [
+    {
+     "name": "Mestre",
+     "lat": 45.49,
+     "lon": 12.23
+    },
+    {
+     "name": "Cavallino-Treporti",
+     "lat": 45.455,
+     "lon": 12.465,
+     "naechte": 2
+    },
+    {
+     "name": "Chioggia",
+     "lat": 45.215,
+     "lon": 12.27,
+     "naechte": 1
+    },
+    {
+     "name": "Comacchio",
+     "lat": 44.695,
+     "lon": 12.18,
+     "naechte": 1
+    },
+    {
+     "name": "Ravenna",
+     "lat": 44.416,
+     "lon": 12.2,
+     "naechte": 2
+    },
+    {
+     "name": "Bologna",
+     "lat": 44.5,
+     "lon": 11.34
+    }
+   ]
+  }
+ ]
+}

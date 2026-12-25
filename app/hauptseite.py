@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, Response
 
 import faq
+import hooks
 import web
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,7 +71,7 @@ _LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="3
          '<rect x="5" y="11" width="13" height="10" rx="2" fill="#fff"/><path d="M18 14h4l3 3v4h-7z" fill="#fff"/>'
          '<g fill="#17624f" stroke="#fff" stroke-width="1.4"><circle cx="9" cy="22.5" r="2.2"/><circle cx="21" cy="22.5" r="2.2"/></g></svg>')
 _HEADER = f'''<header class="kopf"><div class="top w"><a class="logo" href="/">{_LOGO}{NAME}</a>
-<nav aria-label="Hauptmenü"><a class="n" href="/features">Funktionen</a><a class="n" href="/faq">Häufige Fragen</a>
+<nav aria-label="Hauptmenü"><a class="n" href="/touren">Touren</a><a class="n" href="/features">Funktionen</a><a class="n" href="/faq">Häufige Fragen</a>
 <a href="/login">Anmelden</a><a class="btn s" href="/registrieren">Registrieren</a></nav></div></header>'''
 
 
@@ -107,7 +108,7 @@ def shell(request: Request, *, title, description, path, body, cls=""):
 <main id="inhalt">
 {body}
 </main>
-<footer class="foot"><div class="w"><p><a href="/features">Funktionen</a> <a href="/faq">Häufige Fragen</a>
+<footer class="foot"><div class="w"><p><a href="/touren">Touren</a> <a href="/features">Funktionen</a> <a href="/faq">Häufige Fragen</a>
 <a href="/info.html">Über das Projekt</a> <a href="/impressum">Impressum</a> <a href="/datenschutz">Datenschutz</a>
 <a href="https://github.com/richy-0815/riganalyzer" rel="noopener">Quellcode (AGPL)</a></p>
 <p>{NAME} v{e(st.version)} · Stand {e(st.stamp)} · Kartendaten ©
@@ -168,6 +169,8 @@ def robots():
 
 @router.api_route("/sitemap.xml", methods=LESEN)
 def sitemap():
-    urls = "".join(f"<url><loc>{escape(BASE + p)}</loc></url>\n" for p in ("/", *(f"/{s}" for s in SLUGS), *LISTEN, "/info.html"))
-    return Response(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n',
+    urls = [(p, None) for p in ("/", *(f"/{s}" for s in SLUGS), *LISTEN, "/info.html")]
+    urls += [u for fn in hooks.all_("app.sitemap.rig") for u in fn()]   # weitere Module: (Pfad, Stand oder None)
+    rows = "".join(f"<url><loc>{escape(BASE + p)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for p, d in urls)
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n',
                     media_type="application/xml")

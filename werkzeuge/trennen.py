@@ -25,7 +25,8 @@ DROP = {"registrierungen.json", "session.key", "reset.json", "revoked.json", "qa
 BOTH = {"admin-log.json", "build-stats.json", "devcosts.json", "geofabrik-index.json", "host-info.json",
         "region-sizes.json", "regions-extra.json", "platz.json", "platz-gestern.json", "groups.json",
         "lez", "cache", "demo-cache", "result-cache", "costs"}
-RIG_ONLY = {"trips", "packages", "package-timing.json", "shares.json", "reviews.sqlite", "frcamps.json", "frcamps", "app"}
+RIG_ONLY = {"trips", "packages", "package-timing.json", "shares.json", "reviews.sqlite", "frcamps.json", "frcamps", "app",
+            "touren"}
 SPLIT = {"users.json", "prefs", "activity.json", "mailchange.json", "feedback.json", "feedback-files", "events", "usage"}
 KNOWN = SHARED | DROP | BOTH | RIG_ONLY | SPLIT
 

@@ -13,7 +13,8 @@ APP = os.path.join(os.path.dirname(__file__), "..", "app")
 
 RIG = {"rig", "hauptseite", "sondermaut", "passsperren",
        "rig_ext", "rig_routes", "trips", "package", "corridor", "mapextract", "reisedaten", "shares", "fuelprice", "fuelprice_dk",
-       "fuelprice_eu", "fuelprice_nordic", "frcamps", "navpois", "traffic", "reviews", "shops", "shops_build", "mapillary", "platzlaenge", "fotos"}
+       "fuelprice_eu", "fuelprice_nordic", "frcamps", "navpois", "traffic", "reviews", "shops", "shops_build", "mapillary", "platzlaenge", "fotos",
+       "touren", "touren_web"}
 ENTRY = {"main"}   # Einstieg; selbst ohne Rig-Importe (Rig ueber hooks: app.router.rig, app.start …)
 
 

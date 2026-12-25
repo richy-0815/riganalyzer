@@ -101,7 +101,21 @@
     return `ohne ${who}: ${sg(km, "km") || "±0 km"}, ${signedTime(min)}${toll ? `, ${money ? `${money} Maut` : "Maut gleich"}` : ""}`;
   }
 
-  const api = { countryDiff, hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant,
+  // Anfahrt vor eine fertige Tour haengen (Katalog, #97): neuer Start davor. Der alte Start wird ab APPROACH_KM Luftlinie zum
+  // Etappen-Ende (Nacht), sonst zum Zwischenpunkt; liegt der neue Start praktisch dort, ersetzt er ihn.
+  const APPROACH_KM = 100, SAME_KM = 3, MAX_POINTS = 25;
+  function withApproach(pts, start) {
+    const list = pts.map((p) => ({ ...p })), a = list[0];
+    if (!a) return [start];
+    const rad = Math.PI / 180, dx = (start.lon - a.lon) * Math.cos((start.lat + a.lat) / 2 * rad), dy = start.lat - a.lat;
+    const km = Math.hypot(dx, dy) * 111.2;
+    if (km <= SAME_KM) return [{ ...a, ...start }, ...list.slice(1)];
+    if (list.length >= MAX_POINTS) return list;
+    if (km > APPROACH_KM) list[0] = { ...a, stop: true, nights: a.nights || 1 };
+    return [{ ...start }, ...list];
+  }
+
+  const api = { withApproach, countryDiff, hm, signedTime, NAME_MAX, coords, label, rename, afterMove, applySuggestion, stopName, applyVariant,
     PREFERS, PREFER_LABEL, mergeAuto, legAt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PlanText = api;

@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.88.1"
+VERSION = "0.89.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -334,6 +334,12 @@ def _warm_demos():
     log.info("Beispiel-Vorrat vollstaendig – Container ist bereit")
 
 
+def _busy():
+    """Wartet oder laeuft gerade eine Analyse? (Hintergrundrechnungen der Apps halten sich dann zurueck)"""
+    return any(j["state"] in ("queued", "running") for j in list(jobs.values()))
+
+
+hooks.add("core.busy", _busy)
 for _start in hooks.all_("app.start"):   # App-Erweiterungen (Rig: unterbrochenen Paketbau aufnehmen, DATAtourisme)
     _start()
 activity.start()
@@ -522,10 +528,10 @@ LESEN = ["GET", "HEAD"]   # oeffentliche Seiten: Suchmaschinen und Link-Pruefer 
 
 
 def _landing(request: Request):
-    """Hauptseite fuer Besucher ohne Anmeldung (nur Rig, hauptseite.py) – oder None. Links in die App (/?tour=, /?demo=)
+    """Hauptseite fuer Besucher ohne Anmeldung (nur Rig, hauptseite.py) – oder None. Links in die App (/?tour=, /?demo=, /?katalog=)
     fuehren weiter zur Anmeldung, angehaengte Parameter wie fbclid oder utm_source nicht."""
     if (request.state.user or not is_rig(request) or request.url.path != "/" or request.method not in LESEN
-            or {"tour", "demo"} & set(request.query_params)):
+            or {"tour", "demo", "katalog"} & set(request.query_params)):
         return None
     return hooks.one("app.landing.rig")
 
@@ -546,16 +552,32 @@ MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August"
           "September", "Oktober", "November", "Dezember"]
 
 
+_LOGOUT = '<a class="theme-toggle logout-btn" href="/logout" title="Abmelden">⎋ <span class="lbl">Abmelden</span></a>'
 _APP_DIRS = ("static-ride/", "static-rig/")   # App-eigene Skripte; alles andere (auch "vendor/…") liegt in static/
 
 
-def _page(rig, badge, intro, body, scripts=()):
-    """Unterseite (Aenderungen, Funktionen) im Look der jeweiligen App: Logo, Theme, Footer."""
+def _page_foot(rig, name):
+    return f'''<footer class="foot">{name} v{app_version(rig)} · Stand {STAMP} · <a href="/">Analyse</a> · <a href="/features.html">Funktionen</a> ·
+  <a href="/releases.html">Änderungen</a> · <a href="/faq.html">Häufige Fragen</a> · <a href="/tech.html">Technik</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="https://github.com/richy-0815/riganalyzer" target="_blank" rel="noopener">🎁 Quellcode (AGPL)</a> ·
+  {'<a href="/app.html">Android-App</a> · ' if rig else ""}Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)</footer>'''  # noqa: E501 – HTML-Vorlage
+
+
+# Fusszeile ohne Anmeldung: nur Seiten, die auch ohne Login aufgehen
+_PUBLIC_FOOT = ('<footer class="foot"><a href="/">Startseite</a> · <a href="/features">Funktionen</a> · <a href="/faq">Häufige Fragen</a> · '
+                '<a href="/info.html">Über das Projekt</a> · <a href="/registrieren">Registrieren</a> · '
+                '<a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · Kartendaten © '
+                '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)</footer>')
+
+
+def _page(rig, badge, intro, body, scripts=(), styles=(), title=None, head="", user=True):
+    """Unterseite (Aenderungen, Funktionen) im Look der jeweiligen App: Logo, Theme, Footer.
+    styles wie scripts; title/head: eigener Seitentitel und Kopfzeilen (Beschreibung) fuer oeffentliche Seiten; user=False: ohne
+    Anmeldung aufgerufen – „Anmelden“ statt „Abmelden“ und nur Links, die auch ohne Login gehen (0.89.0, #97)."""
     from html import escape as e
     folder, css, name, claim = (("static-rig", "rig.css", "RigAnalyzer", "Wissen, ob's passt. Bevor es eng wird.") if rig
                                 else ("static-ride", "style.css", "RideAnalyzer", "Der Blick macht die Tour."))
     # scripts: Dateiname in static/ oder "static-rig/datei.js" (App-eigene Skripte)
-    own = [s.split("/", 1) for s in scripts if s.startswith(_APP_DIRS)]
+    own = [s.split("/", 1) for s in (*scripts, *styles) if s.startswith(_APP_DIRS)]
     tok = (_asset_token(folder, [css]) + _asset_token("static", ["theme.js", "releases.js", "pages.css", "v2.css", "usermenu.js",
                                                                  *[s for s in scripts if not s.startswith(_APP_DIRS)]])
            + "".join(_asset_token(d, [f]) for d, f in own))
@@ -563,22 +585,23 @@ def _page(rig, badge, intro, body, scripts=()):
         idx = f.read()
     logo = idx[idx.index('<svg class="logo"'):idx.index("</svg>", idx.index('<svg class="logo"')) + 6]
     return f'''<!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark"{"" if user else " data-theme-auto"}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name} – {e(badge)}</title>
+<title>{e(title or f"{name} – {badge}")}</title>
 <link rel="icon" href="/{folder}/icon.svg" type="image/svg+xml">
 <script src="/static/theme.js?v={tok}"></script>
 <link rel="stylesheet" href="/{folder}/{css}?v={tok}">
 <link rel="stylesheet" href="/static/pages.css?v={tok}">
 <link rel="stylesheet" href="/static/v2.css?v={tok}">
-</head>
+{"".join(f'<link rel="stylesheet" href="/{s if s.startswith(_APP_DIRS) else "static/" + s}?v={tok}">' for s in styles)}
+{head}</head>
 <body>
 <header class="top">
   <a class="brand home" href="/">{logo}
     <div><h1>{name} <span class="badge">{e(badge)}</span></h1><p class="claim">{e(claim)}</p></div></a>
-  <a class="theme-toggle logout-btn" href="/logout" title="Abmelden">⎋ <span class="lbl">Abmelden</span></a>
+  {_LOGOUT if user else '<a class="theme-toggle" href="/login">Anmelden</a>'}
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Design umschalten">
     <span class="ico" aria-hidden="true">☀️</span><span class="lbl">Hell</span>
   </button>
@@ -587,14 +610,16 @@ def _page(rig, badge, intro, body, scripts=()):
   <p class="rel-intro">{intro}</p>
   {body}
 </main>
-<footer class="foot">{name} v{app_version(rig)} · Stand {STAMP} · <a href="/">Analyse</a> · <a href="/features.html">Funktionen</a> ·
-  <a href="/releases.html">Änderungen</a> · <a href="/faq.html">Häufige Fragen</a> · <a href="/tech.html">Technik</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="https://github.com/richy-0815/riganalyzer" target="_blank" rel="noopener">🎁 Quellcode (AGPL)</a> ·
-  {'<a href="/app.html">Android-App</a> · ' if rig else ""}Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)</footer>
+{_page_foot(rig, name) if user else _PUBLIC_FOOT}
 <script src="/static/releases.js?v={tok}"></script>
-<script src="/static/usermenu.js?v={tok}"></script>
+{f'<script src="/static/usermenu.js?v={tok}"></script>' if user else ""}
 {"".join(f'<script src="/{s if s.startswith(_APP_DIRS) else "static/" + s}?v={tok}"></script>' for s in scripts)}
 </body>
-</html>'''  # noqa: E501 – HTML-Vorlage, ein Umbruch wuerde die Ausgabe aendern
+</html>'''
+
+
+hooks.add("core.page", _page)   # Seitenrahmen fuer Seiten der App-Module (Rig: Tourenkatalog)
+hooks.add("core.public_url", lambda rig: PUBLIC_URL[rig])
 
 
 def app_version(rig):
@@ -1289,10 +1314,11 @@ def impressum_page(request: Request):
 @core.api_route("/info.html", methods=LESEN)
 def info_page(request: Request):
     rig = is_rig(request)
+    touren = '<p><a href="/touren">Fertige Wohnmobil-Touren ansehen</a> – ohne Anmeldung</p>' if rig else ""
     page = _public_text(request, "Über das Projekt", "Warum es RigAnalyzer gibt: ein Hobbyprojekt, das Wohnmobil- und Gespann-Touren "
-                        "vor der Fahrt prüft, mit offenem Quellcode.", "/info.html", _INFO[rig])
+                        "vor der Fahrt prüft, mit offenem Quellcode.", "/info.html", _INFO[rig] + touren)
     if not page:
-        page = _card_page(rig, "Worum geht's?", _INFO[rig] + '<p class="lg-foot"><a href="/login">Zur Anmeldung</a> · '
+        page = _card_page(rig, "Worum geht's?", _INFO[rig] + touren + '<p class="lg-foot"><a href="/login">Zur Anmeldung</a> · '
                                                 'Noch keinen Zugang? <a href="/registrieren">Registrieren</a></p>')
     return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
@@ -2855,7 +2881,8 @@ PUBLIC = {"/login", "/registrieren", "/info.html", "/datenschutz", "/datenschutz
           "/logout", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/registrierung-bestaetigen", "/abbestellen",
           "/zweiter-faktor", "/api/ready",
           "/favicon.ico", "/static/theme.js", "/static-ride/style.css",
-          "/static-rig/rig.css", "/static/pages.css", "/static/v2.css", "/static/pwtoggle.js", "/static-ride/icon.svg", "/static-rig/icon.svg"}
+          "/static-rig/rig.css", "/static/pages.css", "/static/v2.css", "/static/pwtoggle.js", "/static/releases.js",
+          "/static-ride/icon.svg", "/static-rig/icon.svg"}
 
 
 # Formulare und Mail-Links gehoeren nicht in die Suchmaschine (nur Rig: RideAnalyzer ist ohnehin nicht oeffentlich)
@@ -2867,6 +2894,12 @@ def _public(request: Request) -> frozenset:
     """Ohne Anmeldung erreichbar: PUBLIC, auf der Rig-Adresse dazu die oeffentlichen Seiten (hauptseite.py)."""
     extra = hooks.all_("app.public.rig") if is_rig(request) else []
     return frozenset(PUBLIC).union(*(fn() for fn in extra))
+
+
+def _is_public(request: Request) -> bool:
+    """Wie _public, dazu ganze Verzeichnisse (app.public_prefix.rig, z. B. /touren/): unbekannte Adressen dort geben 404 statt Login."""
+    path = request.url.path
+    return path in _public(request) or (is_rig(request) and any(path.startswith(p) for p in hooks.all_("app.public_prefix.rig")))
 
 
 def auth_app(request: Request) -> str:
@@ -2916,7 +2949,7 @@ async def headers(request: Request, call_next):
             resp.headers["Content-Security-Policy"] = CSP
             return resp
     if (request.state.via == "cookie" and auth.is_admin(request.state.user) and not twofa.enabled(request.state.user)
-            and path not in _public(request) and path != "/2fa-einrichten" and not path.startswith(("/static", "/vendor"))):
+            and not _is_public(request) and path != "/2fa-einrichten" and not path.startswith(("/static", "/vendor"))):
         # Admins ohne zweiten Faktor richten ihn ein, bevor sie irgendetwas anderes tun
         if path.startswith("/api/") or request.method != "GET":
             resp = JSONResponse({"detail": "Erst den zweiten Faktor einrichten (/2fa-einrichten)."}, status_code=403)
@@ -2924,7 +2957,7 @@ async def headers(request: Request, call_next):
             resp = RedirectResponse("/2fa-einrichten", status_code=303)
         resp.headers["Content-Security-Policy"] = CSP
         return resp
-    if not request.state.user and path not in _public(request) and not _landing(request):
+    if not request.state.user and not _is_public(request) and not _landing(request):
         if path.startswith("/api/") or request.method != "GET":
             resp = JSONResponse({"detail": "Bitte anmelden."}, status_code=401)
         else:

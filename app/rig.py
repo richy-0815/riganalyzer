@@ -74,15 +74,18 @@ def way_items(tg):
     ln = measure(tg.get("maxlength"))
     if ln is not None:
         out.append(("length", ln, tg.get("maxlength"), "Längenbeschränkung"))
-    for key, label in (("motor_vehicle", "Kraftfahrzeuge"), ("motorcar", "Autos"), ("vehicle", "Fahrzeuge"),
+    # vom Genauen zum Allgemeinen: die erste Angabe gilt. Schnellstrassen tragen oft access=no + motor_vehicle=yes
+    # (nur fuer Kfz) – die sind frei, nicht gesperrt (0.89.0)
+    for key, label in (("motorcar", "Autos"), ("motor_vehicle", "Kraftfahrzeuge"), ("vehicle", "Fahrzeuge"),
                        ("access", "Zufahrt")):
         v = tg.get(key)
+        if not v:
+            continue
         if v in ACCESS_BAD:
             out.append(("closed", None, f"{key}={v}", f"Verbot für {label}" if key != "access" else "Zufahrt verboten"))
-            break
-        if v in ACCESS_SOFT:
+        elif v in ACCESS_SOFT:
             out.append(("destination", None, f"{key}={v}", "Nur Anlieger/Zufahrt frei"))
-            break
+        break
     if tg.get("hgv") in ACCESS_BAD | ACCESS_SOFT:
         out.append(("hgv", None, f"hgv={tg['hgv']}", "Verbot für Lkw / über 3,5 t" if tg["hgv"] in ACCESS_BAD
                     else "Lkw / über 3,5 t nur Anlieger"))

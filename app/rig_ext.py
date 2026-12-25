@@ -11,6 +11,7 @@
 - engine.files, cache.stamp   Fingerabdruck/Datenstand fuer Zwischenspeicher und Beispiele (rig.py, shops.py, Einkaufsdaten)
 - app.bodylimit_large.rig  Obergrenze fuer gespeicherte Analysen
 - app.start            unterbrochenen Paketbau aufnehmen, DATAtourisme-Abruf (Frankreich)
+- app.public_prefix.rig, app.sitemap.rig   ganze Verzeichnisse ohne Anmeldung und Eintraege fuer die Sitemap: Tourenkatalog (touren_web.py)
 - report.warning       Hinweis im Tagesbericht, wenn die DATAtourisme-Daten zu alt sind
 """
 
@@ -31,6 +32,8 @@ import rig
 import rig_routes
 import shares
 import shops
+import touren
+import touren_web
 import trips
 
 RIG_APP = "rig"
@@ -43,6 +46,11 @@ hooks.add("app.router.rig", hauptseite.router)          # oeffentliche Seiten (o
 hooks.add("app.public.rig", hauptseite.public_paths)
 hooks.add("app.landing.rig", hauptseite.landing)
 hooks.add("app.public_page.rig", hauptseite.wrap)
+hooks.add("app.router.rig", touren_web.router)
+hooks.add("app.public.rig", touren_web.public_paths)
+for _p in touren_web.PREFIXES:
+    hooks.add("app.public_prefix.rig", _p)
+hooks.add("app.sitemap.rig", touren_web.sitemap)
 
 
 # ---------------------------------------------------------------- Analyse
@@ -84,6 +92,8 @@ def _start():
     platzlaenge.start()   # Stellplatz-Laenge: Warteschlange vom letzten Lauf weiter abarbeiten
     if os.environ.get("FRCAMPS_REFRESH", "1") == "1":
         threading.Thread(target=_frcamps_loop, daemon=True, name="frcamps").start()
+    if os.environ.get("TOUREN_REFRESH", "1") == "1":   # Kennzahlen des Tourenkatalogs, nachts und nur im Leerlauf
+        threading.Thread(target=touren.loop, args=(lambda: not hooks.one("core.busy")(),), daemon=True, name="touren").start()
 
 
 def _report_warning():

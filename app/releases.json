@@ -1,5 +1,35 @@
 [
  {
+  "version": "0.89.0",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Tourenkatalog mit fertigen Touren",
+  "public": true,
+  "public_text": "23 fertige Womo-Touren vom Gardasee bis zu den Lofoten: Karte, Etappen, Steigungen, Budget und Gespann-Einschätzung. Mit einem Klick rechnet ihr sie mit eurem Fahrzeug und ab eurem Ort.",
+  "items": [
+   [
+    "neu",
+    "Tourenkatalog unter „Touren“: 23 Vorlagen mit Karte, filterbar nach Land, Landschaft, Dauer, Strecke, Budget, Reisemonat und Eignung für Gespanne. Geht auch ohne Anmeldung.",
+    "rig"
+   ],
+   [
+    "neu",
+    "„Mit meinem Fahrzeug prüfen“ lädt die Tour in den Planer und plant sie mit eurem Profil; „Ab meinem Ort“ hängt die Anfahrt davor",
+    "rig"
+   ],
+   [
+    "fix",
+    "Schnellstraßen nur für Kraftfahrzeuge (z. B. Bozen–Meran) wurden fälschlich als „Zufahrt verboten“ gemeldet",
+    "rig"
+   ],
+   [
+    "intern",
+    "Kennzahlen je Tour rechnet touren.py nachts ab 3 Uhr in einem eigenen Prozess, nur Veraltetes und nur im Leerlauf; Anfangsstand in touren_stand.json. Öffentliche Adressen über hooks app.public.rig und app.public_prefix.rig, Einträge in der Sitemap über app.sitemap.rig",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.88.1",
   "date": "2026-12-25",
   "app": "rig",
