@@ -1,5 +1,30 @@
 [
  {
+  "version": "0.85.0",
+  "date": "2026-12-25",
+  "app": "rig",
+  "title": "Roadbook zum Drucken",
+  "public": true,
+  "public_text": "Eure Reise auf Papier oder als PDF: Deckblatt, je Etappe ein Blatt mit Karte, Engstellen und Übernachtung, dazu Notruf, Maut und Länderregeln. Und mit „Adressen kopieren“ habt ihr alle Etappenziele als Text.",
+  "items": [
+   [
+    "neu",
+    "Roadbook: Knopf „Roadbook drucken / PDF“ im Ergebnis. Deckblatt mit Übersichtskarte, je Etappe Karte, Engstellen, steile Abschnitte, Tankstopps, Wasser und Entsorgung, Übernachtung und Alternativen. Im Anhang stehen Notruf, Maut und Länderregeln.",
+    "rig"
+   ],
+   [
+    "neu",
+    "„Adressen kopieren“: alle Etappenziele mit Ort, Telefon (wenn bekannt) und Koordinaten als Text",
+    "rig"
+   ],
+   [
+    "intern",
+    "Druckansicht im Browser (static-rig/roadbook.js, roadbook.css), kein PDF auf dem Server. Der Kartenbau nimmt Straße, Hausnummer und PLZ der Plätze mit (build_db.POI_TAGS), sichtbar erst nach dem nächsten Neubau eines Gebiets. #98",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.84.0",
   "date": "2026-12-25",
   "app": "rig",

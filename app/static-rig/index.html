@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/static/dock.css">
 <link rel="stylesheet" href="/static/v2.css">
 <link rel="stylesheet" href="/static-rig/kacheln.css">
+<link rel="stylesheet" href="/static-rig/roadbook.css">
 </head>
 <body>
 <!-- Symbole der Kachel-Kopfzeilen (kacheln.css: .k-ico; in rig.js per ico("…")) -->
@@ -232,6 +233,9 @@
           </div>
           <p class="band-leg" id="band-leg"></p>
         </div>
+        <div class="rb-open-row"><button type="button" class="ghost small" id="rb-open">Roadbook drucken / PDF</button>
+          <button type="button" class="ghost small" id="rb-copy" title="Alle Etappenziele mit Anschrift, Telefon und Koordinaten in die Zwischenablage">Adressen kopieren</button>
+          <span class="hint" id="rb-copy-st" role="status"></span></div>
         <div class="cmp-import" id="cmp-import" hidden></div>
       </div>
 
@@ -438,6 +442,7 @@
 <script src="/static/plantext.js"></script>
 <script src="/static-rig/punktliste.js"></script>
 <script src="/static/planner.js"></script>
+<script src="/static-rig/roadbook.js"></script>
 <script src="/static/usermenu.js"></script>
 </body>
 </html>

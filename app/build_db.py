@@ -74,7 +74,8 @@ POI_TAGS = ("name", "brand", "wikidata", "wikipedia", "tower:type", "motorcycle"
             "drinking_water", "website", "contact:website", "phone", "contact:phone", "access",
             # (ohne Schema-Wechsel: kommen mit dem naechsten Monats-Neubau je Region dazu)
             "maxheight", "surface", "stars", "reservation", "email", "contact:email", "check_date", "survey:date",
-            "description:de", "image", "wikimedia_commons", "addr:city", "tents", *POI.keys())
+            "description:de", "image", "wikimedia_commons", "addr:city", "addr:street",
+            "addr:housenumber", "addr:postcode", "tents", *POI.keys())
 LAND = {
     "landuse": {"forest", "farmland", "meadow", "grass", "orchard", "vineyard", "residential",
                 "industrial", "commercial", "retail", "farmyard", "allotments", "quarry",

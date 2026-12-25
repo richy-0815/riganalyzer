@@ -1,7 +1,7 @@
 ---
 zielgruppe: öffentlich
 app: rig
-zuletzt_geprueft: 2026-12-24
+zuletzt_geprueft: 2026-12-25
 ---
 # Reisen, RigNavi & offline fahren
 
@@ -105,6 +105,21 @@ Ja. Setzt im Fahrplan ein **Start**-Datum, dann erscheint rechts **📅 In den K
 - **Standtage:** ein ganztägiger Eintrag am Etappenziel.
 
 Die Datei öffnet ihr mit Apple-, Google- oder Outlook-Kalender. Am besten in einen eigenen Kalender für die Reise importieren. Ändert sich der Fahrplan, ladet die Datei neu und importiert sie noch einmal. Die Zeiten sind Ortszeit, so wie sie im Fahrplan stehen.
+
+## Kann ich die Reise ausdrucken oder als PDF speichern?
+
+Ja. Im Ergebnis tippt ihr auf **Roadbook drucken / PDF**. Oben wählt ihr den Umfang:
+
+- **Ausführlich:** Deckblatt mit Übersichtskarte, dann je Etappe ein neues Blatt mit Karte, Engstellen, Steigungen, Tankstopps, Wasser und Entsorgung, Übernachtung und Alternativen. Der Anhang enthält Notrufnummern, Maut und die Länderregeln für euer Fahrzeug.
+- **Kurz:** ohne Etappenkarten und Länderregeln, mehrere Etappen auf einem Blatt.
+
+**Drucken / als PDF** öffnet den Druckdialog. Dort wählt ihr euren Drucker oder **Als PDF speichern**. Das Roadbook zeigt den Stand von jetzt. Ändert ihr die Reise, druckt es neu.
+
+Stellen, die nicht zu euren Maßen passen, stehen immer alle drin. Bei Hinweisen, steilen Abschnitten und Wasserstellen trifft das Roadbook eine Auswahl und nennt, wie viele fehlen.
+
+## Kann ich die Adressen aller Etappenziele kopieren?
+
+Ja, mit **Adressen kopieren** neben dem Roadbook. Ihr bekommt je Etappenziel eine Zeile mit Datum, Name, Ort, Telefon und Koordinaten, zum Beispiel für eine Nachricht an die Familie. Ort und Telefon stehen nur da, wo die Karte sie kennt. Die Koordinaten sind immer dabei.
 
 ## Was bedeuten die Linien auf der Karte?
 

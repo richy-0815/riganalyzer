@@ -100,7 +100,10 @@ def poi_flags(tg, group):
                 "description": (tg.get("description:de") or tg.get("description") or "")[:500],
                 "image": tg.get("image", "") if str(tg.get("image", "")).startswith("https://") else "",
                 "commons": tg.get("wikimedia_commons", ""),
-                "city": tg.get("addr:city", "")}
+                "city": tg.get("addr:city", ""),
+                # Strasse und PLZ fuers Roadbook (#98) – da, sobald das Gebiet mit diesen Tags neu gebaut ist (build_db.POI_TAGS)
+                "street": " ".join(x for x in (tg.get("addr:street"), tg.get("addr:housenumber")) if x) if tg.get("addr:street") else "",
+                "postcode": tg.get("addr:postcode", "")}
     return None
 
 

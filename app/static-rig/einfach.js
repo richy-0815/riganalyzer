@@ -171,6 +171,6 @@
     if (fresh && !new URLSearchParams(location.search).get("demo")) startIntro();
   });
 
-  window.Einfach = { render, setMode, mode: () => mode, startIntro };
+  window.Einfach = { render, stageCamps, setMode, mode: () => mode, startIntro };
   apply();
 })();
