@@ -5,7 +5,7 @@ KI-Dienste, es kostet nichts je Platz:
 
 1. Text: Beschreibung in OSM, Text des franzoesischen Tourismusamts (DATAtourisme) und die Website des Platzes
    (Startseite + bis zu zwei passende Unterseiten), Suchmuster in sechs Sprachen. Fund = „bestaetigt“.
-2. Luftbild-Messung: Orthofoto (IGN, PNOA, PDOK, swisstopo, basemap.at, sonst Esri) im OSM-Umriss des Platzes.
+2. Luftbild-Messung: Orthofoto (IGN, PNOA, PDOK, swisstopo, basemap.at) im OSM-Umriss des Platzes.
    Baeume und Schatten fallen raus, gemessen werden die laengste 3 m breite freie Bahn (Stehen) und das groesste
    freie Quadrat (Wenden). Dazu die Masse eingezeichneter Stellflaechen (camp_pitch, parking_space) und
    Beschraenkungen auf den Strassen der Zufahrt. Ergebnis = „wahrscheinlich“.
@@ -30,6 +30,8 @@ from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
+
+from luftbild import SOURCES   # offene amtliche Orthofotos (seit 0.89.2 ohne Esri)
 
 log = logging.getLogger("platzlaenge")
 
@@ -69,7 +71,30 @@ def _get(key):
     age = time.time() - at
     if age > TTL or (not ok and age > RETRY_ERR):
         return None
-    return json.loads(data)
+    res = json.loads(data)
+    return None if _von_esri(res) else res
+
+
+def _von_esri(res):
+    """Vor 0.89.2 im Esri-Luftbild gemessen: gilt nicht mehr, der Platz wird neu ausgewertet."""
+    return str((res.get("luft") or {}).get("src") or "").startswith("Esri")
+
+
+def esri_entfernen():
+    """Gespeicherte Esri-Ausschnitte samt Messergebnis loeschen (Aufraeumen beim Start des Auswerters) -> Anzahl."""
+    n = 0
+    for key, data in _db().execute("SELECT key, data FROM result WHERE data LIKE '%Esri%'").fetchall():
+        res = json.loads(data)
+        if not _von_esri(res):
+            continue
+        fn = os.path.basename(res["luft"].get("img") or "")
+        path = os.path.join(IMG_DIR, fn)
+        if fn and os.path.isfile(path):
+            os.unlink(path)
+        with _db() as con:
+            con.execute("DELETE FROM result WHERE key = ?", (key,))
+        n += 1
+    return n
 
 
 def _put(key, data, ok=True):
@@ -270,23 +295,6 @@ def website_text(url):
 
 
 # ====================================================================== 2. Luftbild
-# Quellen in Reihenfolge: nationale Orthofotos (offen, ohne Konto, 10–30 cm), sonst Esri World Imagery
-SOURCES = [
-    {"id": "ign", "name": "IGN BD ORTHO (Licence Ouverte 2.0)", "box": (41.3, 51.2, -5.3, 9.7), "z": 19,
-     "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS"
-            "&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg"},
-    {"id": "pnoa", "name": "PNOA © IGN España (CC BY 4.0)", "box": (35.9, 43.9, -9.5, 4.4), "z": 20,
-     "url": "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&version=1.0.0&layer=OI.OrthoimageCoverage"
-            "&style=default&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/jpeg"},
-    {"id": "pdok", "name": "Luchtfoto PDOK / Beeldmateriaal.nl (CC BY 4.0)", "box": (50.7, 53.6, 3.3, 7.3), "z": 20,
-     "url": "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg"},
-    {"id": "swisstopo", "name": "SWISSIMAGE © swisstopo", "box": (45.8, 47.9, 5.9, 10.5), "z": 20,
-     "url": "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg"},
-    {"id": "basemap", "name": "basemap.at Orthofoto (CC BY 4.0)", "box": (46.3, 49.1, 9.5, 17.2), "z": 19,
-     "url": "https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg"},
-    {"id": "esri", "name": "Esri World Imagery (Esri, Vantor, Earthstar Geographics)", "box": (-90, 90, -180, 180), "z": 19,
-     "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"},
-]
 TILE = 256
 MAX_PX = 1200                 # laengste Bildseite des Mosaiks
 MEAS_MPP = 0.4                # Messraster (m/px): reicht fuer Meter-Aussagen, braucht ein Viertel des Speichers
@@ -511,22 +519,6 @@ def image_estimate(m):
     return round(min(m["stellbahn_m"] - 1.0, m["rangier_m"] + 1.0, 18.0), 1)
 
 
-def imagery_date(lat, lon, client):
-    """Aufnahmedatum der Esri-Kachel (nur fuer Esri bekannt), sonst ''."""
-    try:
-        r = client.get("https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify",
-                       params={"geometry": f"{lon},{lat}", "geometryType": "esriGeometryPoint", "sr": 4326, "layers": "all",
-                               "tolerance": 2, "mapExtent": f"{lon - .01},{lat - .01},{lon + .01},{lat + .01}",
-                               "imageDisplay": "400,400,96", "returnGeometry": "false", "f": "json"})
-        for res in r.json().get("results", []):
-            v = (res.get("attributes") or {}).get("DATE (YYYYMMDD)", "")
-            if re.fullmatch(r"\d{8}", v or ""):
-                return f"{v[:4]}-{v[4:6]}-{v[6:]}"
-    except (httpx.HTTPError, ValueError):
-        pass
-    return ""
-
-
 # ====================================================================== OSM vor Ort (Overpass)
 def osm_site(osm, lat, lon):
     """Umriss des Platzes, Stellflaechen (camp_pitch/parking_space) und Strassen der Zufahrt mit Beschraenkungen."""
@@ -671,7 +663,7 @@ def public(key, res):
            "zufahrt": res.get("zufahrt") or [], "geo": res.get("geo") or {}, "at": res.get("at", "")}
     lb = res.get("luft")
     if lb:
-        out["luft"] = {k: lb.get(k) for k in ("stellbahn_m", "rangier_m", "offen", "flaeche_m2", "src", "date")}
+        out["luft"] = {k: lb.get(k) for k in ("stellbahn_m", "rangier_m", "offen", "flaeche_m2", "src")}
         out["luft"]["img"] = bool(lb.get("img"))
     if (res.get("text") or {}).get("url"):
         out["url"] = res["text"]["url"]
@@ -724,14 +716,13 @@ def analyze(place, lookup=None):
         pad_lon = pad_lat / math.cos(math.radians(lat))
         with httpx.Client(timeout=15, headers={"User-Agent": UA}) as c:
             shot = aerial(lat, lon, (s - pad_lat, n + pad_lat, w - pad_lon, e + pad_lon), client=c)
-            date = imagery_date(lat, lon, c) if shot and shot["src"]["id"] == "esri" else ""
         if shot:
             m, jpeg = measure(shot, pts, site["pitches"])
             os.makedirs(IMG_DIR, exist_ok=True)
             fn = re.sub(r"[^\w.-]", "_", key) + ".jpg"
             with open(os.path.join(IMG_DIR, fn), "wb") as f:
                 f.write(jpeg)
-            res["luft"] = {**m, "src": shot["src"]["name"], "date": date, "img": fn, "m_px": round(shot["mpp"], 3)}
+            res["luft"] = {**m, "src": shot["src"]["name"], "img": fn, "m_px": round(shot["mpp"], 3)}
     res["verdict"] = verdict(res)
     _put(key, res)
     return res
@@ -828,6 +819,8 @@ def run_worker(idle=5.0, once=False):
     except OSError:
         log.info("Auswerter laeuft schon")
         return
+    if n := esri_entfernen():
+        log.info("%s Messungen aus Esri-Luftbildern entfernt", n)
     while True:
         key, place = _next()
         if not key:

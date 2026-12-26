@@ -232,6 +232,20 @@ async def api_camps_photo_image(image_id: str, request: Request):
     return Response(hit[0], media_type=hit[1])   # /api/ bekommt no-store (Middleware) – der Server-Speicher puffert
 
 
+@rig.get("/api/foto/commons/info")
+async def api_foto_commons_info(request: Request, datei: str = ""):
+    """Urheber und Lizenz zum Foto (0.89.2). credit = null: Angaben fehlen, der Browser zeigt das Foto nicht."""
+    import fotos
+    if not request.state.user:
+        raise HTTPException(401, "Bitte anmelden.")
+    try:
+        return {"credit": await asyncio.to_thread(fotos.credit, datei, request.state.user)}
+    except ValueError:
+        raise HTTPException(422, "Ungültiger Dateiname.") from None
+    except fotos.TooMany:
+        raise HTTPException(429, "Zu viele Fotos auf einmal – bitte kurz warten.") from None
+
+
 @rig.get("/api/foto/commons")
 async def api_foto_commons(request: Request, datei: str = ""):
     """Vorschau eines Wikimedia-Commons-Fotos fuer die Detail-Karten (0.54.0, #31) – ueber den eigenen Server."""

@@ -22,7 +22,7 @@ Alles steht als Liste nach Kilometern und als Ebene auf der Karte.
 Ein Klick auf einen Platz, Laden oder eine Werkstatt öffnet eine Karte mit allem auf einen Blick:
 
 - **Knöpfe:** Navigieren, Anrufen, Website und „In die Tour“. Bei Plätzen auch „Als Übernachtung“. Unter **⋯ Mehr** stehen OpenStreetMap, park4night, E-Mail und die Koordinaten.
-- **Fotos:** die Einfahrt, bei Stellplätzen das gemessene Luftbild und, falls vorhanden, ein Foto aus Wikimedia. Die Bilder holt unser Server für euch.
+- **Fotos:** die Einfahrt, bei Stellplätzen das gemessene Luftbild und, falls vorhanden, ein Foto aus Wikimedia mit Urheber und Lizenz. Die Bilder holt unser Server für euch.
 - **Öffnungszeiten:** ob jetzt offen ist und die Zeiten von heute. Ein Klick zeigt die ganze Woche.
 - **Leistungen:** bei Plätzen die Ausstattung, bei Werkstätten zum Beispiel Wohnmobile, Gas oder Reifen.
 

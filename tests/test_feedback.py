@@ -45,8 +45,9 @@ def test_send_feedback_notifies_lisa_alerts(env):
     r = c.post("/api/feedback", json={"kind": "idee", "text": "Bitte Fähren anzeigen", "page": "/"}, headers=h)
     assert r.status_code == 200
     (to, subj, body), = env
-    assert to == "telegram@app.internal" and "olaf" in subj and "RigAnalyzer" in subj and "Idee" in subj
-    assert "Bitte Fähren anzeigen" in body and "olaf@example.org" in body
+    assert to == "telegram@app.internal" and "RigAnalyzer" in subj and "Idee" in subj
+    for word in ("olaf", "Bitte Fähren anzeigen", "example.org"):      # Telegram: weder Name noch Text noch Adresse
+        assert word not in subj + body
     assert feedback.items("rig")[0]["text"] == "Bitte Fähren anzeigen"
 
 
@@ -255,7 +256,7 @@ def test_screenshot_und_text_anhaengen(env, data_dir):
     files = sorted(p.name for p in (data_dir / "feedback-files" / e["id"]).iterdir())
     assert len(files) == 2 and {f.rsplit(".", 1)[1] for f in files} == {"png", "txt"}
     (to, subj, body), = env
-    assert "📎 2 Anhänge: bild.png, log.txt" in body
+    assert "📎 2 Anhänge" in body and "bild.png" not in body
 
 
 def test_exif_und_gps_weg(env, data_dir):

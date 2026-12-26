@@ -565,7 +565,7 @@
      ],
      [
       "Passt mein Gespann hin?",
-      "Für die Plätze an eurer Route sucht RigAnalyzer die erlaubte Fahrzeuglänge in Beschreibung und Website des Platzes. Steht dort nichts, misst er im Luftbild nach: längste freie Bahn auf dem Platz, freie Fläche zum Wenden und eingezeichnete Stellflächen – Bäume und Schatten zählen nicht. Dazu Längen- und Breitenlimits auf der Zufahrt. Im Platz-Popup steht die Quelle, das gemessene Luftbild könnt ihr ansehen."
+      "Für die Plätze an eurer Route sucht RigAnalyzer die erlaubte Fahrzeuglänge in Beschreibung und Website des Platzes. Steht dort nichts, misst er im Luftbild nach: längste freie Bahn auf dem Platz, freie Fläche zum Wenden und eingezeichnete Stellflächen – Bäume und Schatten zählen nicht (Luftbilder in Frankreich, Spanien, Niederlande, Schweiz, Österreich). Dazu Längen- und Breitenlimits auf der Zufahrt. Im Platz-Popup steht die Quelle, das gemessene Luftbild könnt ihr ansehen."
      ],
      [
       "Wasser wirklich öffentlich",

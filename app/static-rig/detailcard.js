@@ -96,7 +96,7 @@
     Oct: "Okt", Nov: "Nov", Dec: "Dez" };
   const seasonDe = (s) => String(s || "").replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => MON_DE[m]).replace(/-/g, "–").replace(/,/g, ", ");
 
-  const api = { seasonDe, services, telHref, webHref, mailHref, trim, commonsFile, hoursLine, VEHICLE_SERVICE, SERVICE_KIND };
+  const api = { commonsCredit, seasonDe, services, telHref, webHref, mailHref, trim, commonsFile, hoursLine, VEHICLE_SERVICE, SERVICE_KIND };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---- Browser ---- */
@@ -166,6 +166,12 @@
     }
     const strip = el("div", { className: "dc-photos" });
     for (const ph of o.photos || []) {
+      if (ph.commons) {   // Wikimedia: erst mit Urheber und Lizenz zeigen (loadCommons)
+        const wait = el("figure", { className: "dc-commons", hidden: true });
+        wait.dataset.commons = ph.commons;
+        strip.append(wait);
+        continue;
+      }
       const img = el("img", { src: ph.src, alt: ph.alt || "", loading: "lazy" });
       const fig = el("figure", {}, ph.href ? link(ph.href, "", "dc-ph") : el("span", { className: "dc-ph" }));
       fig.firstChild.append(img);
@@ -223,9 +229,34 @@
   /** Wikimedia-Foto ueber den eigenen Server (Datenschutz: der Browser laedt nichts bei Wikimedia) */
   function commonsPhoto(v) {
     const f = commonsFile(v);
-    return f ? { src: `/api/foto/commons?datei=${encodeURIComponent(f)}`, alt: f, credit: "Foto: Wikimedia Commons",
-      href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g, "_"))}` } : null;
+    return f ? { commons: f } : null;
+  }
+  /** Bildunterschrift aus den Commons-Angaben: „Foto: Name · CC BY-SA 4.0“ (Teile; die Lizenz wird verlinkt) */
+  function commonsCredit(c) {
+    if (!c || !c.license) return null;
+    return { text: `Foto: ${c.author || "Wikimedia Commons"} · `, license: c.license, url: webHref(c.license_url) };
+  }
+  /** Wikimedia-Fotos in einer eingehaengten Karte nachladen. Ohne Urheber/Lizenz verschwindet der Platzhalter. */
+  function loadCommons(box, changed = () => {}) {
+    for (const fig of box.querySelectorAll("figure[data-commons]")) {
+      const f = fig.dataset.commons, q = encodeURIComponent(f);
+      fig.removeAttribute("data-commons");
+      const drop = () => { fig.remove(); changed(); };
+      fetch(`/api/foto/commons/info?datei=${q}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+        const c = commonsCredit(j && j.credit);
+        if (!c) { drop(); return; }
+        const img = el("img", { alt: f });
+        img.addEventListener("load", changed);
+        img.addEventListener("error", drop);
+        img.src = `/api/foto/commons?datei=${q}`;
+        const a = link(`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g, "_"))}`, "", "dc-ph");
+        a.append(img);
+        fig.append(a, el("figcaption", {}, c.text, c.url ? link(c.url, c.license, "") : c.license));
+        fig.hidden = false;
+        changed();
+      }).catch(drop);
+    }
   }
 
-  root.DetailCard = { ...api, card, commonsPhoto };
+  root.DetailCard = { ...api, card, commonsPhoto, loadCommons };
 })(typeof window !== "undefined" ? window : globalThis);

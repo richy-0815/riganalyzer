@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.89.1"
+VERSION = "0.89.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -1060,11 +1060,22 @@ async def api_geocode(request: Request, q: str = ""):
         raise HTTPException(424, str(e)) from None   # nicht 503: das faengt der Reverse-Proxy als Wartungsseite ab
 
 
-@core.get("/api/luftbild/{z}/{x}/{y}")
-def api_luftbild(z: int, x: int, y: int, request: Request):
-    """Luftbild-Kachel ueber den eigenen Server (0.52.1) – der Browser laedt nichts mehr direkt bei Esri."""
+@core.get("/api/luftbild/quelle")
+def api_luftbild_quelle(lat: float, lon: float, request: Request):
+    """Welche offene amtliche Quelle hat hier ein Luftbild (0.89.2)? quelle = null: keine, der Umschalter entfaellt."""
     try:
-        hit = luftbild.tile(z, x, y, request.state.user)
+        return {"quelle": luftbild.quelle(lat, lon, request.state.user)}
+    except ValueError:
+        raise HTTPException(422, "Ungültige Lage.") from None
+    except luftbild.TooMany:
+        raise HTTPException(429, "Sehr viele Kacheln in kurzer Zeit – bitte einen Moment warten.") from None
+
+
+@core.get("/api/luftbild/{quelle}/{z}/{x}/{y}")
+def api_luftbild(quelle: str, z: int, x: int, y: int, request: Request):
+    """Luftbild-Kachel ueber den eigenen Server (0.52.1) – der Browser laedt nichts direkt beim Anbieter."""
+    try:
+        hit = luftbild.tile(quelle, z, x, y, request.state.user)
     except ValueError:
         raise HTTPException(404, "Keine Kachel.") from None
     except luftbild.TooMany:
@@ -2268,8 +2279,7 @@ async def api_feedback(request: Request):
             raise HTTPException(400, "Ungültige Anfrage.")
     try:
         e = await run_in_threadpool(lambda: feedback.add(
-            me, auth_app(request), b.get("kind"), b.get("text"), b.get("page") or "",
-            mail=(auth.users().get(me) or {}).get("mail"), files=files))
+            me, auth_app(request), b.get("kind"), b.get("text"), b.get("page") or "", files=files))
     except feedback.FeedbackError as err:
         raise HTTPException(422, str(err)) from None
     except feedback.TooMany:
@@ -2880,7 +2890,7 @@ async def api_regions(request: Request):
 # erlaubt: Balken/Farben werden per style-Attribut gesetzt.
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: https://tile.openstreetmap.org https://tilecache.rainviewer.com; "
-       # Luftbild (Esri) und Einfahrt-Fotos (Mapillary/fbcdn) kommen ueber den eigenen Server, nicht direkt
+       # Luftbild (amtliche Orthofotos) und Einfahrt-Fotos (Mapillary/fbcdn) kommen ueber den eigenen Server, nicht direkt
        "connect-src 'self'; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 

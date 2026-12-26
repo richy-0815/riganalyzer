@@ -84,6 +84,9 @@ def datenschutz(rig):
     h("2. Wo laufen die Daten?")
     p("Auf einem eigenen Server in Deutschland, den wir selbst betreiben. Die Daten dieser App liegen getrennt von "
       "anderen Anwendungen.")
+    p("Jede Nacht sichern wir die Daten verschlüsselt bei Amazon Web Services (Rechenzentrum Frankfurt). AWS speichert sie nur in unserem "
+      "Auftrag. Den Schlüssel haben nur wir. Gelöschtes verschwindet aus den Sicherungen nach spätestens etwa "
+      "sieben Monaten. Grundlage ist unser Interesse, nach einem Ausfall nichts zu verlieren (Art. 6 Abs. 1 lit. f DSGVO).")
 
     h("3. Beim Aufruf der Seite")
     p("Jeder Aufruf landet im Server-Protokoll: IP-Adresse, Zeit, aufgerufene Adresse, Antwort und Browser-Kennung. "
@@ -139,8 +142,8 @@ def datenschutz(rig):
 
     h(f"{n + 2}. Hinweise an uns per Telegram")
     p("Über neue Rückmeldungen und Anmeldungen informieren wir uns selbst im Messenger Telegram (Telegram FZ-LLC, "
-      "Vereinigte Arabische Emirate). Darin stehen Benutzername, Zeit und Gerät, bei Rückmeldungen auch ihr Text "
-      "und die Antwortadresse – keine IP-Adressen. Grundlage ist Art. 6 Abs. 1 lit. f DSGVO.")
+      "Vereinigte Arabische Emirate). Darin stehen nur App, Zeit und Geräteart, bei Rückmeldungen nur "
+      "die Art und die Zahl der Anhänge – kein Name, kein Text, keine Mail- und keine IP-Adresse. Grundlage ist Art. 6 Abs. 1 lit. f DSGVO.")
 
     h(f"{n + 3}. Dienste, die euer Browser direkt lädt")
     p("Einige Karten und Bilder lädt euer Browser" + (" bzw. RigNavi" if rig else "") + " direkt von anderen Anbietern. Die sehen dabei eure IP-Adresse "
@@ -152,8 +155,8 @@ def datenschutz(rig):
 
     h(f"{n + 4}. Dienste, die unser Server fragt")
     p("Für Ortssuche, Kartendaten, Wetter, Verkehrsmeldungen und Spritpreise fragt unser Server öffentliche Dienste "
-      "(z. B. OpenStreetMap, Deutscher Wetterdienst, Tankerkönig). Auch das Luftbild in der Planer-Karte (Esri, USA)"
-      + (" und die Fotos von Einfahrten (Mapillary, Meta Platforms, USA)" if rig else "") +
+      "(z. B. OpenStreetMap, Deutscher Wetterdienst, Tankerkönig). Auch Luftbilder öffentlicher Stellen (z. B. IGN Frankreich, swisstopo)"
+      + (", Fotos aus Wikimedia Commons (Wikimedia Foundation, USA) und die Fotos von Einfahrten (Mapillary, Meta Platforms, USA)" if rig else "") +
       " holt unser Server und reicht es an euch weiter. Dabei gehen nur Suchbegriffe, Koordinaten und Kartenausschnitte "
       "hinaus – nicht eure IP-Adresse und nicht euer Login.")
     if rig:
@@ -171,7 +174,7 @@ def datenschutz(rig):
     p("Ihr habt das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch "
       "(Art. 15–21 DSGVO). Eine Einwilligung könnt ihr jederzeit widerrufen.")
     ul("<b>Auskunft und Download</b>: Mein Konto → Meine Daten → Alles herunterladen (JSON).",
-       "<b>Löschen</b>: Schreibt uns über „Rückmeldung“ oder per Mail, dann löschen wir den Login samt eurer Daten.",
+       "<b>Löschen</b>: Schreibt uns über „Rückmeldung“ oder per Mail, dann löschen wir den Login samt eurer Daten (in den Sicherungen siehe Punkt 2).",
        f'<b>Alles andere</b>: per Mail an {_mail(k["mail"])}.')
     p("Ihr könnt euch außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, etwa der an eurem Wohnort.")
     p("Es gibt keine automatisierten Entscheidungen über euch.")

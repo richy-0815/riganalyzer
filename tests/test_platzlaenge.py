@@ -1,6 +1,7 @@
 """Stellplatz-Laenge (0.53.0, #30): Suchmuster, OSM-Masse, Urteil, Luftbild-Mosaik, Warteschlange."""
 
 import io
+import os
 
 import pytest
 
@@ -221,7 +222,19 @@ def test_aerial_nimmt_nationale_quelle_und_faellt_zurueck():
     assert 100 < shot["img"].width <= pl.MAX_PX and 100 < shot["img"].height <= pl.MAX_PX
     x, y = shot["px"](lat, lon)                 # Platzmitte liegt in der Bildmitte
     assert abs(x - shot["img"].width / 2) < 3 and abs(y - shot["img"].height / 2) < 3
-    assert pl.aerial(lat, lon, box, client=_TileClient(missing=("geopf.fr",)))["src"]["id"] == "esri"
+    assert pl.aerial(lat, lon, box, client=_TileClient(missing=("geopf.fr", "ign.es"))) is None     # keine offene Quelle: kein Bild
+
+
+def test_esri_ist_raus_und_altes_wird_entfernt():
+    assert not [s for s in pl.SOURCES if "arcgis" in s["url"]]
+    os.makedirs(pl.IMG_DIR, exist_ok=True)
+    for fn in ("way_90.jpg", "way_91.jpg"):
+        open(os.path.join(pl.IMG_DIR, fn), "wb").close()
+    pl._put("way/90", {"luft": {"src": "Esri World Imagery (Esri, Vantor)", "img": "way_90.jpg"}, "verdict": {"m": 9}})
+    pl._put("way/91", {"luft": {"src": "SWISSIMAGE © swisstopo", "img": "way_91.jpg"}, "verdict": {"m": 9}})
+    assert pl.cached_verdict("way/90") is None and pl.image_path("way/90") is None     # gilt sofort nicht mehr
+    assert pl.esri_entfernen() == 1 and pl.esri_entfernen() == 0
+    assert not os.path.exists(os.path.join(pl.IMG_DIR, "way_90.jpg")) and pl.image_path("way/91")
 
 
 def test_aerial_grosser_platz_kleinerer_zoom():

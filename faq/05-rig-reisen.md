@@ -188,7 +188,7 @@ Wo die Teile zusammenstoßen, endet eine Etappe. Liegt das Ende der einen Tour n
 In den Kartendaten steht die erlaubte Länge fast nie. Deshalb prüft RigAnalyzer die Plätze an eurer Route selbst:
 
 - **Beschreibung und Website** des Platzes: Steht dort z. B. „Wohnmobile bis 10 m“, ist die Länge **bestätigt**.
-- **Luftbild**: Sonst misst RigAnalyzer im Luftbild nach: die längste freie Bahn auf dem Platz und die freie Fläche zum Wenden. Bäume und Schatten zählen nicht mit. Das ist **wahrscheinlich**, nicht sicher.
+- **Luftbild**: Sonst misst RigAnalyzer im Luftbild nach: die längste freie Bahn auf dem Platz und die freie Fläche zum Wenden. Bäume und Schatten zählen nicht mit. Das ist **wahrscheinlich**, nicht sicher. Das geht nur, wo es frei nutzbare amtliche Luftbilder gibt: Frankreich, Spanien, Niederlande, Schweiz und Österreich.
 - **Zufahrt**: Längen- und Breitenlimits oder Engstellen auf den Straßen davor stehen mit dabei.
 
 In der Liste heißt Hellgrün „passt wahrscheinlich“, Orange „wohl zu kurz“. Im Platz-Popup steht, woher die Angabe kommt, und ihr könnt das gemessene Luftbild ansehen. Neue Plätze brauchen beim ersten Mal ein paar Minuten. Der Filter **📏 Länge geprüft** zeigt nur Plätze, die laut Angabe oder Luftbild passen. Schilder vor Ort gehen immer vor.

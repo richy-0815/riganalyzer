@@ -58,3 +58,11 @@ test("services: echte OSM-Schluessel aus dem DE-Datensatz (0.54.1), doppelte Bed
   assert.deepStrictEqual(D.services("service", { services: ["motor_home", "caravan_repair", "car_repair", "repairs", "wheels", "tyres"] }),
     ["Wohnmobile", "Wohnwagen-Reparatur", "Reparatur", "Räder/Felgen", "Reifen"]);
 });
+
+test("commonsCredit: Foto nur mit Lizenz, Urheber in der Zeile", () => {
+  assert.deepStrictEqual(D.commonsCredit({ author: "Eva", license: "CC BY 4.0", license_url: "https://creativecommons.org/licenses/by/4.0" }),
+    { text: "Foto: Eva · ", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0" });
+  assert.strictEqual(D.commonsCredit({ author: "", license: "CC0", license_url: "" }).text, "Foto: Wikimedia Commons · ");
+  assert.strictEqual(D.commonsCredit(null), null);
+  assert.strictEqual(D.commonsCredit({ author: "Eva", license: "" }), null);
+});

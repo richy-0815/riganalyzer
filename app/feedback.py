@@ -194,20 +194,18 @@ def _async(fn, *args):
     threading.Thread(target=fn, args=args, daemon=True, name="feedback").start()
 
 
-def _notify(entry, mail):
-    subj = f"💬 Rückmeldung von {entry['user']} ({APP.get(entry['app'], entry['app'])}) – {KINDS[entry['kind']]}"
-    att = entry.get("attachments") or []
-    body = entry["text"] + "\n\n" + " · ".join(x for x in (
-        f"Seite {entry['page']}" if entry.get("page") else "",
-        f"📎 {len(att)} {'Anhang' if len(att) == 1 else 'Anhänge'}: " + ", ".join(a["name"] for a in att) if att else "",
-        f"Antwort an {mail}" if mail else "ohne Mailadresse") if x)
+def _notify(entry):
+    """Nur ein Hinweis: Name, Text, Anhangnamen und Mailadresse bleiben hier (Telegram liegt ausserhalb der EU, seit 0.89.2)."""
+    subj = f"💬 Neue Rückmeldung ({APP.get(entry['app'], entry['app'])}) – {KINDS[entry['kind']]}"
+    n = len(entry.get("attachments") or [])
+    body = "Text und Absender stehen im Admin-Bereich." + (f" · 📎 {n} {'Anhang' if n == 1 else 'Anhänge'}" if n else "")
     try:
         mailer.send(TO, subj, body)
     except Exception as err:   # noqa: BLE001 – Versand ist Zusatz
         log.warning("Rueckmeldung nicht gemeldet: %s", err)
 
 
-def add(user, app, kind, text, page="", mail=None, now=None, files=None):
+def add(user, app, kind, text, page="", now=None, files=None):
     """Rueckmeldung pruefen, speichern, melden -> Eintrag. FeedbackError bei ungueltiger Eingabe, TooMany ab der 11. am Tag.
     files: [(Dateiname, Bytes)] – Screenshot oder Textdatei."""
     now = now or dt.datetime.now()
@@ -238,7 +236,7 @@ def add(user, app, kind, text, page="", mail=None, now=None, files=None):
         except BaseException:
             remove_files(entry["id"])
             raise
-    _async(_notify, entry, mail)
+    _async(_notify, entry)
     return entry
 
 

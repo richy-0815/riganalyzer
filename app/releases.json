@@ -1,5 +1,34 @@
 [
  {
+  "version": "0.89.2",
+  "date": "2026-12-26",
+  "app": "beide",
+  "title": "Fotos und Luftbilder mit sauberer Quelle",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Fotos aus Wikimedia zeigen Urheber und Lizenz. Fehlt die Angabe, bleibt das Foto weg.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Luftbilder kommen nur noch von öffentlichen Stellen: Frankreich, Spanien, Niederlande, Schweiz und Österreich. In anderen Ländern gibt es kein Luftbild und keine Längen-Messung mehr.",
+    "rig"
+   ],
+   [
+    "besser",
+    "Hinweise an uns über Anmeldungen und Rückmeldungen enthalten keine Namen und Texte mehr",
+    "both"
+   ],
+   [
+    "besser",
+    "Datenschutzerklärung ergänzt: verschlüsselte Sicherung und wie lange Gelöschtes darin bleibt",
+    "both"
+   ]
+  ]
+ },
+ {
   "version": "0.89.1",
   "date": "2026-12-26",
   "app": "beide",

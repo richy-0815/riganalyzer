@@ -98,7 +98,7 @@ function laengeBox(p) {
     rows.push(`<small>🛰 gemessen im Luftbild: längste freie Bahn ${fmt(lb.stellbahn_m, 0)} m · freie Wendefläche ${fmt(lb.rangier_m, 0)} × ${fmt(lb.rangier_m, 0)} m`
       + ` · ${Math.round((lb.offen || 0) * 100)} % der Fläche frei</small>`);
     if (lb.img) rows.push(`<a href="/api/camps/laenge/bild?key=${encodeURIComponent(LAENGE_KEY(p))}" target="_blank" rel="noopener">Gemessenes Luftbild ansehen ↗</a>`
-      + ` <small>${esc(lb.src)}${lb.date ? `, Aufnahme ${esc(lb.date.split("-").reverse().join("."))}` : ""}</small>`);
+      + ` <small>${esc(lb.src)}</small>`);
   }
   const g = x.geo || {};
   if (g.stellflaechen) rows.push(`<small>OSM: ${g.stellflaechen} Stellflächen, längste ${fmt(g.stellflaeche_max_m, 1)} m</small>`);
@@ -389,6 +389,7 @@ map.on("popupopen", (e) => {
   const root = e.popup.getElement();
   const el = root && root.querySelector(".mlyph");
   if (el) loadMly(el, () => e.popup.update());
+  if (root) DetailCard.loadCommons(root, () => e.popup.update());
   // Detail-Karte: auf-/zugeklappte Abschnitte aendern die Hoehe – Popup neu ausrichten
   if (root && !root.dataset.dcToggle) { root.dataset.dcToggle = "1"; root.addEventListener("toggle", () => e.popup.update(), true); }
 });

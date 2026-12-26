@@ -38,10 +38,11 @@ def test_ride_and_rig_separated():
     for word in ("RigNavi", "Mapillary", "Gespann", "Fahrzeug-Profile", "OpenFreeMap"):
         assert word not in ride, word
     assert "RideAnalyzer" in ride and "RigAnalyzer" in rig and "Mapillary" in rig and "Standort aus RigNavi" in rig
-    # Esri/Mapillary laufen ueber den Server – nicht mehr unter „Browser laedt direkt“
+    # Luftbilder/Mapillary laufen ueber den Server – nicht unter „Browser laedt direkt“; Esri ist seit 0.89.2 raus
     for t in (ride, rig):
         direkt = t[t.index("Dienste, die euer Browser"):t.index("Dienste, die unser Server")]
-        assert "Esri" not in direkt and "Mapillary" not in direkt and "Esri" in t
+        assert "Luftbild" not in direkt and "Mapillary" not in direkt and "Luftbilder öffentlicher Stellen" in t
+        assert "Esri" not in t and "Amazon Web Services" in t and "sieben Monaten" in t
     assert "Motorrad" not in rig
 
 

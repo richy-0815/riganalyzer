@@ -9,6 +9,7 @@ import fotos
 def leer(monkeypatch):
     monkeypatch.setattr(fotos, "_cache", {})
     monkeypatch.setattr(fotos, "_hits", {})
+    monkeypatch.setattr(fotos, "_credits", {n: {"author": "A", "license": "CC0", "license_url": ""} for n in ("A_b.jpg", "x.jpg", "y.jpg", "z.jpg")})
 
 
 def _client(responses):
@@ -63,3 +64,35 @@ def test_bremse(monkeypatch):
     fotos.commons("z.jpg", "u")
     with pytest.raises(fotos.TooMany):
         fotos.commons("z.jpg", "u")
+
+
+def _angaben(**felder):
+    return {k: {"value": v} for k, v in felder.items()}
+
+
+CC = {"LicenseShortName": "CC BY-SA 4.0", "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"}
+
+
+def test_nennung_aus_commons_angaben():
+    assert fotos._nennung(_angaben(Artist='<p><a href="//x">Eva &amp; Tom</a>\n</p>', **CC)) == {
+        "author": "Eva & Tom", "license": "CC BY-SA 4.0", "license_url": CC["LicenseUrl"]}
+    assert fotos._nennung(_angaben(Artist="Eva", Attribution="© Eva / Verein", **CC))["author"] == "© Eva / Verein"     # Wunsch des Urhebers geht vor
+    assert fotos._nennung(_angaben(LicenseShortName="Public domain"))["author"] == ""
+    assert fotos._nennung(_angaben(**CC)) is None                                            # CC ohne Urheber: nicht zeigen
+    assert fotos._nennung(_angaben(Artist="Eva", LicenseShortName="CC BY 4.0")) is None      # ohne Lizenz-Link: nicht zeigen
+    assert fotos._nennung(_angaben(Artist="Eva", LicenseShortName="CC BY 4.0", LicenseUrl="javascript:alert(1)")) is None
+    assert fotos._nennung({}) is None
+
+
+def test_ohne_nennung_kein_foto(monkeypatch):
+    make, seen = _client({"https://commons.wikimedia.org/w/api.php": lambda r: httpx.Response(
+        200, json={"query": {"pages": [{"title": "File:q.jpg", "imageinfo": [{"extmetadata": _angaben(**CC)}]}]}})})
+    monkeypatch.setattr(fotos.httpx, "Client", make)
+    assert fotos.credit("q.jpg", "u") is None and fotos.commons("q.jpg", "u") is None
+    assert len(seen) == 1 and "Special:FilePath" not in seen[0]      # gemerkt, Bild gar nicht erst geholt
+
+
+def test_stoerung_wird_nicht_gemerkt(monkeypatch):
+    make, _ = _client({"https://commons.wikimedia.org/w/api.php": lambda r: httpx.Response(503)})
+    monkeypatch.setattr(fotos.httpx, "Client", make)
+    assert fotos.credit("q.jpg", "u") is None and "q.jpg" not in fotos._credits

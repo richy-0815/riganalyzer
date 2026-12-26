@@ -1338,7 +1338,8 @@
       box.innerHTML = `<div class="pl-detail-in"><div class="pl-mini"></div><div class="pl-info camppop">${campDetails(c)}</div></div>`;
       miniMap(box.querySelector(".pl-mini"), p.lat, p.lon, p.name);
       if (typeof loadMly === "function") loadMly(box.querySelector(".mlyph"));
-      enrichCamp(c).then(() => { const info = box.querySelector(".pl-info"); if (info && pts[i] === p) { info.innerHTML = campDetails(c); loadMly(info.querySelector(".mlyph")); } });
+      if (typeof DetailCard !== "undefined") DetailCard.loadCommons(box);
+      enrichCamp(c).then(() => { const info = box.querySelector(".pl-info"); if (info && pts[i] === p) { info.innerHTML = campDetails(c); loadMly(info.querySelector(".mlyph")); if (typeof DetailCard !== "undefined") DetailCard.loadCommons(info); } });
     } else {
       const ll = `${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}`;
       box.innerHTML = `<div class="pl-detail-in"><div class="pl-mini"></div><div class="pl-info"><b>${esc(short(p))}</b><br>`
@@ -1366,22 +1367,25 @@
     box.innerHTML = `<div class="pl-detail-in"><div class="pl-mini"></div><div class="pl-info camppop">${campDetails(p)}</div></div>`;
     miniMap(box.querySelector(".pl-mini"), o.lat, o.lon, o.name);
     if (typeof loadMly === "function") loadMly(box.querySelector(".mlyph"));
+      if (typeof DetailCard !== "undefined") DetailCard.loadCommons(box);
     enrichCamp(p).then(() => {
       const info = box.querySelector(".pl-info");
       if (!info) return;
       info.innerHTML = campDetails(p);
-      if (typeof loadMly === "function") loadMly(info.querySelector(".mlyph"));
+      if (typeof loadMly === "function") loadMly(info.querySelector(".mlyph")); if (typeof DetailCard !== "undefined") DetailCard.loadCommons(info);
     });
   }
   function miniMap(el, lat, lon, name) {
     const m = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([lat, lon], 16);
     const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap",
       referrerPolicy: "strict-origin-when-cross-origin" });
-    // Luftbild ueber den eigenen Server (Esri sieht keine Nutzer-IP)
-    const sat = L.tileLayer("/api/luftbild/{z}/{x}/{y}",
-      { maxZoom: 19, attribution: "Luftbild © Esri, Maxar, Earthstar Geographics" });
     osm.addTo(m);   // Karte zuerst; Luftbild per Umschalter (Untergrund, Stellflaechen, Zufahrt)
-    L.control.layers({ "Karte": osm, "Luftbild": sat }, null, { collapsed: false, position: "topright" }).addTo(m);
+    // Luftbild ueber den eigenen Server (der Anbieter sieht keine Nutzer-IP), nur wo es ein offenes amtliches gibt
+    fetch(`/api/luftbild/quelle?lat=${(+lat).toFixed(6)}&lon=${(+lon).toFixed(6)}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j || !j.quelle || !el.isConnected) return;
+      const sat = L.tileLayer(`/api/luftbild/${j.quelle.id}/{z}/{x}/{y}`, { maxZoom: 19, attribution: `Luftbild: ${esc(j.quelle.name)}` });
+      L.control.layers({ "Karte": osm, "Luftbild": sat }, null, { collapsed: false, position: "topright" }).addTo(m);
+    }).catch(() => { /* Zusatz: ohne Luftbild bleibt die Karte */ });
     // Google Maps hier einbetten erlauben Googles Bedingungen nur ueber deren kostenpflichtige Karten-API –
     // als Link oeffnet es dieselbe Stelle in Google Maps (Satellit, Street View von dort)
     const g = L.control({ position: "bottomleft" });
