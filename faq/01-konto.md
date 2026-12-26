@@ -1,14 +1,14 @@
 ---
 zielgruppe: öffentlich
 app: beide
-zuletzt_geprueft: 2026-12-25
+zuletzt_geprueft: 2026-12-26
 ---
 # Konto & Anmeldung
 
 ## Wie bekomme ich einen Zugang?
 
 1. Auf der Anmeldeseite auf **Registrieren** tippen.
-2. Benutzername (Buchstaben und Ziffern, 2 bis 32 Zeichen), Mailadresse und Passwort (mindestens 10 Zeichen) eintragen. Wenn ihr mögt, schreibt dazu, woher ihr Richy kennt.
+2. Benutzername (Buchstaben und Ziffern, 2 bis 32 Zeichen), Mailadresse und Passwort (mindestens 10 Zeichen) eintragen. Wenn ihr mögt, schreibt dazu, woher ihr Richy kennt. Lest die **Nutzungsbedingungen** und setzt den Haken.
 3. **Zugang beantragen**. Ihr bekommt eine Mail mit einem Link. Öffnet ihn und tippt auf **Mailadresse bestätigen**. Der Link gilt **48 Stunden**.
 4. Ein Admin schaltet den Zugang frei, dann kommt noch eine Mail.
 

@@ -20,6 +20,7 @@ import time
 
 import admin
 import auth
+import rechtliches
 
 log = logging.getLogger("rideanalyzer")
 
@@ -197,7 +198,7 @@ def _mail_free(data, mail):
         raise MailTaken(owner)
 
 
-def request(name, mail, pw, pw2, note, app, ip):
+def request(name, mail, pw, pw2, note, app, ip, terms=False):
     """Prueft und merkt den Antrag -> Token fuer den Link, None bei zu vielen Mails an diese Adresse; wirft RegisterError
     mit Text fuer das Formular."""
     name = (name or "").strip().lower()
@@ -211,6 +212,8 @@ def request(name, mail, pw, pw2, note, app, ip):
         raise RegisterError(admin.pw_problem(pw))
     if pw != pw2:
         raise RegisterError("Die beiden Passwörter sind verschieden.")
+    if not terms:
+        raise RegisterError("Bitte stimme den Nutzungsbedingungen zu.")
     if app not in admin.APPS:
         raise RegisterError("Unbekannte App.")
     data = auth.read_disk()
@@ -223,7 +226,7 @@ def request(name, mail, pw, pw2, note, app, ip):
         if not _note_mail(d, mail):
             return None
         d["open"][_hash(tok)] = {"name": name, "mail": mail, "hash": h, "note": note, "app": app, "ip": ip, "exp": time.time() + TTL,
-                                 "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                                 "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "terms": rechtliches.NUTZUNG_STAND}
         for k in list(d["open"])[:-MAX_OPEN]:
             del d["open"][k]
         _save(d)
@@ -244,7 +247,8 @@ def confirm(tok):
         if sum(1 for u in data.values() if u.get("pending")) >= MAX_PENDING:   # Link bleibt gueltig
             raise RegisterError("Gerade liegen zu viele offene Anfragen vor – bitte öffne den Link später noch einmal.")
         data[a["name"]] = {"hash": a["hash"], "apps": [a["app"]], "mail": a["mail"], "locked": True, "pending": True,
-                           "registered": a["at"], "pw_changed": a["at"], **({"note": a["note"]} if a["note"] else {})}
+                           "registered": a["at"], "pw_changed": a["at"], **({"note": a["note"]} if a["note"] else {}),
+                           **({"terms": a["terms"]} if a.get("terms") else {})}   # Antraege von vor 0.89.3 haben keine
         auth.save_users(data)
         d["open"] = {k: v for k, v in d["open"].items() if v["mail"].lower() != a["mail"].lower()}
         _save(d)

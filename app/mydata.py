@@ -17,7 +17,7 @@ import prefs
 import usage
 
 ACCOUNT_FIELDS = ("mail", "apps", "group", "registered", "last_login", "pw_changed", "pw_initial", "pending", "locked",
-                  "note", "settings")
+                  "note", "terms", "settings")
 
 
 def _account(user):

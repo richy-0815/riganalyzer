@@ -109,6 +109,7 @@ def shell(request: Request, *, title, description, path, body, cls=""):
 </main>
 <footer class="foot"><div class="w"><p><a href="/touren">Touren</a> <a href="/features">Funktionen</a> <a href="/faq">Häufige Fragen</a>
 <a href="/info.html">Über das Projekt</a> <a href="/impressum">Impressum</a> <a href="/datenschutz">Datenschutz</a>
+<a href="/nutzungsbedingungen">Nutzungsbedingungen</a>
 <a href="https://github.com/richy-0815/riganalyzer" rel="noopener">Quellcode (AGPL)</a></p>
 <p>{NAME} v{e(st.version)} · Stand {e(st.stamp)} · Kartendaten ©
 <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)</p></div></footer>

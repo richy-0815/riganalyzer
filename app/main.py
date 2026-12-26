@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.89.2"
+VERSION = "0.89.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -558,14 +558,15 @@ _APP_DIRS = ("static-ride/", "static-rig/")   # App-eigene Skripte; alles andere
 
 def _page_foot(rig, name):
     return f'''<footer class="foot">{name} v{app_version(rig)} · Stand {STAMP} · <a href="/">Analyse</a> · <a href="/features.html">Funktionen</a> ·
-  <a href="/releases.html">Änderungen</a> · <a href="/faq.html">Häufige Fragen</a> · <a href="/tech.html">Technik</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="https://github.com/richy-0815/riganalyzer" target="_blank" rel="noopener">🎁 Quellcode (AGPL)</a> ·
+  <a href="/releases.html">Änderungen</a> · <a href="/faq.html">Häufige Fragen</a> · <a href="/tech.html">Technik</a> · <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · <a href="https://github.com/richy-0815/riganalyzer" target="_blank" rel="noopener">🎁 Quellcode (AGPL)</a> ·
   {'<a href="/app.html">Android-App</a> · ' if rig else ""}Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)</footer>'''  # noqa: E501 – HTML-Vorlage
 
 
 # Fusszeile ohne Anmeldung: nur Seiten, die auch ohne Login aufgehen
 _PUBLIC_FOOT = ('<footer class="foot"><a href="/">Startseite</a> · <a href="/features">Funktionen</a> · <a href="/faq">Häufige Fragen</a> · '
                 '<a href="/info.html">Über das Projekt</a> · <a href="/registrieren">Registrieren</a> · '
-                '<a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a> · Kartendaten © '
+                '<a href="/nutzungsbedingungen">Nutzungsbedingungen</a> · <a href="/datenschutz">Datenschutz</a> · '
+                '<a href="/impressum">Impressum</a> · Kartendaten © '
                 '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)</footer>')
 
 
@@ -1175,7 +1176,7 @@ def _login_html(rig, error="", bye=False, nxt="", user=""):
   <p class="lg-foot"><a href="/passwort-vergessen">Passwort vergessen?</a> · Noch keinen Zugang? <a href="/registrieren">Registrieren</a></p>
   <p class="lg-foot"><a href="/info.html">Was ist {name}?</a></p>
 </main>
-<p class="lg-legal"><a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p>
+<p class="lg-legal"><a href="/nutzungsbedingungen">Nutzungsbedingungen</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p>
 </body>
 </html>'''  # noqa: E501 – HTML-Vorlage, ein Umbruch wuerde die Ausgabe aendern
 
@@ -1323,6 +1324,16 @@ def datenschutz_page(request: Request):
                         or _card_page(rig, "Datenschutz", rechtliches.datenschutz(rig), wide=True), headers={"Cache-Control": "no-cache"})
 
 
+@core.get("/nutzungsbedingungen")
+@core.get("/nutzungsbedingungen.html")
+def nutzung_page(request: Request):
+    """Nutzungsbedingungen (0.89.3), ohne Anmeldung – der Haken im Antrag verweist darauf."""
+    rig = is_rig(request)
+    return HTMLResponse(_public_text(request, "Nutzungsbedingungen", "Was für die Nutzung von RigAnalyzer gilt.", "/nutzungsbedingungen",
+                                     rechtliches.nutzung(rig))
+                        or _card_page(rig, "Nutzungsbedingungen", rechtliches.nutzung(rig), wide=True), headers={"Cache-Control": "no-cache"})
+
+
 @core.get("/impressum")
 @core.get("/impressum.html")
 def impressum_page(request: Request):
@@ -1438,6 +1449,8 @@ def _register_form(rig, err="", v=None):
             f'<label>Wer bist du? (optional, z. B. woher du Richy kennst)<input name="note" maxlength="{register.NOTE_MAX}" '
             f'value="{e(v.get("note", ""))}"></label>'
             '<label style="position:absolute;left:-9999px" aria-hidden="true">Bitte leer lassen<input name="website" tabindex="-1" autocomplete="off"></label>'
+            f'<label class="lg-chk"><input type="checkbox" name="terms" value="1" required{" checked" if v.get("terms") else ""}>'
+            '<span>Ich akzeptiere die <a href="/nutzungsbedingungen" target="_blank" rel="noopener">Nutzungsbedingungen</a>.</span></label>'
             '<p class="lg-hint">Mit dem Antrag speichern wir Benutzername, Mailadresse, Notiz und eure IP-Adresse, '
             'um den Zugang einzurichten. Mehr dazu: <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a>.</p>'
             '<button type="submit" class="primary">Zugang beantragen</button></form>'
@@ -1457,7 +1470,7 @@ async def register_post(request: Request):
     form = await request.form()
     ip, rig = _client_ip(request), is_rig(request)
     app_name = "rig" if rig else "ride"
-    v = {k: str(form.get(k, "")) for k in ("user", "mail", "note")}
+    v = {k: str(form.get(k, "")) for k in ("user", "mail", "note", "terms")}
 
     def refused(err):
         return HTMLResponse(_card_page(rig, "Registrieren", _register_form(rig, str(err), v)), status_code=422,
@@ -1475,7 +1488,7 @@ async def register_post(request: Request):
                             status_code=429)
     try:
         tok = await asyncio.to_thread(register.request, v["user"], v["mail"], str(form.get("pw", "")),
-                                      str(form.get("pw2", "")), v["note"], app_name, ip)
+                                      str(form.get("pw2", "")), v["note"], app_name, ip, v["terms"] == "1")
     except register.MailTaken as e:
         # gleiche Antwort wie bei Erfolg (keine Auskunft, wer hier Kunde ist); die Adresse erfaehrt es per Mail
         register.note_ip(ip)
@@ -2896,7 +2909,8 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 
 
 # Ohne Anmeldung erreichbar: Login-Seite und was sie zum Aussehen braucht
-PUBLIC = {"/login", "/registrieren", "/info.html", "/datenschutz", "/datenschutz.html", "/impressum", "/impressum.html",
+PUBLIC = {"/login", "/registrieren", "/info.html", "/nutzungsbedingungen", "/nutzungsbedingungen.html",
+          "/datenschutz", "/datenschutz.html", "/impressum", "/impressum.html",
           "/logout", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/registrierung-bestaetigen", "/abbestellen",
           "/zweiter-faktor", "/api/ready",
           "/favicon.ico", "/apple-touch-icon.png", "/static/theme.js", "/static-ride/style.css",

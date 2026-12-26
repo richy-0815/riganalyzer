@@ -113,7 +113,7 @@ def test_deleted_login_leaves_nothing_for_a_new_owner(users):
     admin.delete("olaf")
     weg = purge.purge_user("olaf")
     assert "Touren" in weg and "Einstellungen" in weg
-    register.confirm(register.request("olaf", "fremd@example.org", "fremdes12345", "fremdes12345", "", "rig", "198.51.100.1"))
+    register.confirm(register.request("olaf", "fremd@example.org", "fremdes12345", "fremdes12345", "", "rig", "198.51.100.1", terms=True))
     admin.update("olaf", locked=False)
     assert trips.list_("olaf") == []
     assert not (users / "prefs" / "olaf.json").exists()
@@ -137,7 +137,7 @@ def test_admin_delete_endpoint_purges(users, monkeypatch):
 # ---------------------------------------------------------------- Registrieren
 
 def _reg(c, user, mail, ip="5.6.7.8"):
-    return c.post("/registrieren", data={"user": user, "mail": mail, "pw": "abcdefghijk1", "pw2": "abcdefghijk1"},
+    return c.post("/registrieren", data={"user": user, "mail": mail, "pw": "abcdefghijk1", "pw2": "abcdefghijk1", "terms": "1"},
                   headers={**ORIGIN, "x-forwarded-for": ip})
 
 
@@ -167,7 +167,7 @@ def test_register_hashes_only_after_checks(users, monkeypatch):
     calls = []
     monkeypatch.setattr(auth, "hash_pw", lambda pw: calls.append(pw) or "x")
     with pytest.raises(register.RegisterError):
-        register.request("olaf", "neu@example.org", "abcdefghijk1", "abcdefghijk1", "", "rig", "198.51.100.1")
+        register.request("olaf", "neu@example.org", "abcdefghijk1", "abcdefghijk1", "", "rig", "198.51.100.1", terms=True)
     assert calls == []
 
 

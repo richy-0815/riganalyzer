@@ -1,4 +1,4 @@
-"""Impressum und Datenschutzerklaerung (seit 0.52.0), oeffentlich ohne Anmeldung.
+"""Impressum und Datenschutzerklaerung (seit 0.52.0), Nutzungsbedingungen (seit 0.89.3), oeffentlich ohne Anmeldung.
 
 Die Angaben zum Verantwortlichen stehen in rechtliches.json. Solange dort Platzhalter in [ECKIGEN KLAMMERN] stehen,
 bricht werkzeuge/check_rechtliches.py den Prod-Deploy ab. Der Text beschreibt, was der Code tatsaechlich tut –
@@ -10,6 +10,8 @@ import re
 from html import escape as e
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Fassung der Nutzungsbedingungen: bei jeder inhaltlichen Aenderung hochsetzen. Steht am Login, der ihr zugestimmt hat.
+NUTZUNG_STAND = "2026-12-26"
 PLATZHALTER = re.compile(r"\[[A-ZÄÖÜ ]+\]")
 
 
@@ -60,6 +62,78 @@ def impressum(rig):
         "</div>")
 
 
+def nutzung(rig):
+    """Nutzungsbedingungen: der Haken bei der Registrierung bezieht sich auf diesen Text."""
+    k = kontakt()
+    name = "RigAnalyzer" if rig else "RideAnalyzer"
+    s = [f'<h2>Nutzungsbedingungen</h2><p class="legal-stand">Stand {_stand({"stand": NUTZUNG_STAND})}</p>']
+
+    def h(t):
+        s.append(f"<h3>{t}</h3>")
+
+    def p(t):
+        s.append(f"<p>{t}</p>")
+
+    h("1. Worum geht es?")
+    p(f"{name} ist ein privates, kostenloses Hobbyprojekt in der Alpha-Phase. Diese Bedingungen gelten zwischen euch und dem Betreiber:")
+    s.append(_wer(k))
+    p(f"Sie gelten für alle, die sich bei {name} registrieren" + (", und auch für die App RigNavi." if rig else "."))
+
+    h("2. Euer Zugang")
+    p("Wir schalten jeden Zugang von Hand frei. Einen Anspruch darauf gibt es nicht. Der Zugang ist für euch persönlich: "
+      "Behaltet euer Passwort für euch und sagt uns Bescheid, wenn jemand anderes es kennt.")
+
+    h("3. Am Steuer entscheidet ihr")
+    p(f"{name} hilft beim Planen. Es ersetzt nicht den Blick auf Straße, Schilder und Wetter.")
+    s.append("<ul>" + "".join(f"<li>{x}</li>" for x in (
+        "Karten und Daten stammen zum großen Teil von anderen. Sie können falsch, veraltet oder unvollständig sein. "
+        "Fehlt eine Angabe in der Karte, kann sie auch hier fehlen.",
+        ("„Passt“ heißt nur: In den Daten steht nichts, was gegen euer Fahrzeug spricht. Das ist keine Zusage. "
+         "Prüft Höhe, Breite, Länge und Gewicht vor Ort und tragt eure Fahrzeugmaße richtig ein." if rig else
+         "Die Bewertung einer Strecke ist eine Einschätzung aus Daten. Sie sagt nichts darüber, ob eine Straße heute sicher zu fahren ist."),
+        ("Preise, Maut, Länderregeln, Öffnungszeiten und Wetter sind Anhaltspunkte. Prüft vor der Reise, was für euch wichtig ist." if rig else
+         "Wetter und Hinweise zur Strecke sind Anhaltspunkte. Prüft vor der Fahrt, was für euch wichtig ist."),
+        "Schilder, Verkehrsregeln und Anweisungen der Polizei gehen immer vor.",
+        "Bedient die App nicht beim Fahren.")) + "</ul>")
+
+    h("4. Was nicht geht")
+    p("Bitte stört den Betrieb nicht: keine massenhaften automatischen Abfragen, keine Versuche, an fremde Daten zu kommen, "
+      "keine rechtswidrigen Inhalte. Bei Missbrauch können wir einen Zugang sofort sperren. Für den Quellcode gilt eine "
+      "eigene Lizenz, die AGPL. Diese Bedingungen schränken sie nicht ein.")
+
+    h("5. Eure Inhalte")
+    p("Eure Touren" + (", Bewertungen" if rig else "") + " und Rückmeldungen gehören euch. Wir dürfen sie speichern und verarbeiten, soweit es "
+      "für den Betrieb nötig ist." + (" Bewertungen sehen auch andere angemeldete Nutzer. Schreibt nur, was stimmt und niemanden verletzt; "
+                                      "anderes können wir entfernen." if rig else ""))
+
+    h("6. Verfügbarkeit")
+    p("Wir betreiben das in unserer Freizeit. Die App kann ausfallen, sich ändern oder ganz eingestellt werden. "
+      "Ein Ende kündigen wir möglichst vorher an. Sichert Touren, die euch wichtig sind, als GPX.")
+
+    h("7. Haftung")
+    s.append("<ul>" + "".join(f"<li>{x}</li>" for x in (
+        "Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Schäden an Leben, Körper oder Gesundheit und "
+        "überall, wo das Gesetz es zwingend vorschreibt, etwa nach dem Produkthaftungsgesetz.",
+        "Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine wesentliche Pflicht verletzen. Das ist eine Pflicht, auf "
+        "deren Einhaltung ihr euch bei dieser App regelmäßig verlassen dürft. Die Haftung ist dann auf den Schaden begrenzt, "
+        "der typisch und vorhersehbar ist.",
+        "Im Übrigen haften wir bei leichter Fahrlässigkeit nicht.")) + "</ul>")
+
+    h("8. Ende")
+    p("Ihr könnt jederzeit aufhören und euren Zugang löschen lassen: über „Rückmeldung“ in der App oder per Mail. "
+      "Auch wir können einen Zugang beenden und sagen euch das möglichst vorher per Mail.")
+
+    h("9. Änderungen")
+    p("Für euch gilt die Fassung, der ihr zugestimmt habt. Ändern wir etwas Wichtiges, fragen wir euch neu.")
+
+    h("10. Zum Schluss")
+    p("Es gilt deutsches Recht. Wohnt ihr in einem anderen Land, bleibt euch der zwingende Verbraucherschutz dort erhalten. "
+      "Ist ein Punkt unwirksam, gelten die übrigen weiter. Was mit euren Daten passiert, steht in der "
+      '<a href="/datenschutz">Datenschutzerklärung</a>.')
+    s.append('<p class="lg-foot"><a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p>')
+    return '<div class="legal">' + "".join(s) + "</div>"
+
+
 def datenschutz(rig):
     k = kontakt()
     name = "RigAnalyzer" if rig else "RideAnalyzer"
@@ -97,7 +171,8 @@ def datenschutz(rig):
 
     h("4. Zugang beantragen und anmelden")
     p("Für den Zugang speichern wir Benutzernamen, Mailadresse, das Passwort nur als nicht umkehrbaren Hash und "
-      "eure Notiz zum Antrag. Vorher bestätigt ihr eure Mailadresse über einen Link. Ohne Bestätigung löschen wir den "
+      "eure Notiz zum Antrag, dazu, welcher Fassung der Nutzungsbedingungen ihr zugestimmt habt. "
+      "Vorher bestätigt ihr eure Mailadresse über einen Link. Ohne Bestätigung löschen wir den "
       "Antrag samt IP-Adresse nach 48 Stunden. Bei Admins kommt der Schlüssel für den zweiten Faktor dazu. Über einen bestätigten Antrag "
       "bekommen die Admins eine Mail mit Benutzernamen, Mailadresse, Notiz und IP-Adresse. "
       "Grundlage ist die Nutzung der App (Art. 6 Abs. 1 lit. b DSGVO). Die Daten bleiben, bis der Zugang gelöscht wird.")
@@ -135,10 +210,14 @@ def datenschutz(rig):
 
     h(f"{n + 1}. Rückmeldungen")
     p("Was ihr über „Rückmeldung“ schickt, speichern wir mit eurem Login und der Seite, bis es erledigt ist. "
-      "Wir übernehmen es in unser eigenes Ticket-System. Beim Umsetzen hilft uns Claude, eine KI von Anthropic PBC "
-      "(USA). Claude kann dabei den Text der Rückmeldung und euren Benutzernamen lesen – nicht eure Mailadresse. "
-      "Anthropic nutzt diese Daten nicht zum Training. Grundlage ist Art. 6 Abs. 1 lit. f DSGVO; für die "
-      "Übermittlung in die USA gelten Standardvertragsklauseln der EU-Kommission.")
+      "Wir übernehmen es in unser eigenes Ticket-System. Beim Umsetzen hilft uns Claude, eine KI von Anthropic "
+      "(Anthropic Ireland Ltd., Irland, und Anthropic PBC, USA). Das passiert nie automatisch, sondern nur, wenn wir "
+      "Claude für ein Ticket von Hand dazuholen. Claude kann dann den Text der Rückmeldung und euren Benutzernamen "
+      "lesen – nicht eure Mailadresse.")
+    p("Die Nutzung für das Training neuer Modelle haben wir bei Anthropic ausgeschaltet. Anthropic löscht die Daten "
+      "nach eigenen Angaben in der Regel nach 30 Tagen. Für die Übermittlung in die USA stützt sich Anthropic auf "
+      "Angemessenheitsbeschlüsse und Standardvertragsklauseln der EU-Kommission. Grundlage ist unser Interesse, Fehler "
+      "zügig zu beheben (Art. 6 Abs. 1 lit. f DSGVO).")
 
     h(f"{n + 2}. Hinweise an uns per Telegram")
     p("Über neue Rückmeldungen und Anmeldungen informieren wir uns selbst im Messenger Telegram (Telegram FZ-LLC, "

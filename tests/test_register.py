@@ -11,13 +11,14 @@ os.environ.setdefault("DEMO_WARM", "0")
 os.environ.setdefault("OSM_AUTOBUILD", "0")
 
 import auth
+import rechtliches
 import register
 
 RIG = "https://riganalyzer.petrick.top"
 RIDE = "https://rideanalyzer.petrick.top"
 UA = {"user-agent": "Mozilla/5.0"}
 FORM = {"user": "Neuling1", "mail": "neu@example.org", "pw": "langespasswort", "pw2": "langespasswort",
-        "note": "Kumpel vom XJR-Treffen"}
+        "note": "Kumpel vom XJR-Treffen", "terms": "1"}
 
 
 @pytest.fixture
@@ -73,6 +74,7 @@ def test_register_creates_locked_pending_login_and_mails_admin(env):
     u = auth.read_disk()["neuling1"]
     assert u["locked"] and u["pending"] and u["apps"] == ["rig"] and u["mail"] == "neu@example.org"
     assert u["note"] == "Kumpel vom XJR-Treffen" and not u.get("admin") and not u.get("pw_initial")
+    assert u["terms"] == rechtliches.NUTZUNG_STAND
     assert auth.check("neuling1", "langespasswort", "rig") is False
     (to, subject, body, app), = sent
     assert to == "bofh@example.org" and "neuling1" in subject and "RigAnalyzer" in subject
@@ -99,6 +101,7 @@ def test_pending_login_says_so_only_with_right_password(env):
     ({"user": "bofh"}, "gibt es schon"),
     ({"mail": "kaputt"}, "Mailadresse"),
     ({"pw": "kurz", "pw2": "kurz"}, "mindestens"),
+    ({"terms": ""}, "Nutzungsbedingungen zu"),
     ({"pw2": "anderespasswort"}, "verschieden"),
 ])
 def test_validation(env, change, err):
@@ -187,8 +190,8 @@ def test_unbestaetigte_blockieren_niemanden(env, monkeypatch):
     rig, _, sent = env
     monkeypatch.setattr(register, "MAX_PENDING", 2)
     for i in range(6):
-        register.request(f"bot{i}", f"b{i}@x.de", "langespasswort", "langespasswort", "", "rig", f"198.51.100.{i}")
-    register.request("neuling1", "fremd@x.de", "langespasswort", "langespasswort", "", "rig", "198.51.100.9")
+        register.request(f"bot{i}", f"b{i}@x.de", "langespasswort", "langespasswort", "", "rig", f"198.51.100.{i}", terms=True)
+    register.request("neuling1", "fremd@x.de", "langespasswort", "langespasswort", "", "rig", "198.51.100.9", terms=True)
     assert "beantragt" in apply(rig, sent).text and auth.read_disk()["neuling1"]["mail"] == "neu@example.org"
 
 
@@ -247,7 +250,7 @@ def test_anmelden_vor_der_bestaetigung_sagt_warum(env):
 
 
 def test_abgelaufene_verschwinden_auch_ohne_besucher(env, data_dir, monkeypatch):
-    register.request("alt", "alt@x.de", "langespasswort", "langespasswort", "", "rig", "198.51.100.1")
+    register.request("alt", "alt@x.de", "langespasswort", "langespasswort", "", "rig", "198.51.100.1", terms=True)
     now = register.time.time()
     monkeypatch.setattr(register.time, "time", lambda: now + register.TTL + 1)
     assert register.cleanup() is True
