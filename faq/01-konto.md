@@ -16,6 +16,12 @@ Bis dahin klappt die Anmeldung noch nicht; die Seite sagt euch, ob noch die Best
 
 Keine Mail bekommen? Schaut in den Spam-Ordner und prüft die Schreibweise der Adresse. Ihr könnt den Zugang einfach noch einmal beantragen, höchstens dreimal am Tag je Adresse.
 
+## Warum soll ich den Nutzungsbedingungen zustimmen?
+
+Die Nutzungsbedingungen gibt es seit Ende Dezember 2026. Wer sich davor registriert hat, wird beim nächsten Besuch einmal gefragt: lesen, Haken setzen, **Weiter**. Eure Daten bleiben, wie sie sind. Ändern sich die Bedingungen, fragen wir noch einmal.
+
+Ihr möchtet nicht zustimmen? **Mein Konto** und **Rückmeldung** gehen trotzdem. Dort könnt ihr eure Daten herunterladen und uns bitten, den Zugang zu löschen.
+
 ## Warum musste ich mich neu anmelden?
 
 Seit dem 13. November läuft die App in einer eigenen, abgeschotteten Umgebung mit eigenen Logins. Dabei wurden alle Anmeldungen einmal beendet. Meldet euch einfach mit eurem bisherigen Benutzer und Passwort neu an – alles, was ihr gespeichert habt, ist unverändert da.

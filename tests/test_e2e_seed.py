@@ -7,6 +7,7 @@ import pytest
 import auth
 import e2e_seed
 import feedback
+import rechtliches
 
 PW, TOTP = "e2e-geheim-123", "JBSWY3DPEHPK3PXP"
 LOGINS = {"e2e-ride", "e2e-rig", "e2e-beide", "e2e-gruppe", "e2e-admin"}
@@ -26,6 +27,7 @@ def test_frischer_stand():
     for n, u in users.items():
         assert bcrypt.checkpw(PW.encode(), u["hash"].encode())
         assert u["mail"] == "e2e@localhost"
+        assert u["terms"] == rechtliches.NUTZUNG_STAND
         if n not in ("e2e-admin", "e2e-gruppe"):
             assert "totp_secret" not in u
 

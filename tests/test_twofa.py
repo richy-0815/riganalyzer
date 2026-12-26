@@ -150,3 +150,27 @@ def test_code_attempts_are_throttled(env):
     codes = [c.post("/zweiter-faktor", data={"code": "000000"}, headers=ORIGIN, follow_redirects=False).status_code
              for _ in range(12)]
     assert 429 in codes
+
+
+# So schickt der Browser Formulare hinter dem Reverse-Proxy: Referrer-Policy no-referrer -> „Origin: null“, kein Referer
+NULL = {"origin": "null", "user-agent": "Mozilla/5.0"}
+
+
+def test_einrichten_mit_origin_null(env):
+    login(env)
+    secret = re.search(r'data-secret="([A-Z2-7]+)"', env.get("/2fa-einrichten", headers=ORIGIN).text).group(1)
+    data = {"code": pyotp.TOTP(secret).now()}
+    for site in ("cross-site", "same-site", "none", None):   # fremde oder unbekannte Herkunft bleibt gesperrt
+        r = env.post("/2fa-einrichten", data=data, headers={**NULL, **({"sec-fetch-site": site} if site else {})})
+        assert r.status_code == 403, site
+    fremd = {**NULL, "origin": "https://boese.example", "sec-fetch-site": "same-origin"}   # ein erkennbar fremder Origin zaehlt mehr
+    assert env.post("/2fa-einrichten", data=data, headers=fremd).status_code == 403
+    r = env.post("/2fa-einrichten", data=data, headers={**NULL, "sec-fetch-site": "same-origin"})
+    assert r.status_code == 200 and "Notfall-Codes" in r.text
+
+
+@pytest.mark.parametrize("path,data", [("/login", {"user": "olaf", "password": "geheim12345"}), ("/passwort-vergessen", {"who": ""})])
+def test_formulare_im_noch_angemeldeten_browser(env, path, data):
+    login(env, "olaf")
+    assert env.post(path, data=data, headers={**NULL, "sec-fetch-site": "same-origin"}, follow_redirects=False).status_code != 403
+    assert env.post(path, data=data, headers={**NULL, "sec-fetch-site": "cross-site"}, follow_redirects=False).status_code == 403

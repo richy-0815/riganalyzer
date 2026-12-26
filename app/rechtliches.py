@@ -201,6 +201,13 @@ def datenschutz(rig):
         p("Nur wenn ihr in RigNavi zustimmt: Die App meldet ihre Position auf etwa 1 km gerundet. Wir halten nur den "
           "letzten Punkt, nach 24 Stunden ist er weg. Die Zustimmung lässt sich in der App jederzeit zurücknehmen "
           "(Art. 6 Abs. 1 lit. a DSGVO).")
+        p("Zum Navigieren braucht RigNavi die genaue Position, auch wenn ihr sie nicht mit uns teilt. Sie kommt vom Ortungsdienst "
+          "eures Geräts: auf Android vom Standortdienst in den Google-Play-Diensten, auf dem iPad von Apple. Ist auf Android die "
+          "<b>Standortgenauigkeit</b> von Google eingeschaltet, nutzt Google dafür auch WLAN, Mobilfunk und Sensoren und "
+          "erhebt regelmäßig selbst solche Daten, nach eigenen Angaben ohne Bezug zu eurer Person oder eurem Konto. Das schaltet ihr "
+          "in den Standort-Einstellungen des Geräts aus, wir haben darauf keinen Einfluss. Mehr dazu: "
+          '<a href="https://support.google.com/android/answer/15157297?hl=de" target="_blank" rel="noopener">Google-Hilfe</a> und '
+          '<a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutz bei Google</a>.')
     n = 8 if rig else 7
 
     h(f"{n}. Mails")

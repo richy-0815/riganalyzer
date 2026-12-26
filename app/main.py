@@ -56,12 +56,13 @@ import rechtliches
 import luftbild
 import hooks
 import web
+import zustimmung
 from web import access, is_rig, who
 from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.89.3"
+VERSION = "0.89.5"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -1248,12 +1249,55 @@ def logout(request: Request):
         auth.revoke(request.cookies.get(auth.COOKIE, ""))
     except OSError:
         log.exception("Abmelden: Sperrliste nicht schreibbar")
-    resp = RedirectResponse("/login?bye=1", status_code=303)
+    # Rig hat eine Hauptseite fuer Besucher, Ride nur die Anmeldung
+    resp = RedirectResponse("/" if is_rig(request) else "/login?bye=1", status_code=303)
     resp.delete_cookie(auth.COOKIE, path="/", secure=True, httponly=True, samesite="lax")
     # auch 2FA-Nachweis und CSRF-Token wegraeumen (allein wertlos, aber sauberer)
     resp.delete_cookie(twofa.MFA_COOKIE, path="/", secure=True, httponly=True, samesite="strict")
     resp.delete_cookie(auth.CSRF_COOKIE, path="/", secure=True, httponly=False, samesite="strict")
     return resp
+
+
+# ---------------------------------------------------------------- Zustimmung bestehender Logins (0.89.4)
+def _zustimmung_html(request: Request, nxt, error=""):
+    from html import escape as e
+    user, rig = request.state.user, is_rig(request)
+    warum = ("Wir haben die Nutzungsbedingungen geändert." if zustimmung.frueher(user) else
+             f"{'RigAnalyzer' if rig else 'RideAnalyzer'} hat jetzt Nutzungsbedingungen.")
+    return _card_page(rig, "Nutzungsbedingungen", (f'<p class="lg-err">{e(error)}</p>' if error else "") + f'''
+  <p>{warum} Bitte lest sie und stimmt einmal zu, dann geht es weiter. Eure gespeicherten Daten bleiben, wie sie sind.</p>
+  <form method="post" action="/zustimmung" class="lg-form">
+    <input type="hidden" name="next" value="{e(nxt)}">
+    <input type="hidden" name="token" value="{zustimmung.token(user)}">
+    <label class="lg-chk"><input type="checkbox" name="terms" value="1" required>
+      <span>Ich akzeptiere die <a href="/nutzungsbedingungen" target="_blank" rel="noopener">Nutzungsbedingungen</a>.</span></label>
+    <button type="submit" class="primary">Weiter</button>
+  </form>
+  <p class="lg-hint" style="margin-top:14px">Ihr möchtet nicht zustimmen? Unter <a href="/konto">Mein Konto</a> könnt ihr eure Daten herunterladen und
+    uns über <a href="/rueckmeldung">Rückmeldung</a> bitten, den Zugang zu löschen.</p>
+  <p class="lg-foot">Angemeldet als {e(user)} · <a href="/logout">Abmelden</a></p>''')
+
+
+@core.get("/zustimmung")
+def zustimmung_page(request: Request, next: str = ""):
+    if request.state.via != "cookie" or not zustimmung.fehlt(request.state.user):
+        return RedirectResponse(_safe_next(next), status_code=303)
+    return HTMLResponse(_zustimmung_html(request, _safe_next(next)), headers={"Cache-Control": "no-store"})
+
+
+@core.post("/zustimmung")
+async def zustimmung_post(request: Request):
+    if request.state.via != "cookie":
+        raise HTTPException(404, "Nicht gefunden.")
+    form = await request.form()
+    user, nxt = request.state.user, _safe_next(str(form.get("next", "")))
+    error = ("Die Seite war veraltet. Bitte noch einmal zustimmen." if not zustimmung.token_ok(user, form.get("token", "")) else
+             "Bitte stimmt den Nutzungsbedingungen zu." if form.get("terms") != "1" else "")
+    if error:
+        return HTMLResponse(_zustimmung_html(request, nxt, error), status_code=400, headers={"Cache-Control": "no-store"})
+    await asyncio.to_thread(zustimmung.speichern, user)
+    access.info("%s stimmt den Nutzungsbedingungen zu (%s)", who(request), rechtliches.NUTZUNG_STAND)
+    return RedirectResponse(nxt, status_code=303)
 
 
 # ---------------------------------------------------------------- Passwort vergessen + Mein Konto
@@ -2920,7 +2964,7 @@ PUBLIC = {"/login", "/registrieren", "/info.html", "/nutzungsbedingungen", "/nut
 
 # Formulare und Mail-Links gehoeren nicht in die Suchmaschine (nur Rig: RideAnalyzer ist ohnehin nicht oeffentlich)
 NOINDEX = {"/login", "/registrieren", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/registrierung-bestaetigen",
-           "/abbestellen", "/zweiter-faktor"}
+           "/abbestellen", "/zweiter-faktor", "/zustimmung"}
 
 
 def _public(request: Request) -> frozenset:
@@ -2990,11 +3034,18 @@ async def headers(request: Request, call_next):
             resp = RedirectResponse("/2fa-einrichten", status_code=303)
         resp.headers["Content-Security-Policy"] = CSP
         return resp
+    if (request.state.via == "cookie" and request.method == "GET" and "text/html" in (request.headers.get("accept") or "")
+            and path not in zustimmung.FREI and not _is_public(request) and not path.startswith(("/api/", "/static", "/vendor"))
+            and zustimmung.fehlt(request.state.user)):
+        # Nur Seitenaufrufe im Browser: offene Seiten, Hintergrund-Abfragen und RigNavi laufen weiter
+        nxt = path + (("?" + request.url.query) if request.url.query else "")
+        resp = RedirectResponse("/zustimmung" + ("" if nxt == "/" else "?next=" + quote(nxt)), status_code=303)
+        resp.headers["Content-Security-Policy"] = CSP
+        return resp
     if not request.state.user and not _is_public(request) and not _landing(request):
         if path.startswith("/api/") or request.method != "GET":
             resp = JSONResponse({"detail": "Bitte anmelden."}, status_code=401)
         else:
-            from urllib.parse import quote
             nxt = path + (("?" + request.url.query) if request.url.query else "")
             resp = RedirectResponse("/login" + ("" if nxt == "/" else "?next=" + quote(nxt)), status_code=303)
         resp.headers["Content-Security-Policy"] = CSP
@@ -3034,8 +3085,9 @@ async def headers(request: Request, call_next):
 # Klassische HTML-Formulare (POST ohne JS): fuer sie gilt die Origin-/Referer-Pruefung statt des CSRF-Tokens
 FORM_POSTS = {"/abbestellen", "/login", "/logout", "/registrieren", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen",
               "/registrierung-bestaetigen", "/zweiter-faktor",
-              "/2fa-einrichten"}
-TOKEN_FORMS = {"/mail-bestaetigen", "/registrierung-bestaetigen", "/passwort-neu", "/abbestellen"}   # tragen den Token aus der Mail im Formular
+              "/2fa-einrichten", "/zustimmung"}
+# tragen einen Token im Formular (aus der Mail; /zustimmung: signiert, zustimmung.py)
+TOKEN_FORMS = {"/mail-bestaetigen", "/registrierung-bestaetigen", "/passwort-neu", "/abbestellen", "/zustimmung"}
 
 # Obergrenze fuer Anfrage-Koerper, aeusserste Schicht (zuletzt registriert). Ohne Anmeldung: 64 KB;
 # GPX-Upload 5 MB (+ Formular-Rahmen); gespeicherte Analysen bis trips.MAX_ANALYSIS.

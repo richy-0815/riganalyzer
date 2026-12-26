@@ -18,6 +18,7 @@ import auth
 import feedback
 import mailchange
 import qapost
+import rechtliches
 import register
 
 GID = "e2e"
@@ -51,7 +52,8 @@ def seed(users, groups, password, totp):
         old = users.get(name) or {}
         h = old["hash"] if _hash_ok(old.get("hash"), password) else auth.hash_pw(password)
         users[name] = {**{k: v for k, v in old.items() if k not in ("totp_secret", "totp_backup", "admin", "group")},
-                       **spec, "hash": h, "mail": MAIL}
+                       **spec, "hash": h, "mail": MAIL,
+                       "terms": rechtliches.NUTZUNG_STAND}   # sonst landet jeder Test auf /zustimmung
     return users, groups
 
 

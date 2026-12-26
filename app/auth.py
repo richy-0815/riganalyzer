@@ -387,7 +387,9 @@ def new_csrf():
 
 
 def same_origin(request, require=False):
-    """Origin (sonst Referer) zeigt auf die eigene Domain? Ohne beide Header: ok, ausser require=True."""
+    """Origin (sonst Referer) zeigt auf die eigene Domain? Ohne beide Header: ok, ausser require=True – dann muss der Browser
+    per Sec-Fetch-Site „same-origin“ melden (setzt er selbst, Skripte koennen es nicht faelschen). Das ist der Normalfall bei
+    Formularen: der Reverse-Proxy setzt Referrer-Policy no-referrer, der Browser schickt „Origin: null“ ohne Referer."""
     from urllib.parse import urlsplit
     host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").lower()
     src = request.headers.get("origin")
@@ -396,7 +398,7 @@ def same_origin(request, require=False):
     ref = request.headers.get("referer")
     if ref:
         return urlsplit(ref).netloc.lower() == host
-    return not require
+    return not require or request.headers.get("sec-fetch-site") == "same-origin"
 
 
 def csrf_ok(request):

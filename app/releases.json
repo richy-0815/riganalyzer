@@ -1,5 +1,48 @@
 [
  {
+  "version": "0.89.5",
+  "date": "2026-12-26",
+  "app": "beide",
+  "title": "Formulare im angemeldeten Browser",
+  "public": false,
+  "items": [
+   [
+    "fix",
+    "Neue Admins können den zweiten Faktor wieder einrichten. Das Formular endete mit „Sicherheitsprüfung fehlgeschlagen“.",
+    "both"
+   ],
+   [
+    "fix",
+    "Anmelden und „Passwort vergessen“ klappen auch, wenn im selben Browser noch jemand angemeldet ist",
+    "both"
+   ]
+  ]
+ },
+ {
+  "version": "0.89.4",
+  "date": "2026-12-26",
+  "app": "beide",
+  "title": "Zustimmung für bestehende Zugänge",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Wer schon einen Zugang hat, stimmt den Nutzungsbedingungen beim nächsten Besuch einmal zu",
+    "both"
+   ],
+   [
+    "besser",
+    "Nach dem Abmelden landet ihr auf der Hauptseite statt auf der Anmeldeseite",
+    "rig"
+   ],
+   [
+    "besser",
+    "Datenschutzerklärung: beschrieben, woher RigNavi die Position bekommt und was Google dabei erfasst",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.89.3",
   "date": "2026-12-26",
   "app": "beide",

@@ -97,7 +97,7 @@
     if (!confirm("Wirklich auf allen Geräten abmelden – auch hier?")) return;
     try {
       await post("/api/me/logout-all", {});
-      location.href = "/login?bye=1";
+      location.href = "/logout";   // räumt die Cookies weg und führt je App zur richtigen Seite
     } catch (err) { msg("kt-sess-msg", err.message, true); }
   });
 })();
