@@ -184,8 +184,12 @@
       "Start, Ziel und Zwischenpunkte auf der Karte setzen; die Route rechnet ein eigener Open-Source-Routenplaner (Valhalla) auf unserem Server."
      ],
      [
+      "Planungsmaske mit Kacheln und Reglern",
+      "Fahrweise als Kacheln, Schalter für Autobahn, Maut, Fähren, Umweltzonen und Länder, Tageslimit als Regler – alles schon vor dem Planen. Darunter steht eure Auswahl in einer Zeile."
+     ],
+     [
       "Länder meiden",
-      "In der Länder-Karte je Land „ohne dieses Land neu planen“ – etwa ohne Schweiz oder ohne Österreich. Der Vergleich zeigt Umweg, Fahrzeit und Maut-Unterschied. Liegt ein Punkt der Tour im Land oder gibt es keinen anderen Weg, sagt es das Ergebnis. Gilt für alle Länder im Planungsgebiet, auch für Alternativen, gespeicherte Touren und das Reisepaket."
+      "Schon vor dem Planen in der Maske oder in der Länder-Karte je Land „ohne dieses Land neu planen“ – etwa ohne Schweiz oder ohne Österreich. Der Vergleich zeigt Umweg, Fahrzeit und Maut-Unterschied. Liegt ein Punkt der Tour im Land oder gibt es keinen anderen Weg, sagt es das Ergebnis. Gilt für alle Länder im Planungsgebiet, auch für Alternativen, gespeicherte Touren und das Reisepaket."
      ],
      [
       "Maut und Fähren meiden",
@@ -625,7 +629,7 @@
      ],
      [
       "Umfahren",
-      "Zonen meiden (Schalter „Umweltzonen meiden“ im Routenplaner, Knopf „umfahren“ im Fazit): der Routenplaner plant um sie herum. Liegen Start oder Ziel in einer Zone, bleibt sie erlaubt, und ihr bekommt einen Hinweis; geht es nicht anders, kommt die Route trotzdem – mit dem Hinweis „Umfahren nicht möglich“."
+      "Zonen meiden (Schalter „Umweltzonen“ in der Planungsmaske, Knopf „umfahren“ im Fazit): der Routenplaner plant um sie herum. Liegen Start oder Ziel in einer Zone, bleibt sie erlaubt, und ihr bekommt einen Hinweis; geht es nicht anders, kommt die Route trotzdem – mit dem Hinweis „Umfahren nicht möglich“."
      ],
      [
       "Im Fahrplan",

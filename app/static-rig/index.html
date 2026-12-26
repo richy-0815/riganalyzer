@@ -29,6 +29,9 @@
   <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="12" r="1.8"/></symbol>
   <symbol id="i-prof" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 3-4 5 8z"/></symbol>
   <symbol id="i-toll" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M6.5 11h6M6.5 13.5h6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></symbol>
+  <symbol id="i-ferry" viewBox="0 0 24 24"><path d="M4 16l-1.5-4.5h19L19 16M6 11.5V7h10l2 4.5M10 7V4M2 20c1.7 0 1.7-1.2 3.3-1.2S7 20 8.7 20s1.7-1.2 3.3-1.2 1.7 1.2 3.3 1.2 1.7-1.2 3.4-1.2S20.300 20 22 20"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
@@ -116,13 +119,49 @@
           </div>
         </div>
         <ol class="pl-list" id="pl-list"></ol>
-        <div class="pl-mode ab-top"><span id="pl-ab-lbl">Autobahn</span> <button type="button" class="ab-chip" id="pl-ab" role="checkbox" aria-checked="true" aria-labelledby="pl-ab-lbl pl-ab" title="Autobahn auf allen Abschnitten erlauben oder meiden"></button>
-          <select id="pl-mode" autocomplete="off" hidden aria-hidden="true" tabindex="-1"><option value="fast">Autobahn erlaubt</option><option value="noway">Autobahn meiden</option></select></div>
-        <label class="pl-mode" title="Welche Strecke der Planer wählt – je Abschnitt änderbar unter „Andere Strecke für einen Abschnitt“">Route bevorzugen <select id="pl-prefer" autocomplete="off"><option value="std" selected>Standard</option><option value="fast">Schnellste</option><option value="short">Kürzeste</option><option value="eco">Spritsparend</option><option value="balanced">Ausgewogen</option></select></label>
-        <label class="pl-mode">Übernachtung vorschlagen <select id="pl-nights"><option value="2">nach 2 h / 200 km</option><option value="3">nach 3 h / 300 km</option><option value="4">nach 4 h / 400 km</option><option value="5" selected>nach 5 h / 500 km</option><option value="6">nach 6 h / 600 km</option><option value="7">nach 7 h / 700 km</option><option value="8">nach 8 h / 800 km</option><option value="9">nach 9 h / 900 km</option><option value="10">nach 10 h / 1000 km</option><option value="11">nach 11 h / 1100 km</option><option value="12">nach 12 h / 1200 km</option><option value="0">aus</option></select></label>
-        <label class="pl-mode">Etappen verteilen <select id="pl-split" title="Wie lange Etappen auf mehrere Tage aufgeteilt werden – ein eigenes Limit je Etappe stellt ihr mit 🌙 an Start und Nacht-Punkt ein"><option value="limit" selected>letzter Tag kürzer</option><option value="even">gleichmäßig</option><option value="first_long">erster Tag länger</option></select></label>
-        <p class="hint">Geplant wird mit eurem Fahrzeugprofil (Höhe, Breite, Länge, Gewicht). Mit › klappt ein Punkt auf: dort wird er zur Pause oder Nacht, bekommt Nächte, ein eigenes Tageslimit für die Etappe ab hier oder einen Abschnitt ohne Autobahn. Jede Nacht beginnt eine neue Etappe.</p>
+        <div class="plan-form" id="plan-form">
+          <fieldset class="pf-sec"><legend>Wie wollt ihr fahren?</legend>
+            <button type="button" class="v-i pf-info" id="pf-info" aria-expanded="false" aria-controls="pf-help" aria-label="Hilfe zur Planung">ⓘ</button>
+            <p class="hint" id="pf-help" hidden>Geplant wird mit eurem Fahrzeugprofil (Höhe, Breite, Länge, Gewicht). Alles hier gilt für die ganze Reise. Ausnahmen stellt ihr am einzelnen Punkt ein: Mit › klappt er auf, dort wird er zur Pause oder Nacht, bekommt ein eigenes Tageslimit oder einen Abschnitt ohne Autobahn. Jede Nacht beginnt eine neue Etappe.</p>
+            <div class="pf-tiles">
+            <label title="Die Strecke, die der Planer von sich aus nimmt"><input type="radio" name="pf-prefer" value="std" autocomplete="off" checked><span><svg class="k-ico" aria-hidden="true"><use href="#i-plan"/></svg>Standard</span></label>
+            <label title="Kürzeste Fahrzeit"><input type="radio" name="pf-prefer" value="fast" autocomplete="off"><span><svg class="k-ico" aria-hidden="true"><use href="#i-clock"/></svg>Schnellste</span></label>
+            <label title="Wenigste Kilometer"><input type="radio" name="pf-prefer" value="short" autocomplete="off"><span><svg class="k-ico" aria-hidden="true"><use href="#i-ruler"/></svg>Kürzeste</span></label>
+            <label title="Geringster geschätzter Verbrauch"><input type="radio" name="pf-prefer" value="eco" autocomplete="off"><span><svg class="k-ico" aria-hidden="true"><use href="#i-fuel"/></svg>Spritsparend</span></label>
+            <label title="Sprit und Fahrzeit zusammen am günstigsten"><input type="radio" name="pf-prefer" value="balanced" autocomplete="off"><span><svg class="k-ico" aria-hidden="true"><use href="#i-scale"/></svg>Ausgewogen</span></label>
+            </div>
+            <div class="pf-chips">
+            <button type="button" class="pf-chip" id="pl-ab" role="checkbox" aria-checked="true" title="Autobahn auf allen Abschnitten erlauben oder meiden"></button>
+            <button type="button" class="pf-chip" id="pl-avoid-toll" role="switch" aria-checked="false" aria-label="Maut meiden" title="Mautstrecken erlauben oder so weit wie möglich meiden"><span class="pf-ico"><svg class="k-ico" aria-hidden="true"><use href="#i-toll"/></svg></span><span>Maut</span><b class="ab-txt"></b></button>
+            <button type="button" class="pf-chip" id="pl-avoid-ferry" role="switch" aria-checked="false" aria-label="Fähren meiden" title="Fähren erlauben oder so weit wie möglich meiden"><span class="pf-ico"><svg class="k-ico" aria-hidden="true"><use href="#i-ferry"/></svg></span><span>Fähren</span><b class="ab-txt"></b></button>
+            <button type="button" class="pf-chip" id="pl-avoid-lez" role="switch" aria-checked="false" aria-label="Umweltzonen meiden" title="Umweltzonen meiden, in die euer Fahrzeug nicht darf"><span class="pf-ico"><svg class="k-ico" aria-hidden="true"><use href="#i-leaf"/></svg></span><span>Umweltzonen</span><b class="ab-txt"></b></button>
+            <button type="button" class="pf-chip" id="pf-land" aria-expanded="false" aria-controls="pf-laender" title="Ganze Länder meiden"><span class="pf-ico"><svg class="k-ico" aria-hidden="true"><use href="#i-flag"/></svg></span><span>Länder</span><b class="ab-txt"></b><i class="pf-caret" aria-hidden="true"></i></button>
+            </div>
+            <div class="pf-laender" id="pf-laender" hidden></div>
+            <p class="hint" id="pf-lez-hint" hidden>Umweltzonen: Welche für euer Fahrzeug gesperrt sind, zeigt erst die Analyse. Danach einmal neu planen.</p>
+          </fieldset>
+          <fieldset class="pf-sec"><legend>Wie lang pro Tag?</legend>
+            <div class="pf-day"><label class="pf-switch"><input type="checkbox" role="switch" id="pf-limit" autocomplete="off" checked aria-label="Tageslimit mit Übernachtungsvorschlägen"><span></span></label>
+              <b id="pf-hours-txt" aria-live="polite"></b></div>
+            <div class="pf-range"><button type="button" data-step="-1" aria-label="Eine Stunde weniger">−</button>
+              <input type="range" id="pf-hours" min="2" max="12" step="1" value="5" autocomplete="off" aria-label="Fahrzeit pro Tag">
+              <button type="button" data-step="1" aria-label="Eine Stunde mehr">+</button></div>
+            <p class="hint">Wird eine Etappe länger, schlagen wir Plätze zum Übernachten vor.</p>
+            <fieldset class="pf-tiles pf-split" id="pf-split-set"><legend>Etappen verteilen</legend>
+              <label><input type="radio" name="pf-split" value="limit" autocomplete="off" checked><span><i class="pf-bars" aria-hidden="true"><i style="width:40%"></i><i style="width:40%"></i><i style="width:20%"></i></i>letzter Tag kürzer</span></label>
+              <label><input type="radio" name="pf-split" value="even" autocomplete="off"><span><i class="pf-bars" aria-hidden="true"><i style="width:33.3%"></i><i style="width:33.3%"></i><i style="width:33.3%"></i></i>gleichmäßig</span></label>
+              <label><input type="radio" name="pf-split" value="first_long" autocomplete="off"><span><i class="pf-bars" aria-hidden="true"><i style="width:46%"></i><i style="width:27%"></i><i style="width:27%"></i></i>erster Tag länger</span></label>
+            </fieldset>
+          </fieldset>
+          <div class="pf-store" aria-hidden="true">
+            <select id="pl-mode" autocomplete="off" hidden aria-hidden="true" tabindex="-1"><option value="fast">Autobahn erlaubt</option><option value="noway">Autobahn meiden</option></select>
+            <select id="pl-prefer" autocomplete="off" aria-hidden="true" tabindex="-1"><option value="std" selected>Standard</option><option value="fast">Schnellste</option><option value="short">Kürzeste</option><option value="eco">Spritsparend</option><option value="balanced">Ausgewogen</option></select>
+            <select id="pl-nights" autocomplete="off" aria-hidden="true" tabindex="-1"><option value="2">nach 2 h / 200 km</option><option value="3">nach 3 h / 300 km</option><option value="4">nach 4 h / 400 km</option><option value="5" selected>nach 5 h / 500 km</option><option value="6">nach 6 h / 600 km</option><option value="7">nach 7 h / 700 km</option><option value="8">nach 8 h / 800 km</option><option value="9">nach 9 h / 900 km</option><option value="10">nach 10 h / 1000 km</option><option value="11">nach 11 h / 1100 km</option><option value="12">nach 12 h / 1200 km</option><option value="0">aus</option></select>
+            <select id="pl-split" autocomplete="off" aria-hidden="true" tabindex="-1"><option value="limit" selected>letzter Tag kürzer</option><option value="even">gleichmäßig</option><option value="first_long">erster Tag länger</option></select>
+          </div>
+        </div>
         <button type="button" class="primary" id="pl-go" disabled>Route planen</button>
+        <p class="hint" id="pl-go-sum"></p>
         <p class="error" id="pl-err" hidden></p>
         <p class="error" id="pl-off" hidden>Der Routenplaner ist gerade nicht erreichbar.</p>
         <div class="pl-result" id="pl-result" hidden><button type="button" class="primary pl-analyze" id="pl-analyze" hidden>▶ Analyse starten</button><span class="hint pl-ana-note" id="pl-ana-note" hidden></span><b id="pl-sum"></b> <button type="button" class="ghost small" id="pl-gpx">⬇ GPX fürs Navi</button> <button type="button" class="ghost small" id="pl-navi">📱 Ans Navi schicken</button> <div class="muted small" id="pl-navi-st"></div>
@@ -442,6 +481,7 @@
 <script src="/static-rig/navistatus.js"></script>
 <script src="/static/plantext.js"></script>
 <script src="/static-rig/punktliste.js"></script>
+<script src="/static-rig/planform.js"></script>
 <script src="/static/planner.js"></script>
 <script src="/static-rig/roadbook.js"></script>
 <script src="/static/usermenu.js"></script>

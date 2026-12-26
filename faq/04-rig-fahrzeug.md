@@ -56,7 +56,8 @@ Gesamtgewichts-Schilder meidet die Planung ab dem nächsten Karten-Update auch s
 
 Je Zone auf der Route gibt es ein Urteil für euer Fahrzeug: **erlaubt**, **nicht erlaubt** oder **bitte prüfen**. Es ergibt sich aus Euro-Norm, Kraftstoff und Plakette bzw. Crit'Air. Neue Logins starten mit Euro 6 Diesel – bitte an euer Fahrzeug anpassen.
 
-- **Umfahren:** Schalter „Umweltzonen meiden“ im Routenplaner oder Knopf „umfahren“ im Fazit. Liegen Start oder Ziel in einer Zone, bleibt sie erlaubt, und ihr bekommt einen Hinweis. Geht es gar nicht anders, kommt die Route mit „Umfahren nicht möglich“.
+- **Wann es greift:** Welche Zonen für euch gesperrt sind, zeigt erst die Analyse. Stellt ihr den Schalter schon vorher um, plant ihr nach der Analyse einmal neu.
+- **Umfahren:** Schalter „Umweltzonen“ in der Planungsmaske auf „ohne“ stellen oder Knopf „umfahren“ im Fazit. Liegen Start oder Ziel in einer Zone, bleibt sie erlaubt, und ihr bekommt einen Hinweis. Geht es gar nicht anders, kommt die Route mit „Umfahren nicht möglich“.
 - **Im Fahrplan:** je Etappe die Zonen mit Urteil für den Tag der Durchfahrt.
 - **Keine Daten?** Dann steht dort „Umweltzonen gerade nicht verfügbar“ – nie still „keine Zone“. Bitte dann selbst prüfen.
 

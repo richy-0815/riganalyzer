@@ -70,7 +70,7 @@ Fahrpausen stellt ihr im Fahrplan ein: geschätzt je nach Länge, 20 Minuten all
 
 ## Kann ich am ersten Tag weniger fahren als an den anderen?
 
-Ja. Oben im Planer stellt ihr unter **Übernachtung vorschlagen** ein, nach wie vielen Stunden ihr eine Nacht vorgeschlagen bekommt – von 2 bis 12 Stunden. Das gilt für alle Etappen.
+Ja. In der Planungsmaske stellt ihr unter **Wie lang pro Tag?** ein, nach wie vielen Stunden ihr eine Nacht vorgeschlagen bekommt – von 2 bis 12 Stunden. Der Schalter davor nimmt das Tageslimit ganz heraus. Das gilt für alle Etappen.
 
 Am Start und an jedem Nacht-Punkt steht zusätzlich 🌙. Dort wählt ihr ein eigenes Limit für die Etappe ab diesem Punkt: 2 bis 12 Stunden oder „aus“. „Standard“ nimmt die Einstellung oben.
 
@@ -78,7 +78,7 @@ Beispiel: Ihr fahrt abends los und wollt nur 2 Stunden fahren, danach je 6. Oben
 
 ## Kann ich die Fahrzeit gleichmäßig auf die Tage verteilen?
 
-Ja. Unter **Etappen verteilen** im Planer wählt ihr, wie eine lange Etappe auf mehrere Tage aufgeteilt wird:
+Ja. Unter **Wie lang pro Tag?** wählt ihr bei **Etappen verteilen**, wie eine lange Etappe auf mehrere Tage aufgeteilt wird:
 
 - **letzter Tag kürzer:** jeden Tag bis zum Tageslimit, der Rest am letzten Tag.
 - **gleichmäßig:** gleich viele Tage, aber jeden Tag etwa gleich lang.
@@ -225,7 +225,7 @@ Fährt eure Planung auf dem Rückweg wieder den Hinweg, sucht der Planer zusätz
 
 ## Kann ich vor dem Planen sagen, welche Strecke ich will?
 
-Ja, mit **Route bevorzugen** neben dem Autobahn-Schalter:
+Ja, mit den Kacheln unter **Wie wollt ihr fahren?**:
 
 | Einstellung | Der Planer nimmt … |
 |---|---|
@@ -253,22 +253,24 @@ Tippt ihr eine Variante an (in der Liste oder auf der Karte), wird sie übernomm
 
 ## Kann ich Maut oder Fähren meiden?
 
-Ja. Nach **Route planen** stehen neben „Autobahn“ und „Umweltzonen meiden“ zwei Schalter:
+Ja, schon vor dem Planen. Unter **Wie wollt ihr fahren?** stehen neben „Autobahn“ und „Umweltzonen“ zwei Schalter. Antippen wechselt zwischen „mit“ und „ohne“:
 
 | Schalter | Wirkung |
 |---|---|
-| 💶 Maut meiden | Mautstrecken so weit wie möglich umfahren (Vignetten-Länder je nach Kartendaten nicht immer erkannt) |
-| ⛴ Fähren meiden | Fähren so weit wie möglich umfahren |
+| Maut ohne | Mautstrecken so weit wie möglich umfahren (Vignetten-Länder je nach Kartendaten nicht immer erkannt) |
+| Fähren ohne | Fähren so weit wie möglich umfahren |
 
-Sie gelten für die ganze Tour und werden mit ihr gespeichert. Nach dem Umschalten auf **🔄 Route neu planen** drücken. Geht es nicht anders, steht im Ergebnis zum Beispiel „Fähre ließ sich nicht ganz vermeiden“. Schickt ihr die Reise ans Navi, nimmt RigNavi eure Wahl mit. In RigNavi findet ihr dieselben Schalter unter ⚙.
+Sie gelten für die ganze Tour und werden mit ihr gespeichert. Ist die Route schon geplant, danach auf **🔄 Route neu planen** drücken. Geht es nicht anders, steht im Ergebnis zum Beispiel „Fähre ließ sich nicht ganz vermeiden“. Schickt ihr die Reise ans Navi, nimmt RigNavi eure Wahl mit. In RigNavi findet ihr dieselben Schalter unter ⚙.
 
 Unbefestigte Wege meidet der Planer immer – dafür gibt es keinen Schalter.
 
 ## Kann ich ein ganzes Land meiden?
 
-Ja. Plant die Route und startet die Analyse. Im Block **Maut, Tempo & Länderregeln** steht dann bei jedem Land der Knopf **🚫 ohne … neu planen**, zum Beispiel „ohne Schweiz“. Danach auf **🔄 Analyse aktualisieren** drücken.
+Ja. In der Planungsmaske auf **Länder** tippen und auswählen, was ihr meiden wollt. Das geht schon vor dem Planen.
 
-- **Vergleich:** Ihr seht, was es ausmacht, etwa „ohne Schweiz: +261 km, +3:24 h“. Nach der neuen Analyse steht auch der Unterschied bei der Maut dabei.
+Oder nach der Analyse: Im Block **Maut, Tempo & Länderregeln** steht bei jedem Land der Knopf **🚫 ohne … neu planen**, zum Beispiel „ohne Schweiz“. Danach auf **🔄 Analyse aktualisieren** drücken.
+
+- **Vergleich:** Nach dem Planen seht ihr, was es ausmacht, etwa „ohne Schweiz: +261 km, +3:24 h“. Habt ihr den Knopf in der Länderkarte genommen, steht nach der neuen Analyse auch der Unterschied bei der Maut dabei.
 - **Zurücknehmen:** Gemiedene Länder stehen als Chips unter den Schaltern im Planer. Mit ✕ ist das Land wieder erlaubt, dann neu planen.
 - **Punkt im Land:** Liegen Start, Ziel oder ein Zwischenpunkt dort, bleibt das Land erlaubt und ihr bekommt einen Hinweis.
 - **Kein anderer Weg:** Dann kommt die normale Route mit einem Hinweis.

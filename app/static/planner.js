@@ -348,11 +348,12 @@
       const sig = tourSig();
       if (!avoidCC.length || !ccToll || ccToll.sig !== sig) ccToll = !avoidCC.length && toll ? { sig, eur: toll.eur, chf: toll.chf } : null;
       avoidCC.push({ cc, name });
-      drawCC();
+      drawCC(); syncHook();
       if (tourBar) tourDirty();
       $("pl-go").click();
       return true;
     },
+    toggleCountry: (cc, name) => toggleCC(cc, name),
     // Vergleich zur Route mit den Laendern: {names, km, min, toll} oder null (toll nur, solange die Tour dieselbe ist)
     countryCompare: () => (ccBase && analyzedGpx === lastGpx ? { ...ccBase, toll: ccToll && ccToll.sig === tourSig() ? ccToll : null } : null),
     // Knopf „umfahren“ im Ergebnis: Zonen dazunehmen und neu planen (nur Planer-Route)
@@ -662,10 +663,10 @@
   staleHint.id = "pl-stale";
   staleHint.hidden = true;
   staleHint.textContent = "Einstellung geändert – mit „Route neu planen“ übernehmen.";
-  $("pl-go").after(staleHint);
+  ($("pl-go-sum") || $("pl-go")).after(staleHint);
   function needReplan() {
+    if ($("pl-go").disabled) { replanAfter = true; return; }   // laeuft gerade (auch die erste Planung) -> danach markieren
     if (!line) return;   // noch nicht geplant: gilt ohnehin fuer die naechste Planung
-    if ($("pl-go").disabled) { replanAfter = true; return; }   // laeuft gerade -> danach markieren
     $("pl-go").classList.add("stale");
     $("pl-go").textContent = "🔄 Route neu planen";
     staleHint.hidden = false;
@@ -1052,9 +1053,8 @@
       naviBtn.disabled = false;
     }
   });
-  // Nach dem Planen: Umschalter fuer die Streckenart direkt im Ergebnis – Antippen plant sofort neu.
-  // Optionen = die des Auswahlfelds (Rig: mit/ohne Autobahn, Ride: schnell/ohne Autobahn/kurvig).
-  const SWITCH_LABEL = { fast: "Autobahn erlaubt", noway: "Autobahn meiden", curvy: "Kurvig" };
+  // Ride, nach dem Planen: Umschalter fuer die Streckenart direkt im Ergebnis, Optionen wie im Auswahlfeld.
+  // Rig hat dafuer die Schalter in der Planungsmaske (0.90.0).
   const sw = document.createElement("div");
   sw.className = "pl-switch";
   sw.setAttribute("role", "group");
@@ -1063,7 +1063,7 @@
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.mode = o.value;
-    b.textContent = (RIG ? SWITCH_LABEL[o.value] : o.text.replace(/ \(.*\)/, "")) || o.text;
+    b.textContent = o.text.replace(/ \(.*\)/, "");
     b.addEventListener("click", () => {
       const mixed = pts.some((p, i) => i > 0 && p.mode && p.mode !== $("pl-mode").value);
       if (($("pl-mode").value === o.value && !mixed) || $("pl-go").disabled) return;
@@ -1078,20 +1078,6 @@
   mixedTag.className = "mixed";
   mixedTag.textContent = "gemischt";
   sw.appendChild(mixedTag);
-  // Rig: ein Schalter „🛣 Autobahn“ – gruen „mit“, rot „ohne“, orange „gemischt“; Ride behaelt drei Knoepfe
-  let mw = null;
-  if (RIG) {
-    sw.hidden = true;
-    mw = document.createElement("button");
-    mw.type = "button";
-    mw.className = "mw-switch";
-    mw.setAttribute("role", "checkbox");   // checkbox kennt aria-checked="mixed" (gemischt), switch nicht
-    mw.innerHTML = `<span class="mw-lbl">${AB.pic()} Autobahn</span><span class="mw-state"></span><span class="mw-track"><span class="mw-thumb"></span></span>`;
-    mw.addEventListener("click", () => {
-      setAll();
-      needReplan();
-    });
-  }
   // Alle Abschnitte auf einmal umschalten (gemischt -> mit); das versteckte #pl-mode haelt den Stand (Speichern, Planen)
   function abState() { return AB.state(pts.slice(1).map((_p, k) => legMode(k + 1)), $("pl-mode").value); }
   function setAll() {
@@ -1100,58 +1086,40 @@
     draw();
   }
   if (preferSel) preferSel.addEventListener("change", needReplan);
-  // Rig: Chip „Autobahn [Schild] mit | ohne | gemischt“ oben im Planer statt Auswahlfeld „Strecke“
+  // Rig (0.90.0): alle Schalter stehen in der Planungsmaske und gelten schon vor dem Planen – data-state „on“ = erlaubt
   const abTop = RIG && $("pl-ab");
   if (abTop) {
-    abTop.innerHTML = `${AB.pic()}<span class="ab-txt"></span>`;
+    abTop.innerHTML = `${AB.pic()}<span>Autobahn</span><b class="ab-txt"></b>`;
     abTop.addEventListener("click", () => {
       setAll();
       needReplan();
     });
   }
-  // Rig: Schalter „Umweltzonen meiden“ neben dem Autobahn-Schalter, Standard aus. An: Zonen, in die das
-  // Fahrzeug laut Urteil nicht darf (aus der letzten Analyse), werden gemieden; aus: alles wieder erlaubt.
-  let lz = null;
-  if (RIG) {
-    lz = document.createElement("button");
-    lz.type = "button";
-    lz.className = "mw-switch lez-switch";
-    lz.setAttribute("role", "switch");
-    lz.innerHTML = '<span class="mw-lbl">🌿 Umweltzonen meiden</span><span class="mw-state"></span><span class="mw-track"><span class="mw-thumb"></span></span>';
-    lz.addEventListener("click", () => {
-      lezOn = !lezOn;
-      syncSwitch();
-      if ($("pl-go").disabled) return;
-      if (lezOn) {
-        const fresh = (window.lezAvoidIds ? window.lezAvoidIds() : []).filter((id) => !avoided.has(id));
-        if (!fresh.length || !window.plannerResult) return;
-        fresh.forEach((id) => avoided.add(id));
-        needReplan();
-      } else if (avoided.size) {
-        avoided.clear();
-        needReplan();
-      }
-    });
-  }
+  // Umweltzonen meiden, Standard aus. An: Zonen, in die das Fahrzeug laut Urteil nicht darf (aus der letzten Analyse),
+  // werden gemieden; aus: alles wieder erlaubt. Vor der ersten Analyse merkt sich der Schalter nur den Wunsch (lezAnalyzed).
+  const lz = RIG ? $("pl-avoid-lez") : null;
+  if (lz) lz.addEventListener("click", () => {
+    lezOn = !lezOn;
+    syncSwitch();
+    if (tourBar) tourDirty();
+    if (lezOn) {
+      const fresh = window.plannerResult && window.lezAvoidIds ? window.lezAvoidIds().filter((id) => !avoided.has(id)) : [];
+      if (!fresh.length) return;
+      fresh.forEach((id) => avoided.add(id));
+      needReplan();
+    } else if (avoided.size) {
+      avoided.clear();
+      needReplan();
+    }
+  });
   // Maut / Faehren meiden: gelten fuer die ganze Tour, auch im Reisepaket fuer RigNavi
-  const avoidSw = [];
-  if (RIG) {
-    [["toll", "💶 Maut meiden"], ["ferry", "⛴ Fähren meiden"]].forEach(([key, label]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = `mw-switch avoid-switch avoid-${key}`;
-      b.id = `pl-avoid-${key}`;
-      b.setAttribute("role", "switch");
-      b.innerHTML = `<span class="mw-lbl">${label}</span><span class="mw-state"></span><span class="mw-track"><span class="mw-thumb"></span></span>`;
-      b.addEventListener("click", () => {
-        if (key === "toll") avoidToll = !avoidToll; else avoidFerry = !avoidFerry;
-        syncSwitch();
-        if (tourBar) tourDirty();
-        needReplan();
-      });
-      avoidSw.push([key, b]);
-    });
-  }
+  const avoidSw = RIG ? ["toll", "ferry"].map((key) => [key, $(`pl-avoid-${key}`)]) : [];
+  avoidSw.forEach(([key, b]) => b.addEventListener("click", () => {
+    if (key === "toll") avoidToll = !avoidToll; else avoidFerry = !avoidFerry;
+    syncSwitch();
+    if (tourBar) tourDirty();
+    needReplan();
+  }));
   // Gemiedene Laender als Chips unter den Schaltern; ✕ erlaubt das Land wieder
   const ccBox = document.createElement("div");
   ccBox.id = "pl-cc"; ccBox.className = "pl-cc"; ccBox.hidden = true;
@@ -1167,44 +1135,39 @@
   }
   ccBox.addEventListener("click", (e) => {
     const b = e.target.closest("[data-cc]");
-    if (!b || $("pl-go").disabled) return;
-    avoidCC = avoidCC.filter((c) => c.cc !== b.dataset.cc);
-    if (!avoidCC.length) ccToll = null;
+    if (b) toggleCC(b.dataset.cc);
+  });
+  // Land meiden oder wieder erlauben (Chip ✕ und Auswahl in der Maske) – geplant wird erst auf Knopfdruck
+  function toggleCC(cc, name) {
+    const had = avoidCC.some((c) => c.cc === cc);
+    avoidCC = had ? avoidCC.filter((c) => c.cc !== cc) : [...avoidCC, { cc, name: name || cc }];
+    if (!avoidCC.length || (!had && avoidCC.length === 1)) ccToll = null;   // Maut-Vergleich nur ueber die Laender-Karte
     drawCC();
+    syncSwitch();
     if (tourBar) tourDirty();
     needReplan();
-  });
+  }
   function syncSwitch() {
     const modes = new Set(pts.slice(1).map((_p, k) => legMode(k + 1)));
     const mixed = modes.size > 1;
     sw.querySelectorAll("button").forEach((b) => b.classList.toggle("on", !mixed && b.dataset.mode === $("pl-mode").value));
     mixedTag.hidden = !mixed;
+    if (!abTop) return;
+    const show = (el, state, checked) => {
+      el.dataset.state = state;
+      el.setAttribute("aria-checked", checked);
+      el.querySelector(".ab-txt").textContent = AB.TEXT[state];
+    };
     const st = abState();
-    [mw, abTop].forEach((el) => {
-      if (!el) return;
-      el.dataset.state = st;
-      el.setAttribute("aria-checked", st === "mixed" ? "mixed" : String(st === "on"));
-      el.querySelector(el === mw ? ".mw-state" : ".ab-txt").textContent = AB.TEXT[st];
-    });
-    avoidSw.forEach(([key, b]) => {
-      const on = key === "toll" ? avoidToll : avoidFerry;
-      b.dataset.state = on ? "on" : "off";
-      b.setAttribute("aria-checked", String(on));
-      b.querySelector(".mw-state").textContent = on ? "an" : "aus";
-    });
-    if (lz) {
-      lz.dataset.state = lezOn ? "on" : "off";
-      lz.setAttribute("aria-checked", String(lezOn));
-      lz.querySelector(".mw-state").textContent = lezOn ? "an" : "aus";
-    }
+    show(abTop, st, st === "mixed" ? "mixed" : String(st === "on"));
+    avoidSw.forEach(([key, b]) => { const no = key === "toll" ? avoidToll : avoidFerry; show(b, no ? "off" : "on", String(no)); });
+    show(lz, lezOn ? "off" : "on", String(lezOn));
+    window.PlanForm.sync({ n: pts.length, ab: st, toll: avoidToll, ferry: avoidFerry, lez: lezOn, lezWaits: lezOn && !avoided.size && !window.plannerResult,
+      countries: avoidCC, own: stageLimits() });
   }
   syncHook = syncSwitch;
   $("pl-mode").addEventListener("change", syncSwitch);
-  $("pl-result").insertBefore(sw, $("pl-gpx"));
-  if (mw) $("pl-result").insertBefore(mw, $("pl-gpx"));
-  if (lz) $("pl-result").insertBefore(lz, $("pl-gpx"));
-  avoidSw.forEach(([, b]) => $("pl-result").insertBefore(b, $("pl-gpx")));
-  if (RIG) $("pl-result").insertBefore(ccBox, $("pl-gpx"));
+  if (RIG) $("pf-laender").before(ccBox); else $("pl-result").insertBefore(sw, $("pl-gpx"));
   syncSwitch();
 
   // Rig: Datei heisst wie die Ueberschrift („Rundreise-Verdon“)

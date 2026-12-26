@@ -58,6 +58,13 @@ async def api_plan_detour(request: Request):
     return res
 
 
+@rig.get("/api/plan/countries")
+def api_plan_countries():
+    """Laender fuer die Auswahl „Länder meiden“ in der Planungsmaske (0.90.0)."""
+    import grenzen
+    return {"countries": grenzen.liste()}
+
+
 @rig.post("/api/fuel/prices")
 async def api_fuel_prices(request: Request):
     """Echte Dieselpreise fuer die Tankstellen einer Route – Login noetig.

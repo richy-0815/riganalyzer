@@ -1,5 +1,40 @@
 [
  {
+  "version": "0.90.0",
+  "date": "2026-12-26",
+  "app": "rig",
+  "title": "Neue Planungsmaske",
+  "public": true,
+  "public_text": "Route planen ist übersichtlicher: Fahrweise als Kacheln, Schalter für Autobahn, Maut, Fähren, Umweltzonen und Länder, das Tageslimit als Regler. Alles stellt ihr schon vor dem Planen ein.",
+  "items": [
+   [
+    "neu",
+    "Planungsmaske mit Kacheln, Schaltern und Regler. Unter dem Knopf steht eure Auswahl in einer Zeile.",
+    "rig"
+   ],
+   [
+    "neu",
+    "Maut, Fähren, Umweltzonen und ganze Länder meiden geht jetzt schon vor dem ersten Planen",
+    "rig"
+   ],
+   [
+    "fix",
+    "Wer während der ersten Planung etwas umstellt, bekommt danach „Route neu planen“ angeboten. Bisher ging die Änderung unter.",
+    "rig"
+   ],
+   [
+    "fix",
+    "Auf schmalen Handys ragt der Planer nicht mehr über den Rand",
+    "rig"
+   ],
+   [
+    "intern",
+    "planform.js spiegelt die bisherigen Auswahlfelder, das Tourformat bleibt gleich; GET /api/plan/countries liefert die Länderliste",
+    "rig"
+   ]
+  ]
+ },
+ {
   "version": "0.89.5",
   "date": "2026-12-26",
   "app": "beide",

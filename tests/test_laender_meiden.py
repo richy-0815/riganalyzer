@@ -112,3 +112,12 @@ def test_tour_und_teilen(data_dir):
     p = shares._clean_plan({"v": 1, "pts": [], "countries": [{"cc": "CH", "name": "Schweiz", "x": 1}, {"cc": "<b>"}, "AT", {"cc": 4}]})
     assert p["countries"] == [{"cc": "CH", "name": "Schweiz"}]
     assert "countries" not in shares._clean_plan({"v": 1, "pts": [], "countries": "CH"}) and json.dumps(p)
+
+
+def test_laenderliste_fuer_die_maske():
+    """0.90.0: Auswahl vor dem Planen – jedes Land der Liste nimmt der Server auch an."""
+    liste = grenzen.liste()
+    assert {"cc": "CH", "name": "Schweiz"} in liste
+    assert grenzen.clean([c["cc"] for c in liste]) == [c["cc"] for c in liste]
+    n = [c["name"] for c in liste]
+    assert n.index("Dänemark") < n.index("Deutschland") and n.index("Norwegen") < n.index("Österreich") < n.index("Schweden")

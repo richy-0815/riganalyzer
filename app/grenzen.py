@@ -10,6 +10,7 @@ import os
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo", "grenzen.json")
 HALF = 0.00018           # halbe Kastenhoehe in Grad (~20 m)
+UMLAUT = str.maketrans("ÄÖÜäöü", "AOUaou")   # Sortierung wie im Woerterbuch
 MAX_KM = 900             # Valhalla: Umfang aller Ausschlussflaechen hoechstens 1000 km (Rest fuer Umweltzonen)
 
 
@@ -37,6 +38,11 @@ def clean(value):
 
 def name(cc):
     return _data()[cc]["name"]
+
+
+def liste():
+    """Alle Laender, die sich meiden lassen: [{cc, name}] nach Namen sortiert."""
+    return sorted(({"cc": cc, "name": v["name"]} for cc, v in _data().items()), key=lambda c: c["name"].translate(UMLAUT))
 
 
 def inside(cc, points):

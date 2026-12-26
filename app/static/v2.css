@@ -225,7 +225,6 @@ details.card > summary { border-radius: calc(var(--r-card) - 6px); }
 .ab-top { display: flex; align-items: center; gap: 8px; }
 .ab-top .ab-chip { font-size: .9rem; padding: 4px 13px 4px 6px; }
 .mini button .ab-pic { width: 1.35em; height: 1.35em; vertical-align: -.32em; }
-.mw-switch .mw-lbl .ab-pic { margin-right: 2px; }
 .mini button.on .ab-pic svg { border-radius: 4px; box-shadow: 0 0 0 1.5px #fff; }
 
 /* „So geht's“ in Happen: Abschnitte zum Aufklappen, nur „In drei Schritten“ steht offen */

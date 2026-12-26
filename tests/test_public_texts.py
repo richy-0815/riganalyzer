@@ -100,6 +100,7 @@ def test_texts_035_5_current(data_dir):
     ride_feats = main._features_html(False)
     assert "ohne App und ohne Konto" not in ride_feats and "Rig" not in re.sub(r"<[^>]+>", " ", ride_feats).replace("RideAnalyzer", "")
     app = main._app_html(True)
-    for old in ("v0.9", "v0.10", "Prototyp", "DACH plus Korridor", "Gespeichert wird davon nichts außer"):
+    assert not re.search(r"v0\.(9|10)(?!\d)", app)   # nicht 0.90.0
+    for old in ("Prototyp", "DACH plus Korridor", "Gespeichert wird davon nichts außer"):
         assert old not in app, old
     assert "Umweltzonen" in app and "Rückmeldung" in app and "Server-Paket löschen" in app
