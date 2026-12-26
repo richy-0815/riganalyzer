@@ -67,9 +67,8 @@ def _token():
         return hashlib.sha256(f.read()).hexdigest()[:10]
 
 
-_LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#17624f"/>'
-         '<rect x="5" y="11" width="13" height="10" rx="2" fill="#fff"/><path d="M18 14h4l3 3v4h-7z" fill="#fff"/>'
-         '<g fill="#17624f" stroke="#fff" stroke-width="1.4"><circle cx="9" cy="22.5" r="2.2"/><circle cx="21" cy="22.5" r="2.2"/></g></svg>')
+with open(os.path.join(HERE, "static-rig", "icon.svg"), encoding="utf-8") as _f:   # ein Symbol fuer Tab und Kopfzeile
+    _LOGO = _f.read().strip().replace("<svg ", '<svg aria-hidden="true" ', 1)
 _HEADER = f'''<header class="kopf"><div class="top w"><a class="logo" href="/">{_LOGO}{NAME}</a>
 <nav aria-label="Hauptmenü"><a class="n" href="/touren">Touren</a><a class="n" href="/features">Funktionen</a><a class="n" href="/faq">Häufige Fragen</a>
 <a href="/login">Anmelden</a><a class="btn s" href="/registrieren">Registrieren</a></nav></div></header>'''
@@ -99,7 +98,7 @@ def shell(request: Request, *, title, description, path, body, cls=""):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/static-rig/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/static-rig/icon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="{CSS}?v={_token()}">
 </head>
 <body class="{e(cls)}">

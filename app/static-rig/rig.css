@@ -1192,3 +1192,7 @@ dialog.intro p { margin: 0; color: var(--muted); font-size: .92rem; }
   #pl-list .pt-f { flex-wrap: wrap; }
   #pl-list .pt-sum { max-width: 40%; }
 }
+
+/* Symbol Wohnmobil mit Anhaenger: bringt seinen Grund selbst mit, bleibt hell wie dunkel gleich */
+.top .brand svg.logo { padding: 0; border-radius: 9px; background: none; }
+.top .brand svg.logo rect:first-child { fill: #17624f; }

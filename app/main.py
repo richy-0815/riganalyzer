@@ -61,7 +61,7 @@ from web import client_ip as _client_ip
 from web import may_moderate as _may_moderate
 from web import scope as _scope
 
-VERSION = "0.89.0"
+VERSION = "0.89.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Stand = juengste Datei der App (Code + Oberflaechen), nicht nur analyze.py
 STAMP = time.strftime("%d.%m.%Y %H:%M", time.localtime(max(
@@ -590,7 +590,7 @@ def _page(rig, badge, intro, body, scripts=(), styles=(), title=None, head="", u
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title or f"{name} – {badge}")}</title>
-<link rel="icon" href="/{folder}/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/{folder}/icon.svg?v=2" type="image/svg+xml">
 <script src="/static/theme.js?v={tok}"></script>
 <link rel="stylesheet" href="/{folder}/{css}?v={tok}">
 <link rel="stylesheet" href="/static/pages.css?v={tok}">
@@ -1117,6 +1117,15 @@ def _card_page(rig, title, inner, wide=False):
     return f'{head}<main class="{cls}">\n  {brand}\n  {inner}\n{page[b:]}'
 
 
+@core.api_route("/favicon.ico", methods=LESEN)
+@core.api_route("/apple-touch-icon.png", methods=LESEN)
+def app_icon(request: Request):
+    """Feste Adressen, unter denen Suchmaschinen und Handys das Symbol suchen; je App ein eigenes."""
+    name = request.url.path.lstrip("/")
+    return FileResponse(os.path.join(HERE, "static-rig" if is_rig(request) else "static-ride", name),
+                        media_type="image/x-icon" if name.endswith(".ico") else "image/png", headers={"Cache-Control": "max-age=86400"})
+
+
 def _login_html(rig, error="", bye=False, nxt="", user=""):
     """Schlichte, eigene Anmeldeseite im Look der jeweiligen App."""
     from html import escape as e
@@ -1134,7 +1143,7 @@ def _login_html(rig, error="", bye=False, nxt="", user=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{name} – Anmelden</title>
-<link rel="icon" href="/{folder}/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/{folder}/icon.svg?v=2" type="image/svg+xml">
 <script src="/static/theme.js?v={tok}"></script>
 <link rel="stylesheet" href="/{folder}/{css}?v={tok}">
 <link rel="stylesheet" href="/static/pages.css?v={tok}">
@@ -2880,7 +2889,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 PUBLIC = {"/login", "/registrieren", "/info.html", "/datenschutz", "/datenschutz.html", "/impressum", "/impressum.html",
           "/logout", "/passwort-vergessen", "/passwort-neu", "/mail-bestaetigen", "/registrierung-bestaetigen", "/abbestellen",
           "/zweiter-faktor", "/api/ready",
-          "/favicon.ico", "/static/theme.js", "/static-ride/style.css",
+          "/favicon.ico", "/apple-touch-icon.png", "/static/theme.js", "/static-ride/style.css",
           "/static-rig/rig.css", "/static/pages.css", "/static/v2.css", "/static/pwtoggle.js", "/static/releases.js",
           "/static-ride/icon.svg", "/static-rig/icon.svg"}
 

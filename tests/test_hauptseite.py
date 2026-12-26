@@ -256,3 +256,28 @@ def test_google_nachweis_nur_auf_der_hauptseite(client):
     assert head.count(tag) == 1
     assert "google-site-verification" not in client(RIG).get("/faq").text
     assert "google-site-verification" not in client(RIDE).get("/login").text
+
+
+def _form(svg):
+    """Nur die Zeichnung, ohne das umschliessende <svg …>."""
+    return re.search(r"<svg[^>]*>(.*)</svg>", svg, re.S).group(1).strip()
+
+
+def test_ein_symbol_ueberall_mit_anhaenger(client):
+    app = Path(main.HERE)
+    icon = (app / "static-rig" / "icon.svg").read_text(encoding="utf-8")
+    assert icon.count("<circle") == 3                       # zwei Raeder Wohnmobil, eines Anhaenger
+    index = (app / "static-rig" / "index.html").read_text(encoding="utf-8")
+    assert _form(icon) in index
+    c = client(RIG)
+    for url in ("/", "/tankplan", "/login", "/faq"):
+        assert _form(icon) in c.get(url).text, url
+
+
+@pytest.mark.parametrize("path,typ,kopf", [("/favicon.ico", "image/x-icon", b"\0\0\1\0"), ("/apple-touch-icon.png", "image/png", b"\x89PNG")])
+def test_favicon_je_app(client, path, typ, kopf):
+    antworten = [client(host).get(path, follow_redirects=False) for host in (RIG, RIDE)]
+    for r in antworten:
+        assert r.status_code == 200 and r.headers["content-type"] == typ and r.content.startswith(kopf)
+    assert antworten[0].content != antworten[1].content
+    assert client(RIG).head(path, follow_redirects=False).status_code == 200

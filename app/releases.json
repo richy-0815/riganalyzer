@@ -1,5 +1,24 @@
 [
  {
+  "version": "0.89.1",
+  "date": "2026-12-26",
+  "app": "beide",
+  "title": "Symbol mit Anhänger",
+  "public": false,
+  "items": [
+   [
+    "besser",
+    "Ein Symbol für alles: Wohnmobil mit Anhänger, im Browser-Tab, auf der Hauptseite, bei der Anmeldung und in der App",
+    "rig"
+   ],
+   [
+    "fix",
+    "Suchmaschinen und der Startbildschirm vom Handy finden das Symbol jetzt auch",
+    "both"
+   ]
+  ]
+ },
+ {
   "version": "0.89.0",
   "date": "2026-12-25",
   "app": "rig",
